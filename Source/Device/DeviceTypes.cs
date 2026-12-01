@@ -6,6 +6,282 @@ namespace GSM.Core.Source.Device
 {
     public partial class Device : IDisposable
     {
+        /*
+        ================================================================================
+        DEVICE DATA STRUCTURE
+        ================================================================================
+
+        Device
+        │
+        ├── Runtime
+        │   │
+        │   │   Runtime contains the current operational data of the Device.
+        │   │
+        │   │   Rules:
+        │   │   1. Runtime data belongs to the Device and is managed by the Device.
+        │   │   2. DeviceManager may provide initial values or update values through
+        │   │      Device methods, but Runtime remains owned by the Device.
+        │   │   3. Runtime contains data that can change during the Device lifecycle.
+        │   │   4. Do not store fixed configuration values inside Runtime.
+        │   │
+        │   ├── State
+        │   │   │
+        │   │   │   State contains the evaluated current condition of the Device.
+        │   │   │   These values represent the result of operational decisions.
+        │   │   │
+        │   │   ├── Device
+        │   │   │   Device-level operational state.
+        │   │   │   Examples: Busy, Status.
+        │   │   │
+        │   │   ├── GSM
+        │   │   │   Evaluated GSM modem state.
+        │   │   │
+        │   │   ├── Error
+        │   │   │   Current error state of the Device.
+        │   │   │   Examples: ErrorCode, ErrorMessage.
+        │   │   │
+        │   │   ├── Recovery
+        │   │   │   Current recovery state, when applicable.
+        │   │   │
+        │   │   ├── SIM
+        │   │   │   Evaluated SIM card state.
+        │   │   │
+        │   │   └── Operator
+        │   │       Evaluated mobile network operator state.
+        │   │
+        │   │
+        │   ├── Flags
+        │   │   │
+        │   │   │   Flags contain operational indicators, evaluated values,
+        │   │   │   counters, or metrics used directly by Device decision logic.
+        │   │   │
+        │   │   │   Rules:
+        │   │   │   1. A Flag is an input to operational decisions; it is not
+        │   │   │      necessarily a final Device state.
+        │   │   │   2. Flags are not limited to Boolean values.
+        │   │   │   3. Do not duplicate a Property here only because it is used
+        │   │   │      by a decision function.
+        │   │   │   4. Store derived indicators here when they represent an
+        │   │   │      operational condition or decision input.
+        │   │   │
+        │   │   ├── GSM
+        │   │   │   Modem indicators detected from modem responses or Buffer data.
+        │   │   │   Examples: ModemStartup, ModemReady, ModemATE.
+        │   │   │
+        │   │   ├── Refresh
+        │   │   │   Indicators and counters related to Refresh operations.
+        │   │   │   Example: RefreshFailConsecutive.
+        │   │   │
+        │   │   ├── SIM
+        │   │   │   SIM-related operational indicators.
+        │   │   │   Example: LowCredit.
+        │   │   │
+        │   │   ├── Operator
+        │   │   │   Operator-related operational indicators, when required.
+        │   │   │
+        │   │   └── General
+        │   │       General operational indicators not belonging to another group.
+        │   │       Examples: SmsSendFailConsecutive, TimeoutConsecutive.
+        │   │
+        │   │
+        │   ├── Info
+        │   │   │
+        │   │   │   Info contains historical and statistical information.
+        │   │   │   These values describe what happened during the Device lifecycle.
+        │   │   │
+        │   │   ├── Counters
+        │   │   │   Total or historical operation counters.
+        │   │   │   Examples: RefreshFailTotal, SmsSendFailTotal,
+        │   │   │   SmsSendSuccessTotal, TimeoutTotal.
+        │   │   │
+        │   │   └── Timestamps
+        │   │       Dates and times of important Device events.
+        │   │       Examples: CreateDateTime, LastRefreshTime,
+        │   │       LastSmsSendTime, LastInboxReadTime, LastRecoveryTime.
+        │   │
+        │   │
+        │   ├── Execution
+        │   │   │
+        │   │   │   Execution contains information about operation execution
+        │   │   │   and its lifecycle.
+        │   │   │
+        │   │   ├── CurrentOperation
+        │   │   │   Information about the operation currently being executed.
+        │   │   │
+        │   │   ├── LastOperation
+        │   │   │   Information about the most recently completed operation.
+        │   │   │   Examples: LastOperation, LastOperationResult,
+        │   │   │   LastOperationTime.
+        │   │   │
+        │   │   └── Timeout
+        │   │       Timeout-related execution data.
+        │   │       Example: TimeOutCounter.
+        │   │
+        │   │
+        │   ├── Properties
+        │   │   │
+        │   │   │   Properties contain factual data and values obtained from
+        │   │   │   the modem, SIM card, network, or hardware.
+        │   │   │
+        │   │   │   Rules:
+        │   │   │   1. A Property represents actual data, not an evaluated decision.
+        │   │   │   2. Properties may change during operation and still remain
+        │   │   │      Properties.
+        │   │   │   3. Properties may be used directly by decision functions.
+        │   │   │   4. Do not move a Property into Flags only because it is used
+        │   │   │      by operational logic.
+        │   │   │   5. Keep the original data here; store derived indicators
+        │   │   │      in Flags when necessary.
+        │   │   │
+        │   │   ├── USBInterface
+        │   │   │   USB-related identity and connection data.
+        │   │   │
+        │   │   ├── Hardware
+        │   │   │   Modem hardware information.
+        │   │   │   Examples: IMEI, HardwareModel, GsmDateTime.
+        │   │   │
+        │   │   ├── SIM
+        │   │   │   SIM card information and properties.
+        │   │   │
+        │   │   ├── Network
+        │   │   │   Mobile network information.
+        │   │   │   Example: Signal.
+        │   │   │
+        │   │   ├── Operator
+        │   │   │   Operator-related data obtained from the modem or network.
+        │   │   │   Examples: NetworkName, MobileNumber, SimBalance.
+        │   │   │
+        │   │   └── Inbox
+        │   │       Inbox-related data obtained from the modem.
+        │   │
+        │   │
+        │   └── Buffer
+        │       │
+        │       │   Buffer contains the runtime data collected from the modem
+        │       │   and the results of Buffer processing.
+        │       │
+        │       ├── RawData
+        │       │   Original Buffer data collected from the modem.
+        │       │   Keep the source data available for further analysis.
+        │       │
+        │       ├── AnalyzedData
+        │       │   Data produced by analyzing the raw Buffer data.
+        │       │
+        │       └── Status
+        │           Current Buffer processing status or related runtime information.
+        │
+        │
+        └── Configuration
+            │
+            │   Configuration contains fixed or configurable Device settings.
+            │   These values control how the Device performs its operations.
+            │
+            │   Rules:
+            │   1. Configuration is separate from Runtime.
+            │   2. Configuration belongs to the Device.
+            │   3. DeviceManager may provide or change configuration values.
+            │   4. Do not store temporary operational results or historical data here.
+            │   5. Keep configuration values grouped by their functional purpose.
+            │
+            ├── General
+            │   General Device configuration.
+            │
+            ├── Hardware
+            │   Hardware-related configuration, when required.
+            │
+            ├── Network
+            │   Network-related settings.
+            │   Example: SignalMinAcceptableValue.
+            │
+            ├── Buffer
+            │   Buffer processing settings.
+            │   Example: BufferCheck.
+            │
+            ├── Execution
+            │   Operation execution settings.
+            │   Examples: TimeoutMaxMs, TimeoutCheck,
+            │   EnableDoubleReadValidation, PowerONDoubleCheck.
+            │
+            ├── Automation
+            │   Automatic operation settings.
+            │   Examples: AutoRefreshEnabled, AutoSmsSendEnabled,
+            │   AutoInboxEnabled.
+            │
+            ├── Communication
+            │   Modem communication settings.
+            │   Examples: AtCommandDelay, SmsType, SmsCharMode.
+            │
+            ├── SMS
+            │   SMS sending settings.
+            │   Examples: DeliveryReport, SendInterval, RetryTimes,
+            │   SmsValidity, SmsReference, CountryCode.
+            │
+            ├── Inbox
+            │   Inbox-related settings.
+            │   Example: NewInboxAlarm.
+            │
+            └── SIM
+                SIM-related configuration.
+                Example: MinAcceptableBalance.
+
+
+        ================================================================================
+        DATA OWNERSHIP AND UPDATE RULES
+        ================================================================================
+
+        1. Runtime Ownership
+           Runtime is owned and maintained by Device.
+           Other components must use Device methods to update its data.
+
+        2. Properties vs. Flags
+           Properties store factual data obtained from the modem or hardware.
+           Flags store operational indicators and derived values used by decisions.
+           Do not duplicate the same information in both groups without a clear reason.
+
+        3. Flags vs. State
+           Flags provide inputs to decision logic.
+           State represents the evaluated result of that logic.
+
+        4. Info vs. Flags
+           Info stores historical and total statistics.
+           Flags stores operational indicators and counters used by current decisions.
+           For example:
+           - RefreshFailTotal belongs to Info.
+           - RefreshFailConsecutive belongs to Flags.
+
+        5. Runtime vs. Configuration
+           Runtime stores changing operational data.
+           Configuration stores settings that control Device behavior.
+
+        6. Workflow and Runtime Updates
+           A Workflow should update the relevant Runtime data after obtaining a result.
+           Decision functions such as StatusUpdate should read the required data
+           from Runtime instead of depending on unnecessary direct return values
+           from other Workflows.
+
+        7. Data Validity
+           Before using a Property in a decision, consider whether its value is
+           valid and sufficiently recent.
+           Do not treat an old value as a current result without validation.
+
+        8. Buffer Processing
+           Raw Buffer data and analyzed Buffer data belong to Runtime.Buffer.
+           Indicators extracted from Buffer data belong to Runtime.Flags.
+           Evaluated modem conditions belong to Runtime.State.
+
+        9. Naming and Grouping
+           Group data by its actual responsibility.
+           Do not create additional classes or groups without a clear need.
+           A logical group does not always require a separate class.
+
+        10. Physical Structure
+            Runtime and Configuration definitions must remain in this file.
+            Their logical groups should be reflected in the code structure.
+
+
+        ================================================================================
+        */
+
         //Event definition
         private delegate void DeviceOperationCompletedEventHandler(Device sender, DeviceDefinitions.DEVICE_OPERATION operation, FUNC_RESULT result);
         private event DeviceOperationCompletedEventHandler DeviceOperationCompleted;
