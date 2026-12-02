@@ -282,6 +282,372 @@ namespace GSM.Core.Source.Device
         ================================================================================
         */
 
+
+        //================================================================================
+        //DEVICE RUNTIME AND CONFIGURATION
+        //================================================================================
+        //DeviceRuntime:
+        //    Stores the current operational data of the Device.
+        //    Runtime data belongs to Device and is managed by Device.
+        //DeviceConfiguration:
+        //    Stores fixed and configurable values that control Device behavior.
+        //    Configuration belongs to Device but can be provided or updated by
+        //    DeviceManager through Device methods.
+        //General rules:
+        //    1. Runtime and Configuration must remain in this file.
+        //    2. Runtime stores operational data, not configuration values.
+        //    3. Configuration stores settings, not temporary operation results.
+        //    4. Each group contains only data related to its responsibility.
+        //    5. A logical group does not always require additional nested classes.
+        //================================================================================
+
+        //================================================================================
+        //DEVICE RUNTIME
+        //================================================================================
+        private sealed class DeviceRuntime
+        {
+            // Evaluated current conditions of the Device.
+            public readonly RuntimeState State = new RuntimeState();
+            // Operational indicators and derived values used by decision logic.
+            public readonly RuntimeFlags Flags = new RuntimeFlags();
+            // Historical information, statistics and total counters.
+            public readonly RuntimeInfo Info = new RuntimeInfo();
+            // Current and previous operation execution information.
+            public readonly RuntimeExecution Execution = new RuntimeExecution();
+            // Factual data obtained from the modem, SIM, network or hardware.
+            public readonly RuntimeProperties Properties = new RuntimeProperties();
+            // Raw Buffer data and the results of Buffer processing.
+            public readonly RuntimeBuffer Buffer = new RuntimeBuffer();
+        }
+
+        // ============================================================================
+        // RUNTIME.STATE
+        // Contains evaluated current conditions, not raw modem data.
+        // ============================================================================
+        private sealed class RuntimeState
+        {
+            // General Device operating condition.
+            public readonly RuntimeStateDevice Device = new RuntimeStateDevice();
+            // Evaluated GSM modem condition.
+            public readonly RuntimeStateGSM GSM = new RuntimeStateGSM();
+            // Current Device error information.
+            public readonly RuntimeStateError Error = new RuntimeStateError();
+            // Current Device recovery condition.
+            public readonly RuntimeStateRecovery Recovery = new RuntimeStateRecovery();
+            // Evaluated SIM card condition.
+            public readonly RuntimeStateSIM SIM = new RuntimeStateSIM();
+            // Evaluated mobile Network condition.
+            public readonly RuntimeStateNetwork Network = new RuntimeStateNetwork();
+        }
+        private sealed class RuntimeStateDevice
+        {
+            // Device-level state.
+            // Examples: Busy, Status.
+        }
+        private sealed class RuntimeStateGSM
+        {
+            // Final evaluated state of the GSM modem.
+        }
+        private sealed class RuntimeStateError
+        {
+            // Current error state.
+            // Examples: ErrorCode, ErrorMessage.
+        }
+        private sealed class RuntimeStateRecovery
+        {
+            // Current recovery state and result.
+        }
+        private sealed class RuntimeStateSIM
+        {
+            // Final evaluated state of the SIM card.
+        }
+        private sealed class RuntimeStateNetwork
+        {
+            // Final evaluated state of the mobile Network.
+        }
+
+        // ============================================================================
+        // RUNTIME.FLAGS
+        // Contains operational indicators and derived values used by decisions.
+        //
+        // Rules:
+        // 1. Flags are inputs to decision logic, not necessarily final states.
+        // 2. Flags are not limited to Boolean values.
+        // 3. Do not duplicate Properties here only because they are used in decisions.
+        // 4. Store derived operational indicators here when needed.
+        // ============================================================================
+        private sealed class RuntimeFlags
+        {
+            // Modem indicators detected from modem responses or Buffer data.
+            public readonly RuntimeFlagsGSM GSM = new RuntimeFlagsGSM();
+            // Refresh-related indicators and consecutive counters.
+            public readonly RuntimeFlagsRefresh Refresh = new RuntimeFlagsRefresh();
+            // SIM-related operational indicators.
+            public readonly RuntimeFlagsSIM SIM = new RuntimeFlagsSIM();
+            // Mobile Network-related operational indicators.
+            public readonly RuntimeFlagsNetwork Network = new RuntimeFlagsNetwork();
+            // General operational indicators and counters.
+            public readonly RuntimeFlagsGeneral General = new RuntimeFlagsGeneral();
+        }
+        private sealed class RuntimeFlagsGSM
+        {
+            // Modem indicators extracted from Buffer data.
+            // Examples: ModemStartup, ModemReady, ModemATE.
+        }
+        private sealed class RuntimeFlagsRefresh
+        {
+            // Refresh-related operational indicators.
+            // Example: RefreshFailConsecutive.
+        }
+        private sealed class RuntimeFlagsSIM
+        {
+            // SIM-related derived indicators.
+            // Example: LowCredit.
+        }
+        private sealed class RuntimeFlagsNetwork
+        {
+            // Network-related operational indicators.
+        }
+        private sealed class RuntimeFlagsGeneral
+        {
+            // General indicators not belonging to another group.
+            // Examples: SmsSendFailConsecutive, TimeoutConsecutive.
+        }
+
+        // ============================================================================
+        // RUNTIME.INFO
+        // Contains historical and statistical information.
+        // These values describe past events and accumulated results.
+        // ============================================================================
+        private sealed class RuntimeInfo
+        {
+            // Total and historical operation counters.
+            public readonly RuntimeInfoCounters Counters = new RuntimeInfoCounters();
+            // Timestamps of important Device events.
+            public readonly RuntimeInfoTimestamps Timestamps = new RuntimeInfoTimestamps();
+        }
+        private sealed class RuntimeInfoCounters
+        {
+            // Total counters accumulated during the Device lifecycle.
+            // Examples: RefreshFailTotal, SmsSendFailTotal,
+            // SmsSendSuccessTotal, TimeoutTotal.
+        }
+        private sealed class RuntimeInfoTimestamps
+        {
+            // Dates and times of important Device events.
+            // Examples: CreateDateTime, LastRefreshTime,
+            // LastSmsSendTime, LastInboxReadTime, LastRecoveryTime.
+        }
+
+        // ============================================================================
+        // RUNTIME.EXECUTION
+        // Contains information about operation execution and its lifecycle.
+        // ============================================================================
+        private sealed class RuntimeExecution
+        {
+            // Information about the operation currently being executed.
+            public readonly RuntimeExecutionOperation CurrentOperation = new RuntimeExecutionOperation();
+            // Information about the most recently completed operation.
+            public readonly RuntimeExecutionOperation LastOperation = new RuntimeExecutionOperation();
+            // Timeout-related execution data.
+            public readonly RuntimeExecutionTimeout Timeout = new RuntimeExecutionTimeout();
+        }
+        private sealed class RuntimeExecutionOperation
+        {
+            // Current operation information.
+        }
+        private sealed class RuntimeExecutionTimeout
+        {
+            // Timeout execution data.
+            // Example: TimeOutCounter.
+        }
+
+        // ============================================================================
+        // RUNTIME.PROPERTIES
+        // Contains factual data obtained from the modem, SIM, network or hardware.
+        //
+        // Rules:
+        // 1. Properties represent actual data, not evaluated decisions.
+        // 2. Properties may change during operation and remain Properties.
+        // 3. Decision functions may read Properties directly.
+        // 4. Derived operational indicators belong in Flags, not duplicated here.
+        // 5. Consider data validity and freshness before using a Property.
+        // ============================================================================
+        private sealed class RuntimeProperties
+        {
+            // USB identity and connection-related data.
+            public readonly RuntimePropertiesUSBInterface USBInterface = new RuntimePropertiesUSBInterface();
+            // Physical modem and hardware information.
+            public readonly RuntimePropertiesHardware Hardware = new RuntimePropertiesHardware();
+            // SIM card information.
+            public readonly RuntimePropertiesSIM SIM = new RuntimePropertiesSIM();
+            // Mobile network information.
+            public readonly RuntimePropertiesNetwork Network = new RuntimePropertiesNetwork();
+            // Inbox-related data obtained from the modem.
+            public readonly RuntimePropertiesInbox Inbox = new RuntimePropertiesInbox();
+        }
+        private sealed class RuntimePropertiesUSBInterface
+        {
+            // USB identity and connection data.
+            // Examples: DeviceIndex, DeviceNumber.
+        }
+        private sealed class RuntimePropertiesHardware
+        {
+            // Physical modem and hardware information.
+            // Examples: IMEI, HardwareModel, GsmDateTime.
+        }
+        private sealed class RuntimePropertiesSIM
+        {
+            // SIM card information obtained from the modem.
+            // Examples: SIMStatus, SIMID.
+        }
+        private sealed class RuntimePropertiesNetwork
+        {
+            // Current mobile network information.
+            // Examples: Signal, NetworkName, SMSCenter.
+        }
+        private sealed class RuntimePropertiesInbox
+        {
+            // Inbox information obtained from the modem.
+        }
+
+        // ============================================================================
+        // RUNTIME.BUFFER
+        // Contains Buffer data and its processing information.
+        //
+        // Rules:
+        // 1. Keep original modem Buffer data in RawData.
+        // 2. Keep analysis results in AnalyzedData.
+        // 3. Do not store derived modem indicators here; they belong in Flags.
+        // 4. Keep Buffer processing status separate from GSM State.
+        // ============================================================================
+        private sealed class RuntimeBuffer
+        {
+            // Original data collected from the modem Buffer.
+            public readonly RuntimeBufferRawData RawData = new RuntimeBufferRawData();
+            // Results produced by analyzing raw Buffer data.
+            public readonly RuntimeBufferAnalyzedData AnalyzedData = new RuntimeBufferAnalyzedData();
+            // Current Buffer processing status and related runtime information.
+            public readonly RuntimeBufferStatus Status = new RuntimeBufferStatus();
+        }
+        private sealed class RuntimeBufferRawData
+        {
+            // Original raw modem Buffer messages.
+        }
+        private sealed class RuntimeBufferAnalyzedData
+        {
+            // Analyzed Buffer messages and processing results.
+        }
+        private sealed class RuntimeBufferStatus
+        {
+            // Buffer update and processing status.
+        }
+
+        // ============================================================================
+        // DEVICE CONFIGURATION
+        // Contains fixed and configurable values that control Device behavior.
+        //
+        // Rules:
+        // 1. Configuration is separate from Runtime.
+        // 2. Configuration belongs to Device.
+        // 3. DeviceManager may provide or update values through Device methods.
+        // 4. Do not store temporary operation results or historical data here.
+        // ============================================================================
+        private sealed class DeviceConfiguration
+        {
+            // General Device settings.
+            public readonly ConfigurationGeneral General = new ConfigurationGeneral();
+            // Hardware-related settings.
+            public readonly ConfigurationHardware Hardware = new ConfigurationHardware();
+            // Mobile network settings.
+            public readonly ConfigurationNetwork Network = new ConfigurationNetwork();
+            // Buffer processing settings.
+            public readonly ConfigurationBuffer Buffer = new ConfigurationBuffer();
+            // Operation execution settings.
+            public readonly ConfigurationExecution Execution = new ConfigurationExecution();
+            // Automatic operation settings.
+            public readonly ConfigurationAutomation Automation = new ConfigurationAutomation();
+            // Modem communication settings.
+            public readonly ConfigurationCommunication Communication = new ConfigurationCommunication();
+            // SMS sending settings.
+            public readonly ConfigurationSMS SMS = new ConfigurationSMS();
+            // Inbox-related settings.
+            public readonly ConfigurationInbox Inbox = new ConfigurationInbox();
+            // SIM-related settings.
+            public readonly ConfigurationSIM SIM = new ConfigurationSIM();
+        }
+        private sealed class ConfigurationGeneral
+        {
+            // General Device configuration values.
+        }
+        private sealed class ConfigurationHardware
+        {
+            // Hardware-related configuration values.
+        }
+        private sealed class ConfigurationNetwork
+        {
+            // Network configuration values.
+            // Example: SignalMinAcceptableValue.
+        }
+        private sealed class ConfigurationBuffer
+        {
+            // Buffer processing configuration values.
+            // Example: BufferCheck.
+        }
+        private sealed class ConfigurationExecution
+        {
+            // Operation execution configuration values.
+            // Examples: TimeoutMaxMs, TimeoutCheck,
+            // EnableDoubleReadValidation, PowerONDoubleCheck.
+        }
+        private sealed class ConfigurationAutomation
+        {
+            // Automatic operation settings.
+            // Examples: AutoRefreshEnabled, AutoSmsSendEnabled,
+            // AutoInboxEnabled.
+        }
+        private sealed class ConfigurationCommunication
+        {
+            // Modem communication settings.
+            // Examples: AtCommandDelay, SmsType, SmsCharMode.
+        }
+        private sealed class ConfigurationSMS
+        {
+            // SMS sending configuration values.
+            // Examples: DeliveryReport, SendInterval, RetryTimes,
+            // SmsValidity, SmsReference, CountryCode.
+        }
+        private sealed class ConfigurationInbox
+        {
+            // Inbox configuration values.
+            // Example: NewInboxAlarm.
+        }
+        private sealed class ConfigurationSIM
+        {
+            // SIM-related configuration values.
+            // Example: MinAcceptableBalance.
+        }
+
+        // ============================================================================
+        // DEVICE DATA INSTANCES
+        // One Runtime and one Configuration instance belong to each Device.
+        // ============================================================================
+        private readonly DeviceRuntime _runtime = new DeviceRuntime();
+        private readonly DeviceConfiguration _configuration = new DeviceConfiguration();
+        private ErrorTracer _errorTracer;
+        private DeviceLogger _logger;
+
+
+
+
+
+
+
+
+
+
+
+
         //Event definition
         private delegate void DeviceOperationCompletedEventHandler(Device sender, DeviceDefinitions.DEVICE_OPERATION operation, FUNC_RESULT result);
         private event DeviceOperationCompletedEventHandler DeviceOperationCompleted;
@@ -887,8 +1253,6 @@ namespace GSM.Core.Source.Device
         private DeviceRuntimeInboxConfiguration _runtimeInboxConfig = new DeviceRuntimeInboxConfiguration();
         private DeviceRuntimeBuffer _runtimeBuffer = new DeviceRuntimeBuffer();
 
-        private ErrorTracer _errorTracer;
-        private DeviceLogger _logger;
 
         private static readonly Dictionary<BUFFER_UPDATE_TYPE, int> BufferCheckTimeoutMap = new Dictionary<BUFFER_UPDATE_TYPE, int>
         {
