@@ -31,75 +31,36 @@ namespace GSM.Core.Source.DllWrapper
         public int DllTimeOutMs
         {
             get => this._dllTimeoutMs;
-            set
-            {
-                if (value > 0)
-                {
-                    this._dllTimeoutMs = value;
-                }
-            }
+            set => this._dllTimeoutMs = value > 0 ? value : this._dllTimeoutMs;
         }
         //End : Set & Get Property
 
         //Helper Functions
         private bool StringCheck(string str)
         {
-            try
-            {
-                return !string.IsNullOrWhiteSpace(str);
-            }
-            catch (Exception)
-            {
-                return false;
-            }
+            try { return !string.IsNullOrWhiteSpace(str); }
+            catch (Exception) { return false; }
         }
         private bool StringIsInt64(string str, ref Int64 Number)
         {
             Int64 resultValue;
-            Number = DeviceDefinitions.NUMBER_INVALID;
-
-            if (!Int64.TryParse(str, out resultValue))
-            {
-                return false;
-            }
-
-            if (resultValue <= DeviceDefinitions.NUMBER_INVALID)
-            {
-                return false;
-            }
-
-            Number = resultValue;
-            return true;
+            if (!Int64.TryParse(str, out resultValue) || resultValue <= DeviceDefinitions.NUMBER_INVALID) { Number = DeviceDefinitions.NUMBER_INVALID; return false; }
+            { Number = resultValue; return true; }
         }
         //End : Helper Functions
 
         //Public function
-
         //Common Main function
-        public Int16 DeviceCount()
-        {
-            Int16 result = ExecuteDllFunction(() => this._smsDeviceCount(), nameof(DeviceCount));
-            return result;
-        }
-        /*
-         * Note : return Device Number connected to computer
-        */
+        public Int16 DeviceCount() => ExecuteDllFunction(() => this._smsDeviceCount(), nameof(DeviceCount));
         //End : Common Main function
-
         //Device connection
-        public void SelectByDeviceNumber(Int16 DeviceNumber)
-        {
-            bool result = ExecuteDllFunction(() => { this._smsSelectDevice(DeviceNumber); return true; }, nameof(SelectByDeviceNumber));
-        }
+        public void SelectByDeviceNumber(Int16 DeviceNumber) => ExecuteDllFunction(() => { this._smsSelectDevice(DeviceNumber); return true; }, nameof(SelectByDeviceNumber));
         /*
          * Important Note :
          * 1. if 2 devices have equal Device Number when choose this Device Number UnKnown situation happen
          * 2. for confirmation select must use read Device Number
         */
-        public void SelectByDeviceIndex(Int16 DeviceIndex)
-        {
-            bool result = ExecuteDllFunction(() => { this._smsSelectDeviceByIndex(DeviceIndex); return true; }, nameof(SelectByDeviceIndex));
-        }
+        public void SelectByDeviceIndex(Int16 DeviceIndex) => ExecuteDllFunction(() => { this._smsSelectDeviceByIndex(DeviceIndex); return true; }, nameof(SelectByDeviceIndex));
         /*
          * Important Note :
          * 1. index sorted by device hardware connections and always start from (0) to (total device number - 1)
@@ -107,12 +68,8 @@ namespace GSM.Core.Source.DllWrapper
          * 3. for confirmation select must use read Device Number
         */
         //End : Device connection
-
         //Device Hardware setting
-        public void DeviceNumberSet(int DeviceNumber)
-        {
-            bool result = ExecuteDllFunction(() => this._gsmSetDeviceNO(DeviceNumber), nameof(DeviceNumberSet));
-        }
+        public void DeviceNumberSet(int DeviceNumber) => ExecuteDllFunction(() => this._gsmSetDeviceNO(DeviceNumber), nameof(DeviceNumberSet));
         /*
          * Important Note:
          * 1. DeviceNumberSet has bool result but not work and is True every times
@@ -120,24 +77,9 @@ namespace GSM.Core.Source.DllWrapper
         */
         public bool DeviceNumberGet(ref int DeviceNumber)
         {
-            int result = ExecuteDllFunction(() => this._gsmGetDeviceNO(), nameof(DeviceNumberGet));
-
-            if (this._errorCode != ERROR_CODE.NO_ERROR)
-            {
-                DeviceNumber = DeviceDefinitions.NUMBER_INVALID;
-                return false;
-            }
-
-            if (result <= DeviceDefinitions.NUMBER_INVALID)
-            {
-                DeviceNumber = DeviceDefinitions.NUMBER_INVALID;
-                return false;
-            }
-            else
-            {
-                DeviceNumber = result;
-                return true;
-            }
+            DeviceNumber = ExecuteDllFunction(() => this._gsmGetDeviceNO(), nameof(DeviceNumberGet));
+            if (this._errorCode != ERROR_CODE.NO_ERROR || DeviceNumber <= DeviceDefinitions.NUMBER_INVALID) { DeviceNumber = DeviceDefinitions.NUMBER_INVALID; return false; }
+            return true;
         }
         /*
          * Important Note :
@@ -145,102 +87,34 @@ namespace GSM.Core.Source.DllWrapper
         */
         public bool IMEI(out string Imei)
         {
-            DllCallResult<string> result = ExecuteDllFunction(() =>
-                        {
-                            string imei;
-                            this._rIMEI(out imei);
-                            return new DllCallResult<string> { Result = true, Value = imei };
-                        }, nameof(IMEI));
-
-            if (this._errorCode != ERROR_CODE.NO_ERROR)
-            {
-                Imei = DeviceDefinitions.STRING_INVALID;
-                return false;
-            }
-
-            if (this.StringCheck(result.Value))
-            {
-                Imei = result.Value;
-                return true;
-            }
-            else
-            {
-                Imei = DeviceDefinitions.STRING_INVALID;
-                return false;
-            }
+            DllCallResult<string> result = ExecuteDllFunction(() => { string imei; this._rIMEI(out imei); return new DllCallResult<string> { Result = true, Value = imei }; }, nameof(IMEI));
+            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { Imei = DeviceDefinitions.STRING_INVALID; return false; }
+            Imei = result.Value;
+            return true;
         }
         /*
          * Important Note :
          * 1. if IMEI == null means is False to read Device IMEI
         */
-        public void GsmPowerSet(bool Power)
-        {
-            bool result = false;
-            if (Power)
-            {
-                result = ExecuteDllFunction(() => this._gsmON(), nameof(GsmPowerSet));
-            }
-            else
-            {
-                result = ExecuteDllFunction(() => this._gsmOFF(), nameof(GsmPowerSet));
-            }
-        }
+        public void GsmPowerSet(bool Power) => _=Power ? ExecuteDllFunction(() => this._gsmON(), nameof(GsmPowerSet)) : ExecuteDllFunction(() => this._gsmOFF(), nameof(GsmPowerSet));
         /*
-         * Important Notes :
+        * Important Notes :
          * 1. when adaptor is DC from modem this functions maybe work or not wor
          * 2. GSM_OFF if modem is ON then this is OFF and if modem is OFF then this is ON
          * so the bool result of GSM_OFF not trustable , you must use GsmPowerGet() for modem power status
          * 3. Important : after change SIM Card i must Power OFF then Power ON -> reset for identify new SIM Card
         */
-        public bool GsmPowerGet()
-        {
-            bool result = ExecuteDllFunction(() => this._rgsmPow(), nameof(GsmPowerGet));
-            return result;
-        }
+        public bool GsmPowerGet() => ExecuteDllFunction(() => this._rgsmPow(), nameof(GsmPowerGet));
         /*
          * note : GSM Power is ON = true or is OFF = False or NO response = False
         */
-        public bool GsmIsReady()
-        {
-            bool result = ExecuteDllFunction(() => this._gsmReady(), nameof(GsmIsReady));
-            return result;
-        }
-        /*
-         * note : for extra check
-        */
-        public bool GsmIsConnect()
-        {
-            bool result = ExecuteDllFunction(() => this._gsmTestConnect(), nameof(GsmIsConnect));
-            return result;
-        }
-        /*
-         * note : for extra check
-        */
+        public bool GsmIsReady() => ExecuteDllFunction(() => this._gsmReady(), nameof(GsmIsReady));
+        public bool GsmIsConnect() => ExecuteDllFunction(() => this._gsmTestConnect(), nameof(GsmIsConnect));
         public bool DeviceInfo(out string Deviceinfo)
         {
-            DllCallResult<string> result = ExecuteDllFunction(() =>
-            {
-                string deviceInfo;
-                this._smsDevInfo(out deviceInfo);
-                return new DllCallResult<string> { Result = true, Value = deviceInfo };
-            }, nameof(DeviceInfo));
-
-            if (this._errorCode != ERROR_CODE.NO_ERROR)
-            {
-                Deviceinfo = DeviceDefinitions.STRING_INVALID;
-                return false;
-            }
-
-            if (this.StringCheck(result.Value))
-            {
-                Deviceinfo = result.Value;
-                return true;
-            }
-            else
-            {
-                Deviceinfo = DeviceDefinitions.STRING_INVALID;
-                return false;
-            }
+            DllCallResult<string> result = ExecuteDllFunction(() => { string deviceInfo; this._smsDevInfo(out deviceInfo); return new DllCallResult<string> { Result = true, Value = deviceInfo }; }, nameof(DeviceInfo));
+            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { Deviceinfo = DeviceDefinitions.STRING_INVALID; return false; }
+            { Deviceinfo = result.Value; return true; }
         }
         /*
          * Important Note :
@@ -248,55 +122,19 @@ namespace GSM.Core.Source.DllWrapper
         */
         public bool SoftwareVersion(out string Softeareversion)
         {
-            DllCallResult<string> result = ExecuteDllFunction(() =>
-            {
-                string SofteareVersion;
-                this._smsSoftVer(out SofteareVersion);
-                return new DllCallResult<string> { Result = true, Value = SofteareVersion };
-            }, nameof(SoftwareVersion));
-
-            if (this._errorCode != ERROR_CODE.NO_ERROR)
-            {
-                Softeareversion = DeviceDefinitions.STRING_INVALID;
-                return false;
-            }
-
-            if (this.StringCheck(result.Value))
-            {
-                Softeareversion = result.Value;
-                return true;
-            }
-            else
-            {
-                Softeareversion = DeviceDefinitions.STRING_INVALID;
-                return false;
-            }
+            DllCallResult<string> result = ExecuteDllFunction(() => { string SofteareVersion; this._smsSoftVer(out SofteareVersion); return new DllCallResult<string> { Result = true, Value = SofteareVersion }; }, nameof(SoftwareVersion));
+            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { Softeareversion = DeviceDefinitions.STRING_INVALID; return false; }
+            { Softeareversion = result.Value; return true; }
         }
         /*
          * Important Note :
          * 1. if SofteareVersion == null means is False to read SofteareVersion
         */
-        public bool GsmStatus(ref int Result , out string TextMessage)
+        public bool GsmStatus(ref int Result, out string TextMessage)
         {
-            GSM_Message_Struct result = ExecuteDllFunction(() => 
-            {
-                GSM_Message_Struct gsmMessage;
-                this._getGSMMessage(out gsmMessage);
-                return gsmMessage; 
-            }, nameof(GsmStatus));
-
-            if (this._errorCode != ERROR_CODE.NO_ERROR)
-            {
-                TextMessage = string.Empty;
-                Result = DeviceDefinitions.NUMBER_INVALID;
-                return false;
-            }
-            else
-            {
-                TextMessage = result.Message_Text;
-                Result = result.Result;
-                return true;
-            }
+            GSM_Message_Struct result = ExecuteDllFunction(() => { GSM_Message_Struct gsmMessage; this._getGSMMessage(out gsmMessage); return gsmMessage; }, nameof(GsmStatus));
+            if (this._errorCode != ERROR_CODE.NO_ERROR) { TextMessage = string.Empty; Result = DeviceDefinitions.NUMBER_INVALID; return false; }
+            { TextMessage = result.Message_Text; Result = result.Result; return true; }
         }
         /*
          * Important : NOT TRUSTABLE OUTPUT -> modem is disconnect but return last status = 0 , modem is connect but return last status = -1
@@ -307,74 +145,27 @@ namespace GSM.Core.Source.DllWrapper
         */
         public bool GsmDateTimeGet(out string GsmDateTime)
         {
-            DllCallResult<string> result = ExecuteDllFunction(() =>
-            {
-                string gsmDateTime;
-                this._rgsmDateTime(out gsmDateTime);
-                return new DllCallResult<string> { Result = true, Value = gsmDateTime };
-            }, nameof(GsmDateTimeGet));
-
-            if (this._errorCode != ERROR_CODE.NO_ERROR)
-            {
-                GsmDateTime = DeviceDefinitions.STRING_INVALID;
-                return false;
-            }
-            else
-            {
-                if (this.StringCheck(result.Value))
-                {
-                    GsmDateTime = result.Value;
-                    return true;
-                }
-                else
-                {
-                    GsmDateTime = DeviceDefinitions.STRING_INVALID;
-                    return false;
-                }
-            }
+            DllCallResult<string> result = ExecuteDllFunction(() => { string gsmDateTime; this._rgsmDateTime(out gsmDateTime); return new DllCallResult<string> { Result = true, Value = gsmDateTime }; }, nameof(GsmDateTimeGet));
+            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { GsmDateTime = DeviceDefinitions.STRING_INVALID; return false; }
+            { GsmDateTime = result.Value; return true; }
         }
         /*
          * Note : get GSM DateTime , what is this use ?
          * 1. if GsmDateTime == null means is False to read GsmDateTime
         */
-        public void GSMDateTimeSet(Int16 GSM_Year, Int16 GSM_Month, Int16 GSM_Day, Int16 GSM_Hour, Int16 GSM_Minute, Int16 GSM_Second)
-        {
-            bool result = ExecuteDllFunction(() =>
-            this._setGSMDateTime(GSM_Year, GSM_Month, GSM_Day, GSM_Hour, GSM_Minute, GSM_Second)
-            , nameof(GSMDateTimeSet));
-        }
+        public void GSMDateTimeSet(Int16 GSM_Year, Int16 GSM_Month, Int16 GSM_Day, Int16 GSM_Hour, Int16 GSM_Minute, Int16 GSM_Second) =>
+        ExecuteDllFunction(() => this._setGSMDateTime(GSM_Year, GSM_Month, GSM_Day, GSM_Hour, GSM_Minute, GSM_Second), nameof(GSMDateTimeSet));
         /*
          * Note : set GSM DateTime , what is this use ?
          * Important Note : DLL function has bool result but NOT work and it always is True 
         */
         //End : Device Hardware setting
-
         //Device Network setting
         public bool SimID(out string SimId)
         {
-            DllCallResult<string> result = ExecuteDllFunction(() =>
-            {
-                string simID;
-                this._rSimID(out simID);
-                return new DllCallResult<string> { Result = true, Value = simID };
-            }, nameof(SimID));
-
-            if (this._errorCode != ERROR_CODE.NO_ERROR)
-            {
-                SimId = DeviceDefinitions.STRING_INVALID;
-                return false;
-            }
-
-            if (this.StringCheck(result.Value))
-            {
-                SimId = result.Value;
-                return true;
-            }
-            else
-            {
-                SimId = DeviceDefinitions.STRING_INVALID;
-                return false;
-            }
+            DllCallResult<string> result = ExecuteDllFunction(() => { string simID; this._rSimID(out simID); return new DllCallResult<string> { Result = true, Value = simID }; }, nameof(SimID));
+            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { SimId = DeviceDefinitions.STRING_INVALID; return false; }
+            { SimId = result.Value; return true; }
         }
         /*
          * Important Note :
@@ -383,29 +174,9 @@ namespace GSM.Core.Source.DllWrapper
         */
         public bool NationalMobileID(out string NMobileID)
         {
-            DllCallResult<string> result = ExecuteDllFunction(() =>
-            {
-                string nMobileID;
-                this._rNatttionalMobileID(out nMobileID);
-                return new DllCallResult<string> { Result = true, Value = nMobileID };
-            }, nameof(NationalMobileID));
-
-            if (this._errorCode != ERROR_CODE.NO_ERROR)
-            {
-                NMobileID = DeviceDefinitions.STRING_INVALID;
-                return false;
-            }
-
-            if (this.StringCheck(result.Value))
-            {
-                NMobileID = result.Value;
-                return true;
-            }
-            else
-            {
-                NMobileID = DeviceDefinitions.STRING_INVALID;
-                return false;
-            }
+            DllCallResult<string> result = ExecuteDllFunction(() => { string nMobileID; this._rNatttionalMobileID(out nMobileID); return new DllCallResult<string> { Result = true, Value = nMobileID }; }, nameof(NationalMobileID));
+            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { NMobileID = DeviceDefinitions.STRING_INVALID; return false; }
+            { NMobileID = result.Value; return true; }
         }
         /*
          * Important Note :
@@ -414,45 +185,17 @@ namespace GSM.Core.Source.DllWrapper
         */
         public bool SimStatus(ref DeviceDefinitions.SIM_STATUS simStatus)
         {
-            DllCallResult<string> result = ExecuteDllFunction(() =>
-            {
-                string rSimPin;
-                this._rsimPin(out rSimPin);
-                return new DllCallResult<string> { Result = true, Value = rSimPin };
-            }, nameof(SimStatus));
-
-            if (this._errorCode != ERROR_CODE.NO_ERROR)
-            {
-                simStatus = DeviceDefinitions.SIM_STATUS.IDENTITY_ERROR;
-                return false;
-            }
-
+            DllCallResult<string> result = ExecuteDllFunction(() => { string rSimPin; this._rsimPin(out rSimPin); return new DllCallResult<string> { Result = true, Value = rSimPin }; }, nameof(SimStatus));
             Int64 value = 0;
-            if (this.StringIsInt64(result.Value, ref value))
+            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringIsInt64(result.Value, ref value)) { simStatus = DeviceDefinitions.SIM_STATUS.IDENTITY_ERROR; return false; }
+            switch (value)
             {
-                if (value == 1)
-                {
-                    simStatus = DeviceDefinitions.SIM_STATUS.READY;
-                    return true;
-                }
-                else
-                {
-                    if (value == 2 || value == 3 || value == 4 || value == 5)
-                    {
-                        simStatus = DeviceDefinitions.SIM_STATUS.PIN_PUK_ERROR;
-                        return false;
-                    }
-                    else
-                    {
-                        simStatus = DeviceDefinitions.SIM_STATUS.UNKHOWN;
-                        return false;
-                    }
-                }
-            }
-            else
-            {
-                simStatus = DeviceDefinitions.SIM_STATUS.IDENTITY_ERROR;
-                return false;
+                case 1:
+                    simStatus = DeviceDefinitions.SIM_STATUS.READY; return true;
+                case 2: case 3: case 4: case 5:
+                    simStatus = DeviceDefinitions.SIM_STATUS.PIN_PUK_ERROR; return false;
+                default:
+                    simStatus = DeviceDefinitions.SIM_STATUS.UNKHOWN; return false;
             }
         }
         /*
