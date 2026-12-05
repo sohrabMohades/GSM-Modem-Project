@@ -8,14 +8,11 @@ using System.Threading.Tasks;
 namespace GSM.Core.Source.DllWrapper
 {
     //Enum
-    //Status
     public enum STATUS
     {
         INVALID = 0,            //DLL & DLL Functions must load (DLL level)
         READY = 1               //Ready to send and recive (Working level)
     }
-    //End : Status
-    //ErrorCode
     public enum ERROR_CODE
     {
         NO_ERROR = 0,
@@ -26,8 +23,6 @@ namespace GSM.Core.Source.DllWrapper
         DLL_FUNC_TIMEOUT = 5,   //call DLL functions error
         UNKNOWN_ERROR = 1000    //UnKnown error 
     }
-    //End : ErrorCode
-    //Inbox SMS Type
     internal enum INBOX_SMS_TYPE
     {
         SMS_DELIVERED_SUCCEED = 0x00,
@@ -49,50 +44,16 @@ namespace GSM.Core.Source.DllWrapper
         MESSAGE_DELETED_BY_SMSC = 0x48,
         NOT_EXIST = 0x49
     }
-    //End : Inbox SMS Type
     //End : Enum
 
     //Internal DLL struct & variable definition
     [StructLayout(LayoutKind.Sequential)]
-    internal struct GSM_Message_Struct
-    {
-        [MarshalAs(UnmanagedType.BStr)] public string Message_Text;
-        public int Result;
-    };
+    internal struct GSM_Message_Struct { [MarshalAs(UnmanagedType.BStr)] public string Message_Text; public int Result; };
 
     [StructLayout(LayoutKind.Sequential)]
-    internal struct Send_AT
-    {
-        public int Response_Len;
-        [MarshalAs(UnmanagedType.BStr)] public string Result;
-    };
+    internal struct Send_AT { public int Response_Len; [MarshalAs(UnmanagedType.BStr)] public string Result; };
     [StructLayout(LayoutKind.Sequential)]
-    internal struct SMS_Space_Struct
-    {
-        public int Free_Space;
-        public int Total_Size;
-        public bool Result;
-    };
-    /*
-    [StructLayout(LayoutKind.Sequential)]
-    private struct OffLine_SMS_Struct
-    {
-        [MarshalAs(UnmanagedType.BStr)] public string SMS_Center;
-        [MarshalAs(UnmanagedType.BStr)] public string SMS_Type;
-        [MarshalAs(UnmanagedType.BStr)] public string Tel_Number;
-        [MarshalAs(UnmanagedType.BStr)] public string Time_stamp;
-        [MarshalAs(UnmanagedType.BStr)] public string S_Discharge;
-        [MarshalAs(UnmanagedType.BStr)] public string TP_PID;
-        [MarshalAs(UnmanagedType.BStr)] public string TP_DCS;
-        [MarshalAs(UnmanagedType.BStr)] public string TP_VP;
-        [MarshalAs(UnmanagedType.BStr)] public string TP_ST;
-        [MarshalAs(UnmanagedType.BStr)] public string S_Reference;
-        public int All_Part;
-        public int Part_NO;
-        [MarshalAs(UnmanagedType.BStr)] public string SMS_Text;
-        public bool Result;
-    };
-    */
+    internal struct SMS_Space_Struct { public int Free_Space; public int Total_Size; public bool Result; };
     /*
     [StructLayout(LayoutKind.Sequential)]
     private struct GSM_Dial_Struct
@@ -107,48 +68,14 @@ namespace GSM.Core.Source.DllWrapper
     {
 
         //Dll Wrapper class -> helper
-        //ATCommand function outputs
-        private class AtCommandResult
-        {
-            public int OutputLength;
-            public string Output;
-        }
-        //End : ATCommand function outputs
-        //GsmMessageResult function outputs
-        private class GsmMessageResult
-        {
-            public int Index;
-            public int ResultLength;
-            public string Message;
-        }
-        //End : GsmMessageResult function outputs
-        //SmsNewReceivedResult function outputs
-        private class SmsNewReceivedResult
-        {
-            public bool Result;
-            public int SmsIndex;
-            public int SmsNumber;
-        }
-        //End : SmsNewReceivedResult function outputs
-        //SmsInboxMessage function outputs
+        private class AtCommandResult { public int OutputLength; public string Output; }
+        private class GsmMessageResult { public int Index; public int ResultLength; public string Message; }
+        private class SmsNewReceivedResult { public bool Result; public int SmsIndex; public int SmsNumber; }
         private class SmsInboxMessageResult
-        {
-            public bool Result;
-            public string SmsText;
-            public string SmsCenter;
-            public string SmsType;
-            public string TelNumber;
-            public string TimeStamp;
-            public string SDischarge;
-            public string TpPid;
-            public string TpDcs;
-            public string TpVp;
-            public string TpSt;
-            public string SReference;
-            public string AllPart;
-            public string PartNo;
+        { 
+            public bool Result; public string SmsText; public string SmsCenter; public string SmsType; public string TelNumber; public string TimeStamp; public string SDischarge;
+            public string TpPid; public string TpDcs; public string TpVp; public string TpSt; public string SReference; public string AllPart; public string PartNo;
         }
-        //End : SmsInboxMessage function outputs
         //Dll Wrapper class -> helper
 
         //Variable for call DLL definition
@@ -163,18 +90,15 @@ namespace GSM.Core.Source.DllWrapper
         private int _dllTimeoutMs = 30000;
         //End : Variable for manage class
 
-        //Common Main function
-        private SMS_Device_Count_Delegete _smsDeviceCount;
-        //End : Common Main function
-
         //Device connection
+        private SMS_Device_Count_Delegete _smsDeviceCount;
         private SMS_Select_Device_Delegete _smsSelectDevice;
         private SMS_SelectDevice_ByIndex_Delegete _smsSelectDeviceByIndex;
+        private GSM_Set_Device_NO_Delegete _gsmSetDeviceNO;
+        private GSM_Get_Device_NO_Delegete _gsmGetDeviceNO;
         //End : Device connection
 
         //Device Hardware setting
-        private GSM_Set_Device_NO_Delegete _gsmSetDeviceNO;
-        private GSM_Get_Device_NO_Delegete _gsmGetDeviceNO;
         private R_IMEI_Delegete _rIMEI;
         private GSM_ON_Delegete _gsmON;
         private GSM_OFF_Delegete _gsmOFF;
@@ -240,29 +164,6 @@ namespace GSM.Core.Source.DllWrapper
         private R_SMS4_Delegete _rSMS4;
         //End : SMS Inbox raed
         //End : SMS Inbox
-
-        /*
-        //Group SMS
-        private Group_SMS_Setting_Delegete _groupSMSSetting;
-        private Add_Group_SMS_Buffer_Delegete _addGroupSMSBuffer;
-        private Get_SMS_Buf_Status_Delegete _getSMSBufStatus;
-        private SMS_Buf_Pause_Delegete _smsBufPause;
-        private Get_SMS_Buf_Sended_Delegete _getSMSBufSended;
-        private Get_SMS_Buf_Indx_Delegete _getSMSBufIndx;
-        private SMS_Buf_Start_Delegete _smsBufStart;
-        private SMS_Buf_Clear_Delegete _smsBufClear;
-        //End : Group SMS
-        */
-
-        /*
-        //Offline SMS -> Not Work
-        private Total_Oflline_SMS_NO_Delegete _totalOfllineSMSNO;
-        private Show_Oflline_SMS_Delegete _showOfllineSMS;
-        private Clear_Oflline_SMS_NO_Delegete _clearOfllineSMSNO;
-        private G_Offline_SMS_Active_Delegete _gOfflineSMSActive;
-        private Offline_SMS_Active_Delegete _offlineSMSActive;
-        //End : Offline SMS -> Not Work
-        */
 
         /*
         //Call Functions

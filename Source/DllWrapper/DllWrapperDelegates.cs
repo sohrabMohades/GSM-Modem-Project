@@ -10,18 +10,15 @@ namespace GSM.Core.Source.DllWrapper
 
     //Delegate definition
 
-    //Common Main function
-    internal delegate short SMS_Device_Count_Delegete();
-    //End : Common Main function
-
     //Device connection
+    internal delegate short SMS_Device_Count_Delegete();
     internal delegate void SMS_Select_Device_Delegete(short DeviceNumber);
     internal delegate void SMS_SelectDevice_ByIndex_Delegete(short DeviceIndex);
+    internal delegate bool GSM_Set_Device_NO_Delegete(int DeviceNumber);
+    internal delegate int GSM_Get_Device_NO_Delegete();
     //End : Device connection
 
     //Device Hardware setting
-    internal delegate bool GSM_Set_Device_NO_Delegete(int DeviceNumber);
-    internal delegate int GSM_Get_Device_NO_Delegete();
     internal delegate void R_IMEI_Delegete([MarshalAs(UnmanagedType.BStr)] out string IMEI);
     internal delegate bool GSM_ON_Delegete();
     internal delegate bool GSM_OFF_Delegete();
@@ -96,31 +93,6 @@ namespace GSM.Core.Source.DllWrapper
                       [MarshalAs(UnmanagedType.BStr)] out string All_Part, [MarshalAs(UnmanagedType.BStr)] out string Part_NO);
     //End : SMS Inbox raed
     //End : SMS Inbox
-
-
-    /*
-    //Group SMS
-    internal delegate void Add_Group_SMS_Buffer_Delegete([MarshalAs(UnmanagedType.BStr)] string Phone_NO, [MarshalAs(UnmanagedType.BStr)] string SMS_Context);
-    internal delegate void SMS_Buf_Clear_Delegete(bool Stop);
-    internal delegate void SMS_Buf_Start_Delegete(bool Start);
-    internal delegate int Get_SMS_Buf_Indx_Delegete();
-    internal delegate void Group_SMS_Setting_Delegete(bool SMS_Delivery, int SMS_Validity, int SMS_NO_Change_Sim, int Repeat_NO,
-                                                     int Send_Interval, [MarshalAs(UnmanagedType.BStr)] string SMS_Center);
-    internal delegate bool Get_SMS_Buf_Status_Delegete(int index, ref bool Send_Done);
-    internal delegate void SMS_Buf_Pause_Delegete();
-    internal delegate int Get_SMS_Buf_Sended_Delegete();
-    //End : Group SMS
-    */
-
-    /*
-    //Offline SMS -> Not Work
-    internal delegate int Total_Oflline_SMS_NO_Delegete();
-    internal delegate void Show_Oflline_SMS_Delegete(out OffLine_SMS_Struct OffLine_SMS, int Index);
-    internal delegate bool Clear_Oflline_SMS_NO_Delegete();
-    internal delegate bool G_Offline_SMS_Active_Delegete();
-    internal delegate void Offline_SMS_Active_Delegete(bool Active);
-    //End : Offline SMS -> Not Work
-    */
 
     /*
     //Call Functions
