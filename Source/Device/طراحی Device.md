@@ -523,13 +523,13 @@ private FUNC_RESULT BufferClearWorkflow(bool InternalValueSet)
 	result = this.BufferClearExecute(result, (int)OPERATION_DELAY_MS.BUFFER_UPDATE);
 
 	// Commit Values: پاک‌سازی تمام فیلدهای Buffer
-	this.XXXSetValue(DeviceDefinitions.NUMBER_INVALID, 
+	this.XXXSetValue(CommonDefinitions.NUMBER_INVALID, 
 					 ref this._runtimeBuffer.BufferLastIndex, InternalValueSet);
 	this.XXXSetValue(false, 
 					 ref this._runtimeBuffer.BufferNewData, InternalValueSet);
-	this.XXXSetValue(DeviceDefinitions.STRING_INVALID, 
+	this.XXXSetValue(CommonDefinitions.STRING_INVALID, 
 					 ref this._runtimeBuffer.BufferMessage, InternalValueSet);
-	this.XXXSetValue(DeviceDefinitions.NUMBER_INVALID, 
+	this.XXXSetValue(CommonDefinitions.NUMBER_INVALID, 
 					 ref this._runtimeBuffer.BufferMessageLen, InternalValueSet);
 
 	return result;

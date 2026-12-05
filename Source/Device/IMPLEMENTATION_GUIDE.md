@@ -153,7 +153,7 @@ private FUNC_RESULT DllWrapperHasError(FUNC_RESULT funcResult)
 ```csharp
 public bool DeviceCountGet()
 {
-	int deviceCount = DeviceDefinitions.NUMBER_INVALID;
+	int deviceCount = CommonDefinitions.NUMBER_INVALID;
 	return this.DeviceCountGet(ref deviceCount, true);
 }
 ```
@@ -167,7 +167,7 @@ public bool DeviceCountGet()
 
 	try
 	{
-		int deviceCount = DeviceDefinitions.NUMBER_INVALID;
+		int deviceCount = CommonDefinitions.NUMBER_INVALID;
 		bool result = this.DeviceCountGet(ref deviceCount, true);
 
 		logger.OperationComplete(context, "SUCCESS", new { DeviceCount = deviceCount });
@@ -187,7 +187,7 @@ public bool DeviceCountGet()
 {
 	return this.LogOperation(() =>
 	{
-		int deviceCount = DeviceDefinitions.NUMBER_INVALID;
+		int deviceCount = CommonDefinitions.NUMBER_INVALID;
 		return this.DeviceCountGet(ref deviceCount, true);
 	}, "DeviceCountGet");
 }

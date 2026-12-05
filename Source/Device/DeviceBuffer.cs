@@ -30,10 +30,10 @@ namespace GSM.Core.Source.Device
             {
                 this._logger.FuncStart(nameof(this.BufferClearWorkflow), this.FuncType(nameof(this.BufferClearWorkflow)));
                 result = this.BufferClearExecute(result, ApplyOperationDelay ? (int)OPERATION_DELAY_MS.BUFFER_UPDATE : (int)OPERATION_DELAY_MS.NO_DELAY);
-                this.XXXSetValue(DeviceDefinitions.NUMBER_INVALID, ref this._runtimeBuffer.BufferLastIndex, InternalValueSet);
+                this.XXXSetValue(CommonDefinitions.NUMBER_INVALID, ref this._runtimeBuffer.BufferLastIndex, InternalValueSet);
                 this.XXXSetValue(false, ref this._runtimeBuffer.BufferNewData, InternalValueSet);
-                this.XXXSetValue(DeviceDefinitions.STRING_INVALID, ref this._runtimeBuffer.BufferMessage, InternalValueSet);
-                this.XXXSetValue(DeviceDefinitions.NUMBER_INVALID, ref this._runtimeBuffer.BufferMessageLen, InternalValueSet);
+                this.XXXSetValue(CommonDefinitions.STRING_INVALID, ref this._runtimeBuffer.BufferMessage, InternalValueSet);
+                this.XXXSetValue(CommonDefinitions.NUMBER_INVALID, ref this._runtimeBuffer.BufferMessageLen, InternalValueSet);
                 return result;
             }
             finally { this._logger.FuncEnd(result); }
@@ -114,7 +114,7 @@ namespace GSM.Core.Source.Device
                 DateTime tempDateTime = DateTime.MinValue;
                 result = this.LastBufferIndexGetExecute(result, ApplyOperationDelay ? (int)OPERATION_DELAY_MS.BUFFER_UPDATE : (int)OPERATION_DELAY_MS.NO_DELAY, ref LastIndex);
                 result = this.LastBufferIndexGetCheck(result, this._runtimeBuffer.BufferLastIndex, LastIndex, LastIndexNotEqual);
-                this.XXXSetValue(result, LastIndex, DeviceDefinitions.NUMBER_INVALID, ref LastIndex, ref this._runtimeBuffer.BufferLastIndex, InternalValueSet);
+                this.XXXSetValue(result, LastIndex, CommonDefinitions.NUMBER_INVALID, ref LastIndex, ref this._runtimeBuffer.BufferLastIndex, InternalValueSet);
                 this.XXXSetValue(result, DateTime.Now, this._runtimeBuffer.BufferLastCheck, ref tempDateTime, ref this._runtimeBuffer.BufferLastCheck, InternalValueSet);
                 this.XXXSetValue(result, true, false, ref tempBool, ref this._runtimeBuffer.BufferNewData, InternalValueSet);
                 return result;
@@ -151,7 +151,7 @@ namespace GSM.Core.Source.Device
         private FUNC_RESULT LastBufferIndexGetCheck(FUNC_RESULT Result, int BufferLastIndexOld, int BufferLastIndexNew, bool LastIndexNotEqual)
         {
             if (Result == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
-            else if (Result == FUNC_RESULT.SUCCESS && (!LastIndexNotEqual || BufferLastIndexOld != BufferLastIndexNew) && BufferLastIndexNew != DeviceDefinitions.NUMBER_INVALID) return FUNC_RESULT.SUCCESS;
+            else if (Result == FUNC_RESULT.SUCCESS && (!LastIndexNotEqual || BufferLastIndexOld != BufferLastIndexNew) && BufferLastIndexNew != CommonDefinitions.NUMBER_INVALID) return FUNC_RESULT.SUCCESS;
             else return FUNC_RESULT.FAIL;
         }
         /// <summary>
@@ -162,13 +162,13 @@ namespace GSM.Core.Source.Device
         private FUNC_RESULT BufferLastIndexGetBase(ref int BufferLastIndex)
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
-            int bufferLastIndex = DeviceDefinitions.NUMBER_INVALID;
+            int bufferLastIndex = CommonDefinitions.NUMBER_INVALID;
             try
             {
                 this._logger.FuncStart(nameof(this.BufferLastIndexGetBase), this.FuncType(nameof(this.BufferLastIndexGetBase)));
                 result = this.BufferLastIndexGetBaseDll(result, ref bufferLastIndex);
                 result = this.BufferLastIndexGetBaseCheck(result, ref bufferLastIndex);
-                this.XXXBaseSetValue(result, bufferLastIndex, DeviceDefinitions.NUMBER_INVALID, ref BufferLastIndex);
+                this.XXXBaseSetValue(result, bufferLastIndex, CommonDefinitions.NUMBER_INVALID, ref BufferLastIndex);
                 return result;
             }
             finally { this._logger.FuncEnd(result, bufferLastIndex); }
@@ -200,8 +200,8 @@ namespace GSM.Core.Source.Device
         private FUNC_RESULT BufferLastIndexGetBaseCheck(FUNC_RESULT Result, ref int BufferLastIndex)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
-            if (BufferLastIndex > DeviceDefinitions.BUFFER_LAST_INDEX_MAX) BufferLastIndex = DeviceDefinitions.BUFFER_LAST_INDEX_MAX;
-            if (BufferLastIndex > DeviceDefinitions.NUMBER_INVALID) return FUNC_RESULT.SUCCESS;
+            if (BufferLastIndex > BUFFER_LAST_INDEX_MAX) BufferLastIndex = BUFFER_LAST_INDEX_MAX;
+            if (BufferLastIndex > CommonDefinitions.NUMBER_INVALID) return FUNC_RESULT.SUCCESS;
             else { this.ErrorSet(ERROR_CODE.BUFFER_LAST_INDEX_GET, "BufferLastIndex = " + BufferLastIndex + " -> Invalid"); return FUNC_RESULT.FAIL; }
         }
         //End : Buffer new Index read
@@ -221,8 +221,8 @@ namespace GSM.Core.Source.Device
                 this._logger.FuncStart(nameof(this.BufferMessageGetWorkflow), this.FuncType(nameof(this.BufferMessageGetWorkflow)), BufferLastIndex);
                 DateTime tempDateTime = DateTime.MinValue;
                 result = this.BufferMessageGetExecute(result, ApplyOperationDelay ? (int)OPERATION_DELAY_MS.BUFFER_UPDATE : (int)OPERATION_DELAY_MS.NO_DELAY, BufferLastIndex, ref BufferMessage, ref BufferMessageLen);
-                this.XXXSetValue(result, BufferMessage, DeviceDefinitions.STRING_INVALID, ref BufferMessage, ref this._runtimeBuffer.BufferMessage, InternalValueSet);
-                this.XXXSetValue(result, BufferMessageLen, DeviceDefinitions.NUMBER_INVALID, ref BufferMessageLen, ref this._runtimeBuffer.BufferMessageLen, InternalValueSet);
+                this.XXXSetValue(result, BufferMessage, CommonDefinitions.STRING_INVALID, ref BufferMessage, ref this._runtimeBuffer.BufferMessage, InternalValueSet);
+                this.XXXSetValue(result, BufferMessageLen, CommonDefinitions.NUMBER_INVALID, ref BufferMessageLen, ref this._runtimeBuffer.BufferMessageLen, InternalValueSet);
                 this.XXXSetValue(result, DateTime.Now, this._runtimeBuffer.BufferLastUpdate , ref tempDateTime, ref this._runtimeBuffer.BufferLastUpdate, InternalValueSet);
                 return result;
             }
@@ -264,8 +264,8 @@ namespace GSM.Core.Source.Device
                 this._logger.FuncStart(nameof(this.BufferMessageGetBase), this.FuncType(nameof(this.BufferMessageGetBase)), BufferLastIndex);
                 result = this.BufferMessageGetBaseCheck(result, BufferLastIndex);
                 result = this.BufferMessageGetBaseDll(result, BufferLastIndex, ref BufferMessage, ref BufferMessageLen);
-                this.XXXBaseSetValue(result, BufferMessage, DeviceDefinitions.STRING_INVALID, ref BufferMessage);
-                this.XXXBaseSetValue(result, BufferMessageLen, DeviceDefinitions.NUMBER_INVALID, ref BufferMessageLen);
+                this.XXXBaseSetValue(result, BufferMessage, CommonDefinitions.STRING_INVALID, ref BufferMessage);
+                this.XXXBaseSetValue(result, BufferMessageLen, CommonDefinitions.NUMBER_INVALID, ref BufferMessageLen);
                 return result;
             }
             finally { this._logger.FuncEnd(result); }
@@ -279,7 +279,7 @@ namespace GSM.Core.Source.Device
         private FUNC_RESULT BufferMessageGetBaseCheck(FUNC_RESULT Result, int BufferLastIndex)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
-            else if (BufferLastIndex < DeviceDefinitions.BUFFER_LAST_INDEX_MIN || BufferLastIndex > DeviceDefinitions.BUFFER_LAST_INDEX_MAX)
+            else if (BufferLastIndex < BUFFER_LAST_INDEX_MIN || BufferLastIndex > BUFFER_LAST_INDEX_MAX)
             { this.ErrorSet(ERROR_CODE.INVALID_INPUT, "BufferLastIndex = " + BufferLastIndex + " -> Invalid"); return FUNC_RESULT.MAJOR_ERROR; }
             else return FUNC_RESULT.SUCCESS;
         }
@@ -375,7 +375,7 @@ namespace GSM.Core.Source.Device
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
             bool lastIndexNotEqual = false, internalValueSet = true, bufferCleareApplyDelay = false;
-            int bufferLastIndex = DeviceDefinitions.NUMBER_INVALID;
+            int bufferLastIndex = CommonDefinitions.NUMBER_INVALID;
             FUNC_RESULT result = FUNC_RESULT.SUCCESS, resultClear = FUNC_RESULT.UNKNOWN;
             try
             {
@@ -398,8 +398,8 @@ namespace GSM.Core.Source.Device
             if (Result != FUNC_RESULT.SUCCESS) return Result;
             FUNC_RESULT resultTemp = FUNC_RESULT.UNKNOWN, result = FUNC_RESULT.FAIL;
             bool internalValueSet = true, applyDelay = false;
-            int bufferMessageLen = DeviceDefinitions.NUMBER_INVALID, bufferIndex;
-            string bufferMessage = DeviceDefinitions.STRING_INVALID;
+            int bufferMessageLen = CommonDefinitions.NUMBER_INVALID, bufferIndex;
+            string bufferMessage = CommonDefinitions.STRING_INVALID;
             try
             {
                 this._logger.FuncStart(nameof(this.BufferUpdateRawListFill), this.FuncType(nameof(this.BufferUpdateRawListFill)));

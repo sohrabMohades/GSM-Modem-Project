@@ -1,0 +1,54 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace GSM.Core.Source.Common
+{
+    public class CommonDefinitions
+    {
+        //SIM Status Type
+        public enum SIM_STATUS
+        {
+            UNKHOWN = 0,
+            IDENTITY_ERROR = 1,
+            PIN_PUK_ERROR = 2,
+            READY = 3,
+        }
+        //End : SIM Status Type
+        //SMS Type
+        public enum SMS_TYPE
+        {
+            UNKHOWN = 0,
+            ENGLISH = 1,
+            PERSIAN = 2
+        }
+        //End : SMS Type
+        //Char Mode
+        public enum SMS_CHAR_MODE
+        {
+            UNKHOWN = 0,
+            GSM = 1,
+            HEX = 2,
+            IRA = 3,
+            PCCP437 = 4,
+            _8859_1 = 5,
+            UCS2 = 6
+        }
+        //End : Char Mode
+        //SMS Delete Type
+        public enum SMS_DELETE_TYPE
+        {
+            SMS_INDEX = 0,
+            SMS_READED = 1,
+            SMS_READED_SENDED = 2,
+            SMS_READED_SENDED_UNSENDED = 3,
+            ALL_SMS = 4
+        }
+        //End : SMS Delete Type
+        
+        public const int NUMBER_INVALID = -1;
+        public const string STRING_INVALID = "";
+    }
+}

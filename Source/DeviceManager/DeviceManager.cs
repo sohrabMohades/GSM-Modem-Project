@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using static GSM.Core.Source.Common.DeviceDefinitions;
 
 namespace GSM.Core.Source.DeviceManager
 {
@@ -46,7 +45,7 @@ namespace GSM.Core.Source.DeviceManager
             public int SmsIndex { get; set; }
             public DEVICE_STATUS Status { get; set; }
             //for test and debug
-            public DEVICE_OPERATION LastOperation { get; set; }
+            //public DEVICE_OPERATION LastOperation { get; set; }
             public DeviceRuntime(Device.Device device)
             {
                 Device = device;
@@ -58,7 +57,7 @@ namespace GSM.Core.Source.DeviceManager
                 this.SmsConsecutiveSuccessCount = 0;
                 this.SmsIndex = -1;
                 this.Status = DEVICE_STATUS.NORMAL;
-                this.LastOperation = DEVICE_OPERATION.UNKNOWN;
+                //this.LastOperation = DEVICE_OPERATION.UNKNOWN;
             }
         }
         //this is private , for test convert to public
@@ -70,9 +69,9 @@ namespace GSM.Core.Source.DeviceManager
             public DEVICE_DETECTION_STATUS Status { get; set; }
             public DeviceDiscoveryItem()
             {
-                this.DeviceIndex = DeviceDefinitions.NUMBER_INVALID;
-                this.DeviceNumber = DeviceDefinitions.NUMBER_INVALID;
-                this.IMEI = DeviceDefinitions.STRING_INVALID;
+                this.DeviceIndex = CommonDefinitions.NUMBER_INVALID;
+                this.DeviceNumber = CommonDefinitions.NUMBER_INVALID;
+                this.IMEI = CommonDefinitions.STRING_INVALID;
                 this.Status = DEVICE_DETECTION_STATUS.FAIL;
             }
         }
@@ -117,11 +116,11 @@ namespace GSM.Core.Source.DeviceManager
             {
                 if (this._firstStart)
                 {
-                    this.DeviceRunOperation(runtime, DEVICE_OPERATION.DEVICE_REFRESH);
+                    //this.DeviceRunOperation(runtime, DEVICE_OPERATION.DEVICE_REFRESH);
                 }
                 else
                 {
-                    this.DeviceRunOperation(runtime, runtime.LastOperation);
+                    //this.DeviceRunOperation(runtime, runtime.LastOperation);
                 }
             }
             this._firstStart = false;
@@ -130,6 +129,7 @@ namespace GSM.Core.Source.DeviceManager
         {
             _workEnable = false;
         }
+        /*
         private void DeviceOperationCompleted(Device.Device sender, DeviceDefinitions.DEVICE_OPERATION operation, bool result)
         {
             /////////////////test
@@ -151,6 +151,8 @@ namespace GSM.Core.Source.DeviceManager
             nextOperation = this.NextOperation(runtime, operation, result);
             this.DeviceRunOperation(runtime, nextOperation);
         }
+        */
+        /*
         private void DeviceOperationCompletedSetValue(DeviceRuntime runtime, DeviceDefinitions.DEVICE_OPERATION LastOperation, bool OperationResult)
         {
             switch (LastOperation)
@@ -191,6 +193,8 @@ namespace GSM.Core.Source.DeviceManager
                     break;
             }
         }
+        */
+        /*
         private DeviceDefinitions.DEVICE_OPERATION NextOperation(DeviceRuntime runtime, DeviceDefinitions.DEVICE_OPERATION LastOperation, bool OperationResult)
         {
             if (runtime.Status == DEVICE_STATUS.FAULTED)
@@ -256,6 +260,8 @@ namespace GSM.Core.Source.DeviceManager
             runtime.LastOperation = result;
             return result;
         }
+        */
+        /*
         private void DeviceRunOperation(DeviceRuntime runtime, DeviceDefinitions.DEVICE_OPERATION NextOperation)
         {
             if (this._workEnable)
@@ -283,6 +289,7 @@ namespace GSM.Core.Source.DeviceManager
                 }
             }
         }
+        */
         private Task DeviceRefreshAsync(Device.Device sender)
         {
             try
@@ -308,11 +315,13 @@ namespace GSM.Core.Source.DeviceManager
                 return null;
             }
         }
+        /*
         private async Task DeviceWaitAsync(DeviceRuntime runtime, DeviceDefinitions.DEVICE_OPERATION NextOperation)
         {
             await Task.Delay(DEVICE_WAIT_MS);
             this.DeviceRunOperation(runtime, NextOperation);
         }
+        */
         private bool SmsDataGet(DeviceRuntime runtime, ref string PhoneNumber, ref String SmsText)
         {
             bool result = false;
@@ -321,6 +330,7 @@ namespace GSM.Core.Source.DeviceManager
             runtime.SmsIndex = index;
             return result;
         }
+        /*
         private void SmsDataUpdate(DeviceRuntime runtime, bool Result)
         {
             if (runtime.LastOperation == DEVICE_OPERATION.SMS_SEND)
@@ -328,7 +338,7 @@ namespace GSM.Core.Source.DeviceManager
                 this._smsManager.UpdateData(runtime.SmsIndex, Result);
             }
         }
-
+        */
         public bool DevicesConfig()
         {
             bool result = true;
@@ -443,18 +453,18 @@ namespace GSM.Core.Source.DeviceManager
                 }
                 else
                 {
-                    if (deviceNumber == DeviceDefinitions.NUMBER_INVALID)
+                    if (deviceNumber == CommonDefinitions.NUMBER_INVALID)
                     {
                         temp.DeviceIndex = index;
-                        temp.DeviceNumber = DeviceDefinitions.NUMBER_INVALID;
-                        temp.IMEI = DeviceDefinitions.STRING_INVALID;
+                        temp.DeviceNumber = CommonDefinitions.NUMBER_INVALID;
+                        temp.IMEI = CommonDefinitions.STRING_INVALID;
                         temp.Status = DEVICE_DETECTION_STATUS.FAIL;
                     }
                     else
                     {
                         temp.DeviceIndex = index;
                         temp.DeviceNumber = deviceNumber;
-                        temp.IMEI = DeviceDefinitions.STRING_INVALID;
+                        temp.IMEI = CommonDefinitions.STRING_INVALID;
                         temp.Status = DEVICE_DETECTION_STATUS.IMEI_FAIL;
                     }
                 }
@@ -496,13 +506,13 @@ namespace GSM.Core.Source.DeviceManager
                 }
                 else
                 {
-                    FileName = DeviceDefinitions.STRING_INVALID;
+                    FileName = CommonDefinitions.STRING_INVALID;
                     return false;
                 }
             }
             else
             {
-                FileName = DeviceDefinitions.STRING_INVALID;
+                FileName = CommonDefinitions.STRING_INVALID;
                 return false;
             }
         }

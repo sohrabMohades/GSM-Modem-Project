@@ -61,7 +61,7 @@ namespace GSM.Core.Source.Device
         { if ((DateTime.Now - this._runtimeInfo.TimeOutCounter).TotalMilliseconds >= this._runtimeConfig.TimeoutMaxMs) return true; else return false; }
         //End : Timeout
         //Internal Status
-        private bool InternalStatusCheck(INTERNAL_STATUS MinStatusNeed, string FuncName)
+        private bool InternalStatusCheck(STATUS MinStatusNeed, string FuncName)
         {
             if (FuncName == nameof(this.DeviceNumberChange)) { if ((int)this._state.InternalStatus == (int)MinStatusNeed) return true; else return false; }
             if ((int)this._state.InternalStatus >= (int)MinStatusNeed) return true; else return false;

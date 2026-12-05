@@ -7,7 +7,6 @@ using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using static GSM.Core.Source.Common.DeviceDefinitions;
 
 namespace GSM.Core.Source.Device
 {
@@ -220,14 +219,14 @@ namespace GSM.Core.Source.Device
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.IMEIGetExecute(result, (int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_LONG, ref IMEI);
-            this.XXXSetValue(result, IMEI, DeviceDefinitions.STRING_INVALID, ref IMEI, ref this._runtimeHardware.IMEI, InternalValueSet);
+            this.XXXSetValue(result, IMEI, CommonDefinitions.STRING_INVALID, ref IMEI, ref this._runtimeHardware.IMEI, InternalValueSet);
             return result;
         }
         private FUNC_RESULT IMEIGetExecute(FUNC_RESULT Result, int loopCount, int Delay, ref string IMEI)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
             FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
-            string imei = DeviceDefinitions.STRING_INVALID;
+            string imei = CommonDefinitions.STRING_INVALID;
             int resultCount = (int)FAIL_LIMIT.NUM_ERROR;
             while (loopCount-- > 0 && (funcResult1 != FUNC_RESULT.SUCCESS || funcResult2 != FUNC_RESULT.SUCCESS))
             {
@@ -240,14 +239,14 @@ namespace GSM.Core.Source.Device
                 else break;
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult2 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref IMEI, imei, DeviceDefinitions.STRING_INVALID);
+            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref IMEI, imei, CommonDefinitions.STRING_INVALID);
         }
         private FUNC_RESULT IMEIGetBase(ref string IMEI)
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.IMEIGetBaseDll(result, ref IMEI);
             result = this.IMEIGetBaseCheck(result, IMEI);
-            this.XXXBaseSetValue(result, IMEI, DeviceDefinitions.STRING_INVALID, ref IMEI);
+            this.XXXBaseSetValue(result, IMEI, CommonDefinitions.STRING_INVALID, ref IMEI);
             return result;
         }
         private FUNC_RESULT IMEIGetBaseDll(FUNC_RESULT Result, ref string IMEI)
@@ -260,7 +259,7 @@ namespace GSM.Core.Source.Device
         private FUNC_RESULT IMEIGetBaseCheck(FUNC_RESULT Result, string IMEI)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
-            if (IMEI.Length < DeviceDefinitions.IMEI_LEN_MIN || IMEI.Length > DeviceDefinitions.IMEI_LEN_MAX)
+            if (IMEI.Length < IMEI_LEN_MIN || IMEI.Length > IMEI_LEN_MAX)
             {
                 this.ErrorSet(ERROR_CODE.IMEI, "IMEI = " + IMEI + " -> Invalid"); return FUNC_RESULT.FAIL;
             }
@@ -272,14 +271,14 @@ namespace GSM.Core.Source.Device
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.SoftwareVersionGetExecute(result, (int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.SHORT, ref SoftwareVersion);
-            this.XXXSetValue(result, SoftwareVersion, DeviceDefinitions.STRING_INVALID, ref SoftwareVersion, ref this._runtimeHardware.SoftwareVersion, InternalValueSet);
+            this.XXXSetValue(result, SoftwareVersion, CommonDefinitions.STRING_INVALID, ref SoftwareVersion, ref this._runtimeHardware.SoftwareVersion, InternalValueSet);
             return result;
         }
         private FUNC_RESULT SoftwareVersionGetExecute(FUNC_RESULT Result, int loopCount, int Delay, ref string SoftwareVersion)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
             FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
-            string softwareVersion = DeviceDefinitions.STRING_INVALID;
+            string softwareVersion = CommonDefinitions.STRING_INVALID;
             int resultCount = (int)FAIL_LIMIT.NUM_ERROR;
             while (loopCount-- > 0 && (funcResult1 != FUNC_RESULT.SUCCESS || funcResult2 != FUNC_RESULT.SUCCESS))
             {
@@ -292,13 +291,13 @@ namespace GSM.Core.Source.Device
                 else break;
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult2 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref SoftwareVersion, softwareVersion, DeviceDefinitions.STRING_INVALID);
+            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref SoftwareVersion, softwareVersion, CommonDefinitions.STRING_INVALID);
         }
         private FUNC_RESULT SoftwareVersionGetBase(ref string SoftwareVersion)
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.SoftwareVersionGetBaseDll(result, ref SoftwareVersion);
-            this.XXXBaseSetValue(result, SoftwareVersion, DeviceDefinitions.STRING_INVALID, ref SoftwareVersion);
+            this.XXXBaseSetValue(result, SoftwareVersion, CommonDefinitions.STRING_INVALID, ref SoftwareVersion);
             return result;
         }
         private FUNC_RESULT SoftwareVersionGetBaseDll(FUNC_RESULT Result, ref string SoftwareVersion)
@@ -314,14 +313,14 @@ namespace GSM.Core.Source.Device
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.HardwareModelGetExecute(result, (int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.SHORT, ref HardwareModel);
-            this.XXXSetValue(result, HardwareModel, DeviceDefinitions.STRING_INVALID, ref HardwareModel, ref this._runtimeHardware.HardwareModel, InternalValueSet);
+            this.XXXSetValue(result, HardwareModel, CommonDefinitions.STRING_INVALID, ref HardwareModel, ref this._runtimeHardware.HardwareModel, InternalValueSet);
             return result;
         }
         private FUNC_RESULT HardwareModelGetExecute(FUNC_RESULT Result, int loopCount, int Delay, ref string HardwareModel)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
             FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
-            string hardwareModel = DeviceDefinitions.STRING_INVALID;
+            string hardwareModel = CommonDefinitions.STRING_INVALID;
             int resultCount = (int)FAIL_LIMIT.NUM_ERROR;
             while (loopCount-- > 0 && (funcResult1 != FUNC_RESULT.SUCCESS || funcResult2 != FUNC_RESULT.SUCCESS))
             {
@@ -334,13 +333,13 @@ namespace GSM.Core.Source.Device
                 else break;
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult1 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref HardwareModel, hardwareModel, DeviceDefinitions.STRING_INVALID);
+            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref HardwareModel, hardwareModel, CommonDefinitions.STRING_INVALID);
         }
         private FUNC_RESULT HardwareModelGetBase(ref string HardwareModel)
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.HardwareModelGetBaseDll(result, ref HardwareModel);
-            this.XXXBaseSetValue(result, HardwareModel, DeviceDefinitions.STRING_INVALID, ref HardwareModel);
+            this.XXXBaseSetValue(result, HardwareModel, CommonDefinitions.STRING_INVALID, ref HardwareModel);
             return result;
         }
         private FUNC_RESULT HardwareModelGetBaseDll(FUNC_RESULT Result, ref string HardwareModel)
@@ -359,14 +358,14 @@ namespace GSM.Core.Source.Device
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.SimIDGetExecute(result, (int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref SimID);
-            this.XXXSetValue(result, SimID, DeviceDefinitions.STRING_INVALID, ref SimID, ref this._runtimeSim.SIMID, InternalValueSet);
+            this.XXXSetValue(result, SimID, CommonDefinitions.STRING_INVALID, ref SimID, ref this._runtimeSim.SIMID, InternalValueSet);
             return result;
         }
         private FUNC_RESULT SimIDGetExecute(FUNC_RESULT Result, int loopCount, int Delay, ref string SimID)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
             FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
-            string simID = DeviceDefinitions.STRING_INVALID;
+            string simID = CommonDefinitions.STRING_INVALID;
             int resultCount = (int)FAIL_LIMIT.NUM_ERROR;
             while (loopCount-- > 0 && (funcResult1 != FUNC_RESULT.SUCCESS || funcResult2 != FUNC_RESULT.SUCCESS))
             {
@@ -379,14 +378,14 @@ namespace GSM.Core.Source.Device
                 else break;
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult1 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref SimID, simID, DeviceDefinitions.STRING_INVALID);
+            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref SimID, simID, CommonDefinitions.STRING_INVALID);
         }
         private FUNC_RESULT SimIDGetBase(ref string SimID)
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.SimIDGetBaseDll(result, ref SimID);
             result = this.SimIDGetBaseCheck(result, SimID);
-            this.XXXBaseSetValue(result, SimID, DeviceDefinitions.STRING_INVALID, ref SimID);
+            this.XXXBaseSetValue(result, SimID, CommonDefinitions.STRING_INVALID, ref SimID);
             return result;
         }
         private FUNC_RESULT SimIDGetBaseDll(FUNC_RESULT Result, ref string SimID)
@@ -399,7 +398,7 @@ namespace GSM.Core.Source.Device
         private FUNC_RESULT SimIDGetBaseCheck(FUNC_RESULT Result, string SimID)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
-            if (SimID.Length < DeviceDefinitions.SIM_ID_LEN_MIN || SimID.Length > DeviceDefinitions.SIM_ID_LEN_MAX)
+            if (SimID.Length < SIM_ID_LEN_MIN || SimID.Length > SIM_ID_LEN_MAX)
             {
                 this.ErrorSet(ERROR_CODE.SIM_ID, "SIM ID = " + SimID + " , SIM ID Len = " + SimID.Length); return FUNC_RESULT.FAIL;
             }
@@ -411,14 +410,14 @@ namespace GSM.Core.Source.Device
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.NationalMobileIDGetExecute(result, (int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.SHORT, ref NationalMobileID);
-            this.XXXSetValue(result, NationalMobileID, DeviceDefinitions.STRING_INVALID, ref NationalMobileID, ref this._runtimeSim.NationalMobileID, InternalValueSet);
+            this.XXXSetValue(result, NationalMobileID, CommonDefinitions.STRING_INVALID, ref NationalMobileID, ref this._runtimeSim.NationalMobileID, InternalValueSet);
             return result;
         }
         private FUNC_RESULT NationalMobileIDGetExecute(FUNC_RESULT Result, int loopCount, int Delay, ref string NationalMobileID)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
             FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
-            string nationalMobileID = DeviceDefinitions.STRING_INVALID;
+            string nationalMobileID = CommonDefinitions.STRING_INVALID;
             int resultCount = (int)FAIL_LIMIT.NUM_ERROR;
             while (loopCount-- > 0 && (funcResult1 != FUNC_RESULT.SUCCESS || funcResult2 != FUNC_RESULT.SUCCESS))
             {
@@ -431,14 +430,14 @@ namespace GSM.Core.Source.Device
                 else break;
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult1 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref NationalMobileID, nationalMobileID, DeviceDefinitions.STRING_INVALID);
+            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref NationalMobileID, nationalMobileID, CommonDefinitions.STRING_INVALID);
         }
         private FUNC_RESULT NationalMobileIDGetBase(ref string NationalMobileID)
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.NationalMobileIDGetBaseDll(result, ref NationalMobileID);
             result = this.NationalMobileIDGetBaseCheck(result, NationalMobileID);
-            this.XXXBaseSetValue(result, NationalMobileID, DeviceDefinitions.STRING_INVALID, ref NationalMobileID);
+            this.XXXBaseSetValue(result, NationalMobileID, CommonDefinitions.STRING_INVALID, ref NationalMobileID);
             return result;
         }
         private FUNC_RESULT NationalMobileIDGetBaseDll(FUNC_RESULT Result, ref string NationalMobileID)
@@ -451,7 +450,7 @@ namespace GSM.Core.Source.Device
         private FUNC_RESULT NationalMobileIDGetBaseCheck(FUNC_RESULT Result, string NationalMobileID)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
-            if (NationalMobileID.Length < DeviceDefinitions.NATIONAL_MOBILE_ID_LEN_MIN || NationalMobileID.Length > DeviceDefinitions.NATIONAL_MOBILE_ID_LEN_MAX)
+            if (NationalMobileID.Length < NATIONAL_MOBILE_ID_LEN_MIN || NationalMobileID.Length > NATIONAL_MOBILE_ID_LEN_MAX)
             {
                 this.ErrorSet(ERROR_CODE.NATIONAL_MOBILE_ID, "National Mobile ID = " + NationalMobileID + " , National Mobile ID Len = " + NationalMobileID.Length); return FUNC_RESULT.FAIL;
             }
@@ -459,18 +458,18 @@ namespace GSM.Core.Source.Device
         }
         //End : National Mobile ID Get
         //Sim Status Get
-        private FUNC_RESULT SimStatusGetWorkflow(ref DeviceDefinitions.SIM_STATUS SimStatus, bool InternalValueSet)
+        private FUNC_RESULT SimStatusGetWorkflow(ref CommonDefinitions.SIM_STATUS SimStatus, bool InternalValueSet)
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.SimStatusGetExecute(result, (int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref SimStatus);
-            this.XXXSetValue(result, SimStatus, DeviceDefinitions.SIM_STATUS.IDENTITY_ERROR, ref SimStatus, ref this._runtimeSim.SIMStatus, InternalValueSet);
+            this.XXXSetValue(result, SimStatus, CommonDefinitions.SIM_STATUS.IDENTITY_ERROR, ref SimStatus, ref this._runtimeSim.SIMStatus, InternalValueSet);
             return result;
         }
-        private FUNC_RESULT SimStatusGetExecute(FUNC_RESULT Result, int loopCount, int Delay, ref DeviceDefinitions.SIM_STATUS SimStatus)
+        private FUNC_RESULT SimStatusGetExecute(FUNC_RESULT Result, int loopCount, int Delay, ref CommonDefinitions.SIM_STATUS SimStatus)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
             FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
-            DeviceDefinitions.SIM_STATUS simStatus = DeviceDefinitions.SIM_STATUS.UNKHOWN;
+            CommonDefinitions.SIM_STATUS simStatus = CommonDefinitions.SIM_STATUS.UNKHOWN;
             int resultCount = (int)FAIL_LIMIT.NUM_ERROR;
             while (loopCount-- > 0 && (funcResult1 != FUNC_RESULT.SUCCESS || funcResult2 != FUNC_RESULT.SUCCESS))
             {
@@ -483,27 +482,27 @@ namespace GSM.Core.Source.Device
                 else break;
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult1 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref SimStatus, simStatus, DeviceDefinitions.SIM_STATUS.IDENTITY_ERROR);
+            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref SimStatus, simStatus, CommonDefinitions.SIM_STATUS.IDENTITY_ERROR);
         }
-        private FUNC_RESULT SimStatusGetBase(ref DeviceDefinitions.SIM_STATUS SimStatus)
+        private FUNC_RESULT SimStatusGetBase(ref CommonDefinitions.SIM_STATUS SimStatus)
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.SimStatusGetBaseDll(result, ref SimStatus);
             result = this.SimStatusGetBaseCheck(result, SimStatus);
-            this.XXXBaseSetValue(result, SimStatus, DeviceDefinitions.SIM_STATUS.IDENTITY_ERROR, ref SimStatus);
+            this.XXXBaseSetValue(result, SimStatus, CommonDefinitions.SIM_STATUS.IDENTITY_ERROR, ref SimStatus);
             return result;
         }
-        private FUNC_RESULT SimStatusGetBaseDll(FUNC_RESULT Result, ref DeviceDefinitions.SIM_STATUS SimStatus)
+        private FUNC_RESULT SimStatusGetBaseDll(FUNC_RESULT Result, ref CommonDefinitions.SIM_STATUS SimStatus)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
             if (this._dllWrapper.SimStatus(ref SimStatus)) return FUNC_RESULT.SUCCESS;
             if (this.DllWrapperHasError(FUNC_RESULT.SUCCESS) == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             this.ErrorSet(ERROR_CODE.SIM_STATUS, "SIM Status = " + SimStatus.ToString()); return FUNC_RESULT.FAIL;
         }
-        private FUNC_RESULT SimStatusGetBaseCheck(FUNC_RESULT Result, DeviceDefinitions.SIM_STATUS SimStatus)
+        private FUNC_RESULT SimStatusGetBaseCheck(FUNC_RESULT Result, CommonDefinitions.SIM_STATUS SimStatus)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
-            if (SimStatus != DeviceDefinitions.SIM_STATUS.READY)
+            if (SimStatus != CommonDefinitions.SIM_STATUS.READY)
             {
                 this.ErrorSet(ERROR_CODE.SIM_STATUS, "SIM Status = " + SimStatus.ToString()); return FUNC_RESULT.FAIL;
             }
@@ -518,7 +517,7 @@ namespace GSM.Core.Source.Device
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.SignalGetExecute(result, (int)TRY_COUNT.NETWORK_DATA, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref Signal);
-            this.XXXSetValue(result, Signal, DeviceDefinitions.NUMBER_INVALID, ref Signal, ref this._runtimeNetwork.ModemSignal, InternalValueSet);
+            this.XXXSetValue(result, Signal, CommonDefinitions.NUMBER_INVALID, ref Signal, ref this._runtimeNetwork.ModemSignal, InternalValueSet);
             return result;
         }
         private FUNC_RESULT SignalGetExecute(FUNC_RESULT Result, int loopCount, int Delay, ref int Signal)
@@ -538,7 +537,7 @@ namespace GSM.Core.Source.Device
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.SignalGetBaseDll(result, ref Signal);
             result = SignalGetBaseCheck(result, Signal);
-            this.XXXBaseSetValue(result, Signal, DeviceDefinitions.NUMBER_INVALID, ref Signal);
+            this.XXXBaseSetValue(result, Signal, CommonDefinitions.NUMBER_INVALID, ref Signal);
             return result;
         }
         private FUNC_RESULT SignalGetBaseDll(FUNC_RESULT Result, ref int Signal)
@@ -551,7 +550,7 @@ namespace GSM.Core.Source.Device
         private FUNC_RESULT SignalGetBaseCheck(FUNC_RESULT Result, int Signal)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
-            if (Signal < DeviceDefinitions.SIGNAL_MIN || Signal > DeviceDefinitions.SIGNAL_MAX || Signal < this._runtimeConfig.SignalMinAcceptableValue)
+            if (Signal < SIGNAL_MIN || Signal > SIGNAL_MAX || Signal < this._runtimeConfig.SignalMinAcceptableValue)
             {
                 this.ErrorSet(ERROR_CODE.GSM_SIGNAL, "Signal = " + Signal); return FUNC_RESULT.FAIL;
             }
@@ -563,14 +562,14 @@ namespace GSM.Core.Source.Device
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.SMSCenterGetExecute(result, (int)TRY_COUNT.NETWORK_DATA, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref SMSCenter);
-            this.XXXSetValue(result, SMSCenter, DeviceDefinitions.STRING_INVALID, ref SMSCenter, ref this._runtimeNetwork.SMSCenter, InternalValueSet);
+            this.XXXSetValue(result, SMSCenter, CommonDefinitions.STRING_INVALID, ref SMSCenter, ref this._runtimeNetwork.SMSCenter, InternalValueSet);
             return result;
         }
         private FUNC_RESULT SMSCenterGetExecute(FUNC_RESULT Result, int loopCount, int Delay, ref string SmsCenter)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
             FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
-            string smsCenter = DeviceDefinitions.STRING_INVALID;
+            string smsCenter = CommonDefinitions.STRING_INVALID;
             int resultCount = (int)FAIL_LIMIT.NUM_ERROR;
             while (loopCount-- > 0 && (funcResult1 != FUNC_RESULT.SUCCESS || funcResult2 != FUNC_RESULT.SUCCESS))
             {
@@ -583,13 +582,13 @@ namespace GSM.Core.Source.Device
                 else break;
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult1 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref SmsCenter, smsCenter, DeviceDefinitions.STRING_INVALID);
+            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref SmsCenter, smsCenter, CommonDefinitions.STRING_INVALID);
         }
         private FUNC_RESULT SMSCenterGetBase(ref string SMSCenter)
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.SMSCenterGetBaseDll(result, ref SMSCenter);
-            this.XXXBaseSetValue(result, SMSCenter, DeviceDefinitions.STRING_INVALID, ref SMSCenter);
+            this.XXXBaseSetValue(result, SMSCenter, CommonDefinitions.STRING_INVALID, ref SMSCenter);
             return result;
         }
         private FUNC_RESULT SMSCenterGetBaseDll(FUNC_RESULT Result, ref string SMSCenter)
@@ -607,11 +606,11 @@ namespace GSM.Core.Source.Device
             result = this.SMSCenterSetExecute(result, SMSCenter, (int)OPERATION_DELAY_MS.NORMAL_SHORT);
             if (SMSCenterCheck)
             {
-                string smsCenter = DeviceDefinitions.STRING_INVALID;
+                string smsCenter = CommonDefinitions.STRING_INVALID;
                 result = this.SMSCenterGetExecute(result, (int)TRY_COUNT.NETWORK_DATA, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref smsCenter);
                 if (SMSCenter != smsCenter)  result = FUNC_RESULT.MAJOR_ERROR;
             }
-            this.XXXSetValue(result, SMSCenter, DeviceDefinitions.STRING_INVALID, ref SMSCenter, ref this._runtimeNetwork.SMSCenter, InternalValueSet);
+            this.XXXSetValue(result, SMSCenter, CommonDefinitions.STRING_INVALID, ref SMSCenter, ref this._runtimeNetwork.SMSCenter, InternalValueSet);
             return result;
         }
         private FUNC_RESULT SMSCenterSetExecute(FUNC_RESULT Result, string SMSCenter, int Delay)
@@ -636,14 +635,14 @@ namespace GSM.Core.Source.Device
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.NetworkNameGetExecute(result, (int)TRY_COUNT.NETWORK_DATA, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref NetworkName);
-            this.XXXSetValue(result, NetworkName, DeviceDefinitions.STRING_INVALID, ref NetworkName, ref this._runtimeNetwork.NetworkName, InternalValueSet);
+            this.XXXSetValue(result, NetworkName, CommonDefinitions.STRING_INVALID, ref NetworkName, ref this._runtimeNetwork.NetworkName, InternalValueSet);
             return result;
         }
         private FUNC_RESULT NetworkNameGetExecute(FUNC_RESULT Result, int loopCount, int Delay, ref string NetworkName)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
             FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
-            string networkName = DeviceDefinitions.STRING_INVALID;
+            string networkName = CommonDefinitions.STRING_INVALID;
             while (loopCount-- > 0 && (funcResult1 != FUNC_RESULT.SUCCESS || funcResult2 != FUNC_RESULT.SUCCESS))
             {
                 Thread.Sleep(Delay);
@@ -652,13 +651,13 @@ namespace GSM.Core.Source.Device
                 else break;
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult1 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref NetworkName, networkName, DeviceDefinitions.STRING_INVALID);
+            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref NetworkName, networkName, CommonDefinitions.STRING_INVALID);
         }
         private FUNC_RESULT NetworkNameGetBase(ref string NetworkName)
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.NetworkNameGetBaseDll(result, ref NetworkName);
-            this.XXXBaseSetValue(result, NetworkName, DeviceDefinitions.STRING_INVALID, ref NetworkName);
+            this.XXXBaseSetValue(result, NetworkName, CommonDefinitions.STRING_INVALID, ref NetworkName);
             return result;
         }
         private FUNC_RESULT NetworkNameGetBaseDll(FUNC_RESULT Result, ref string NetworkName)
@@ -673,12 +672,12 @@ namespace GSM.Core.Source.Device
         private FUNC_RESULT NetworkNameSetWorkflow(bool NetworkCheck, bool InternalValueSet)
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
-            string networkName = DeviceDefinitions.STRING_INVALID;
+            string networkName = CommonDefinitions.STRING_INVALID;
             result = this.NetworkNameSetExecute(result, (int)OPERATION_DELAY_MS.NORMAL_SHORT);
             if (NetworkCheck)
             {
                 result = this.NetworkNameGetExecute(result, (int)TRY_COUNT.NETWORK_DATA, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref networkName);
-                this.XXXSetValue(result, networkName, DeviceDefinitions.STRING_INVALID, ref networkName, ref this._runtimeNetwork.NetworkName, InternalValueSet);
+                this.XXXSetValue(result, networkName, CommonDefinitions.STRING_INVALID, ref networkName, ref this._runtimeNetwork.NetworkName, InternalValueSet);
             }
             return result;
         }
@@ -707,14 +706,14 @@ namespace GSM.Core.Source.Device
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.GSMDateTimeGetExecute(result, (int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref GSMDateTime);
-            this.XXXSetValue(result, GSMDateTime, DeviceDefinitions.STRING_INVALID, ref GSMDateTime, ref this._runtimeUngroup.GsmDateTime, InternalValueSet);
+            this.XXXSetValue(result, GSMDateTime, CommonDefinitions.STRING_INVALID, ref GSMDateTime, ref this._runtimeUngroup.GsmDateTime, InternalValueSet);
             return result;
         }
         private FUNC_RESULT GSMDateTimeGetExecute(FUNC_RESULT Result, int loopCount, int Delay, ref string DateTime)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
             FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
-            string dateTime = DeviceDefinitions.STRING_INVALID;
+            string dateTime = CommonDefinitions.STRING_INVALID;
             int resultCount = (int)FAIL_LIMIT.NUM_ERROR;
             while (loopCount-- > 0 && (funcResult1 != FUNC_RESULT.SUCCESS || funcResult2 != FUNC_RESULT.SUCCESS))
             {
@@ -728,13 +727,13 @@ namespace GSM.Core.Source.Device
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult1 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
             //dateTime2 = dateTime1 + x , because we read new data after delay and time increase
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref DateTime, DateTime, DeviceDefinitions.STRING_INVALID);
+            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref DateTime, DateTime, CommonDefinitions.STRING_INVALID);
         }
         private FUNC_RESULT GSMDateTimeGetBase(ref string GSMDateTime)
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.GSMDateTimeGetBaseDll(result, ref GSMDateTime);
-            this.XXXBaseSetValue(result, GSMDateTime, DeviceDefinitions.STRING_INVALID, ref GSMDateTime);
+            this.XXXBaseSetValue(result, GSMDateTime, CommonDefinitions.STRING_INVALID, ref GSMDateTime);
             return result;
         }
         private FUNC_RESULT GSMDateTimeGetBaseDll(FUNC_RESULT Result, ref string GSMDateTime)
@@ -760,9 +759,9 @@ namespace GSM.Core.Source.Device
             result = this.GSMDateTimeSetExecute(result, GSM_Year, GSM_Month, GSM_Day, GSM_Hour, GSM_Minute, GSM_Second, (int)OPERATION_DELAY_MS.NORMAL_SHORT);
             if (CheckDateTime)
             {
-                string dateTime = DeviceDefinitions.STRING_INVALID;
+                string dateTime = CommonDefinitions.STRING_INVALID;
                 result = this.GSMDateTimeGetExecute(result, (int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref dateTime);
-                this.XXXSetValue(result, dateTime, DeviceDefinitions.STRING_INVALID, ref dateTime, ref this._runtimeUngroup.GsmDateTime, InternalValueSet);
+                this.XXXSetValue(result, dateTime, CommonDefinitions.STRING_INVALID, ref dateTime, ref this._runtimeUngroup.GsmDateTime, InternalValueSet);
             }
             return result;
         }
@@ -794,79 +793,6 @@ namespace GSM.Core.Source.Device
             return this.DllWrapperHasError(FUNC_RESULT.SUCCESS);
         }
         //End : GSMDateTime Set
-        //GSM Status Get -> it is NOT work correctly
-        /*
-        private FUNC_RESULT GSMStatusGetWorkflow(ref DeviceDefinitions.GSM_STATUS GsmStatus, ref int GsmStatusValue, ref string GsmStatusMessage, bool InternalValueSet)
-        {
-            FUNC_RESULT result = FUNC_RESULT.SUCCESS;
-            result = this.GSMStatusGetExecute(result, (int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref GsmStatus, ref GsmStatusValue, ref GsmStatusMessage);
-            this.XXXSetValue(result, GsmStatus, DeviceDefinitions.GSM_STATUS.UNKHOWN, ref GsmStatus, ref this._runtimeHardware.GsmStatus, InternalValueSet);
-            this.XXXSetValue(result, GsmStatusValue, DeviceDefinitions.NUMBER_INVALID, ref GsmStatusValue, ref this._runtimeHardware.GsmStatusValue, InternalValueSet);
-            this.XXXSetValue(result, GsmStatusMessage, DeviceDefinitions.STRING_INVALID, ref GsmStatusMessage, ref this._runtimeHardware.GsmStatusMessage, InternalValueSet);
-            return result;
-        }
-        private FUNC_RESULT GSMStatusGetExecute(FUNC_RESULT Result, int loopCount, int Delay, ref DeviceDefinitions.GSM_STATUS GsmStatus, ref int GsmStatusValue, ref string GsmStatusMessage)
-        {
-            if (Result != FUNC_RESULT.SUCCESS) return Result;
-            FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
-            DeviceDefinitions.GSM_STATUS gsmStatus = DeviceDefinitions.GSM_STATUS.UNKHOWN;
-            int gsmStatusValue = DeviceDefinitions.NUMBER_INVALID, resultCount = (int)FAIL_LIMIT.NUM_ERROR;
-            ;
-            string gsmStatusMessage = DeviceDefinitions.STRING_INVALID;
-            while (loopCount-- > 0 && (funcResult1 != FUNC_RESULT.SUCCESS || funcResult2 != FUNC_RESULT.SUCCESS))
-            {
-                Thread.Sleep(Delay);
-                if (funcResult1 != FUNC_RESULT.SUCCESS) funcResult1 = this.GSMStatusGetBase(ref GsmStatus, ref GsmStatusValue, ref GsmStatusMessage);
-                    if (funcResult1 != FUNC_RESULT.SUCCESS && --resultCount <= 0) break;
-                else if (this._runtimeConfig.EnableDoubleReadValidation) funcResult2 = this.GSMStatusGetBase(ref gsmStatus, ref gsmStatusValue, ref gsmStatusMessage);
-                else break;
-                if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult1 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
-            }
-            this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref GsmStatusValue, gsmStatusValue, DeviceDefinitions.NUMBER_INVALID);
-            this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref GsmStatusMessage, gsmStatusMessage, DeviceDefinitions.STRING_INVALID);
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref GsmStatus, gsmStatus, DeviceDefinitions.GSM_STATUS.ERROR);
-        }
-        private FUNC_RESULT GSMStatusGetBase(ref DeviceDefinitions.GSM_STATUS GsmStatus, ref int GsmStatusValue, ref string GsmStatusMessage)
-        {
-            FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
-            int gsmStatusValue = (int)DeviceDefinitions.GSM_STATUS.ERROR;
-            string gsmStatusMessage = DeviceDefinitions.STRING_INVALID;
-            result = this.GSMStatusGetBaseDll(result, ref gsmStatusValue, ref gsmStatusMessage);
-            result = this.GSMStatusGetBaseCheck(result, gsmStatusValue);
-            this.GSMStatusGetBaseSetValue(result, gsmStatusValue, gsmStatusMessage,
-                                              ref GsmStatus, ref GsmStatusValue, ref GsmStatusMessage);
-            return result;
-        }
-        private FUNC_RESULT GSMStatusGetBaseDll(FUNC_RESULT Result, ref int GsmStatusValue, ref string GsmStatusMessage)
-        {
-            if (Result != FUNC_RESULT.SUCCESS) return Result;
-            if (this._dllWrapper.GsmStatus(ref GsmStatusValue, out GsmStatusMessage)) return FUNC_RESULT.SUCCESS;
-            if (this.DllWrapperHasError(FUNC_RESULT.SUCCESS) == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
-            this.ErrorSet(ERROR_CODE.GSM_STATUS, "GSM Status = " + GsmStatusValue.ToString() + " - GSM Message = " + GsmStatusMessage); return FUNC_RESULT.FAIL;
-        }
-        private FUNC_RESULT GSMStatusGetBaseCheck(FUNC_RESULT Result, int GsmStatusValue)
-        {
-            if (Result != FUNC_RESULT.SUCCESS) return Result;
-            try
-            {
-                if (GsmStatusValue == (int)DeviceDefinitions.GSM_STATUS.READY || GsmStatusValue == (int)DeviceDefinitions.GSM_STATUS.STARTUP) return FUNC_RESULT.SUCCESS;
-                else { this.ErrorSet(ERROR_CODE.GSM_STATUS, "Gsm Status Value = " + GsmStatusValue); return FUNC_RESULT.FAIL; }
-            }
-            catch (Exception ex)
-            {
-                this.ErrorSet(ERROR_CODE.GSM_STATUS, "GSMStatusGetBaseCheck Error : " + ex.Message); return FUNC_RESULT.FAIL;
-            }
-        }
-        private void GSMStatusGetBaseSetValue(FUNC_RESULT FuncResult, int GsmStatusValueNewValue, string GsmStatusMessageNewValue, ref DeviceDefinitions.GSM_STATUS GsmStatus,
-                                              ref int GsmStatusValue, ref string GsmStatusMessage)
-        {
-            GsmStatusValue = GsmStatusValueNewValue;
-            GsmStatusMessage = GsmStatusMessageNewValue;
-            GsmStatus = (FuncResult != FUNC_RESULT.SUCCESS) ? (DeviceDefinitions.GSM_STATUS.ERROR) : ((Enum.IsDefined(typeof(DeviceDefinitions.GSM_STATUS), GsmStatusValueNewValue)) ?
-                ((DeviceDefinitions.GSM_STATUS)GsmStatusValueNewValue) : (DeviceDefinitions.GSM_STATUS.ERROR));
-        }
-        */
-        //End : GSM Status Get
         //End : Property -> UnKnown level
 
         //Refresh
@@ -888,9 +814,9 @@ namespace GSM.Core.Source.Device
         private REFRESH_RESULT DeviceRefreshComplexWorkFlowHelper(bool ErrorStop = true , bool InternalValueSet = true)
         {
             bool tempBool = false;
-            int tempInt = DeviceDefinitions.NUMBER_INVALID;
-            string tempStr = DeviceDefinitions.STRING_INVALID;
-            DeviceDefinitions.SIM_STATUS tempSimStatus = DeviceDefinitions.SIM_STATUS.UNKHOWN;
+            int tempInt = CommonDefinitions.NUMBER_INVALID;
+            string tempStr = CommonDefinitions.STRING_INVALID;
+            CommonDefinitions.SIM_STATUS tempSimStatus = CommonDefinitions.SIM_STATUS.UNKHOWN;
             FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
             REFRESH_RESULT refreshResult = REFRESH_RESULT.SUCCEED;
             
@@ -1007,22 +933,22 @@ namespace GSM.Core.Source.Device
         //Helper
         private void InternalValueReset()
         {
-            this._runtimeHardware.IMEI = DeviceDefinitions.STRING_INVALID;
+            this._runtimeHardware.IMEI = CommonDefinitions.STRING_INVALID;
             this._runtimeHardware.GsmPower = BOOL_TYPE.UNKNOWN;
             this._runtimeHardware.GsmIsConnect = BOOL_TYPE.UNKNOWN;
             this._runtimeHardware.GsmIsReady = BOOL_TYPE.UNKNOWN;
-            this._runtimeSim.SIMStatus = DeviceDefinitions.SIM_STATUS.UNKHOWN;
-            this._runtimeOperator.MobileNumber = DeviceDefinitions.STRING_INVALID;
-            this._runtimeSim.SIMID = DeviceDefinitions.STRING_INVALID;
-            this._runtimeNetwork.ModemSignal = DeviceDefinitions.NUMBER_INVALID;
-            this._runtimeHardware.SoftwareVersion = DeviceDefinitions.STRING_INVALID;
-            this._runtimeHardware.HardwareModel = DeviceDefinitions.STRING_INVALID;
-            this._runtimeUngroup.GsmDateTime = DeviceDefinitions.STRING_INVALID;
-            this._runtimeNetwork.SMSCenter = DeviceDefinitions.STRING_INVALID;
-            this._runtimeNetwork.NetworkName = DeviceDefinitions.STRING_INVALID;
-            this._runtimeSim.NationalMobileID = DeviceDefinitions.STRING_INVALID;
-            this._runtimeInboxProperty.TotalSpace = DeviceDefinitions.NUMBER_INVALID;
-            this._runtimeInboxProperty.SMSNumber = DeviceDefinitions.NUMBER_INVALID;
+            this._runtimeSim.SIMStatus = CommonDefinitions.SIM_STATUS.UNKHOWN;
+            this._runtimeOperator.MobileNumber = CommonDefinitions.STRING_INVALID;
+            this._runtimeSim.SIMID = CommonDefinitions.STRING_INVALID;
+            this._runtimeNetwork.ModemSignal = CommonDefinitions.NUMBER_INVALID;
+            this._runtimeHardware.SoftwareVersion = CommonDefinitions.STRING_INVALID;
+            this._runtimeHardware.HardwareModel = CommonDefinitions.STRING_INVALID;
+            this._runtimeUngroup.GsmDateTime = CommonDefinitions.STRING_INVALID;
+            this._runtimeNetwork.SMSCenter = CommonDefinitions.STRING_INVALID;
+            this._runtimeNetwork.NetworkName = CommonDefinitions.STRING_INVALID;
+            this._runtimeSim.NationalMobileID = CommonDefinitions.STRING_INVALID;
+            this._runtimeInboxProperty.TotalSpace = CommonDefinitions.NUMBER_INVALID;
+            this._runtimeInboxProperty.SMSNumber = CommonDefinitions.NUMBER_INVALID;
         }
         private string BuildGsmDateTime(int year, int month, int day, int hour, int minute, int second)
         {
@@ -1031,12 +957,12 @@ namespace GSM.Core.Source.Device
         }
         private bool DateTimeCheck(int GSM_Year, int GSM_Month, int GSM_Day, int GSM_Hour, int GSM_Minute, int GSM_Second)
         {
-            if (GSM_Year >= DeviceDefinitions.DATETIME_YEAR_MIN && GSM_Year <= DeviceDefinitions.DATETIME_YEAR_MAX &&
-                GSM_Month >= DeviceDefinitions.DATETIME_MON_MIN && GSM_Month <= DeviceDefinitions.DATETIME_MON_MAX &&
-                GSM_Day >= DeviceDefinitions.DATETIME_DAY_MIN && GSM_Day <= DeviceDefinitions.DATETIME_DAY_MAX &&
-                GSM_Hour >= DeviceDefinitions.DATETIME_HOUR_MIN && GSM_Hour <= DeviceDefinitions.DATETIME_HOUR_MAX &&
-                GSM_Minute >= DeviceDefinitions.DATETIME_MINUTE_MIN && GSM_Minute <= DeviceDefinitions.DATETIME_MINUTE_MAX &&
-                GSM_Second >= DeviceDefinitions.DATETIME_SECOND_MIN && GSM_Second <= DeviceDefinitions.DATETIME_SECOND_MAX)
+            if (GSM_Year >= DATETIME_YEAR_MIN && GSM_Year <= DATETIME_YEAR_MAX &&
+                GSM_Month >= DATETIME_MON_MIN && GSM_Month <= DATETIME_MON_MAX &&
+                GSM_Day >= DATETIME_DAY_MIN && GSM_Day <= DATETIME_DAY_MAX &&
+                GSM_Hour >= DATETIME_HOUR_MIN && GSM_Hour <= DATETIME_HOUR_MAX &&
+                GSM_Minute >= DATETIME_MINUTE_MIN && GSM_Minute <= DATETIME_MINUTE_MAX &&
+                GSM_Second >= DATETIME_SECOND_MIN && GSM_Second <= DATETIME_SECOND_MAX)
                 return true;
             else return false;
         }

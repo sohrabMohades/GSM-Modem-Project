@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using static GSM.Core.Source.Common.DeviceDefinitions;
 
 namespace GSM.Core.Source.Device
 {
@@ -13,7 +12,7 @@ namespace GSM.Core.Source.Device
         //Device Count
         public bool DeviceCountGet()
         {
-            int deviceCount = DeviceDefinitions.NUMBER_INVALID;
+            int deviceCount = CommonDefinitions.NUMBER_INVALID;
             return this.DeviceCountGet(ref deviceCount, true);
         }
         public bool DeviceCountGet(ref int DeviceCount)
@@ -26,7 +25,7 @@ namespace GSM.Core.Source.Device
             if (!this.TrySetBusy()) return this.ErrorSet(ERROR_CODE.BUSY, nameof(this.DeviceCountGet));
             try
             {
-                if (!this.InternalStatusCheck(INTERNAL_STATUS.BASIC_LEVEL, nameof(this.DeviceCountGet))) return this.ErrorSet(ERROR_CODE.INTERNAL_STATUS, nameof(this.DeviceCountGet));
+                if (!this.InternalStatusCheck(STATUS.BASIC_LEVEL, nameof(this.DeviceCountGet))) return this.ErrorSet(ERROR_CODE.INTERNAL_STATUS, nameof(this.DeviceCountGet));
                 this.ErrorReset();
                 funcResult = this.DeviceCountGetWorkflow(ref DeviceCount, InternalValueSet);
                 ////////_runtimeFlags Updates
@@ -49,7 +48,7 @@ namespace GSM.Core.Source.Device
             if (!this.TrySetBusy()) return this.ErrorSet(ERROR_CODE.BUSY, nameof(this.DeviceIdentity));
             try
             {
-                if (!this.InternalStatusCheck(INTERNAL_STATUS.BASIC_LEVEL, nameof(this.DeviceIdentity))) return this.ErrorSet(ERROR_CODE.INTERNAL_STATUS, nameof(this.DeviceIdentity));
+                if (!this.InternalStatusCheck(STATUS.BASIC_LEVEL, nameof(this.DeviceIdentity))) return this.ErrorSet(ERROR_CODE.INTERNAL_STATUS, nameof(this.DeviceIdentity));
                 this.ErrorReset();
                 funcResult = this.DeviceIdentityComplexWorkflow(DeviceIndex, ref DeviceNumber, ref IMEI);
                 ////////_runtimeFlags Updates
@@ -72,7 +71,7 @@ namespace GSM.Core.Source.Device
             if (!this.TrySetBusy()) return this.ErrorSet(ERROR_CODE.BUSY, nameof(this.DeviceNumberChange));
             try
             {
-                if (!this.InternalStatusCheck(INTERNAL_STATUS.BASIC_LEVEL, nameof(this.DeviceNumberChange))) return this.ErrorSet(ERROR_CODE.INTERNAL_STATUS, nameof(this.DeviceNumberChange));
+                if (!this.InternalStatusCheck(STATUS.BASIC_LEVEL, nameof(this.DeviceNumberChange))) return this.ErrorSet(ERROR_CODE.INTERNAL_STATUS, nameof(this.DeviceNumberChange));
                 this.ErrorReset();
                 //funcResult = this.DeviceNumberChangeComplexWorkflow(DeviceIndex, DeviceNumberNew);
                 ////////_runtimeFlags Updates
@@ -95,7 +94,7 @@ namespace GSM.Core.Source.Device
             if (!this.TrySetBusy()) return this.ErrorSet(ERROR_CODE.BUSY, nameof(this.DeviceUnselect));
             try
             {
-                if (!this.InternalStatusCheck(INTERNAL_STATUS.BASIC_LEVEL, nameof(this.DeviceUnselect))) return this.ErrorSet(ERROR_CODE.INTERNAL_STATUS, nameof(this.DeviceUnselect));
+                if (!this.InternalStatusCheck(STATUS.BASIC_LEVEL, nameof(this.DeviceUnselect))) return this.ErrorSet(ERROR_CODE.INTERNAL_STATUS, nameof(this.DeviceUnselect));
                 this.ErrorReset();
                 funcResult = this.DeviceUnselectComplexWorkflow();
                 ////////_runtimeFlags Updates
@@ -122,7 +121,7 @@ namespace GSM.Core.Source.Device
             if (!this.TrySetBusy()) return this.ErrorSet(ERROR_CODE.BUSY, nameof(this.DeviceRefresh));
             try
             {
-                if (!this.InternalStatusCheck(INTERNAL_STATUS.SINGLE_DEVICE, nameof(this.DeviceRefresh))) return this.ErrorSet(ERROR_CODE.INTERNAL_STATUS, nameof(this.DeviceRefresh));
+                if (!this.InternalStatusCheck(STATUS.SINGLE_DEVICE, nameof(this.DeviceRefresh))) return this.ErrorSet(ERROR_CODE.INTERNAL_STATUS, nameof(this.DeviceRefresh));
                 funcResult = this.DeviceRefreshComplexWorkFlow(PowerRestartAllow);
                 ////////_runtimeFlags Updates
                 ////////_runtimeInfo Updates
@@ -144,10 +143,10 @@ namespace GSM.Core.Source.Device
             if (!this.TrySetBusy()) return this.ErrorSet(ERROR_CODE.BUSY, nameof(this.SmsSend));
             try
             {
-                if (!this.InternalStatusCheck(INTERNAL_STATUS.SINGLE_DEVICE, nameof(this.SmsSend))) return this.ErrorSet(ERROR_CODE.INTERNAL_STATUS, nameof(this.SmsSend));
-                DeviceDefinitions.SmsSendData smsSendData = null;
+                if (!this.InternalStatusCheck(STATUS.SINGLE_DEVICE, nameof(this.SmsSend))) return this.ErrorSet(ERROR_CODE.INTERNAL_STATUS, nameof(this.SmsSend));
+                SmsSendData smsSendData = null;
                 funcResult = this.SmsSendDataInitial(ref smsSendData, PhoneNumber, SmsText);
-                if (funcResult == FUNC_RESULT.SUCCESS) funcResult = this.SendConfigurationSetComplexWorkflow(SMS_CHAR_MODE.UCS2, SMS_TYPE.PERSIAN);
+                if (funcResult == FUNC_RESULT.SUCCESS) funcResult = this.SendConfigurationSetComplexWorkflow(CommonDefinitions.SMS_CHAR_MODE.UCS2, CommonDefinitions.SMS_TYPE.PERSIAN);
                 if (funcResult == FUNC_RESULT.SUCCESS) funcResult = this.SMSSendWorkflow(smsSendData, ref SMSReference);
                 ////////_runtimeFlags Updates
                 ////////_runtimeInfo Updates

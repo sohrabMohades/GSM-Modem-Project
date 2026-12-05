@@ -481,7 +481,7 @@ namespace GSM.Core.Source.Device
             get => this._runtimeHardware.GsmStatusMessage;
         }
         */
-        public DeviceDefinitions.SIM_STATUS SimStatus
+        public CommonDefinitions.SIM_STATUS SimStatus
         {
             get => this._runtimeSim.SIMStatus;
         }
@@ -527,11 +527,11 @@ namespace GSM.Core.Source.Device
         }
         //End : property
         //Common Operations
-        public DeviceDefinitions.SMS_TYPE SMSType
+        public CommonDefinitions.SMS_TYPE SMSType
         {
             get => this._runtimeWorkingConfig.SmsType;
         }
-        public DeviceDefinitions.SMS_CHAR_MODE SMSCharMode
+        public CommonDefinitions.SMS_CHAR_MODE SMSCharMode
         {
             get => this._runtimeWorkingConfig.SmsCharMode;
         }
@@ -547,7 +547,7 @@ namespace GSM.Core.Source.Device
             get => this._runtimeSmsSendConfig.SendInterval;
             set
             {
-                if (value >= DeviceDefinitions.SMS_SEND_SEND_INTERVAL_MIN && value <= DeviceDefinitions.SMS_SEND_SEND_INTERVAL_MAX)
+                if (value >= SMS_SEND_SEND_INTERVAL_MIN && value <= SMS_SEND_SEND_INTERVAL_MAX)
                 {
                     this._runtimeSmsSendConfig.SendInterval = value;
                 }
@@ -558,13 +558,13 @@ namespace GSM.Core.Source.Device
             get => this._runtimeSmsSendConfig.RetryTimes;
             set
             {
-                if (value >= DeviceDefinitions.SMS_SEND_RETRY_TIMES_MIN && value <= DeviceDefinitions.SMS_SEND_RETRY_TIMES_MAX)
+                if (value >= SMS_SEND_RETRY_TIMES_MIN && value <= SMS_SEND_RETRY_TIMES_MAX)
                 {
                     this._runtimeSmsSendConfig.RetryTimes = value;
                 }
             }
         }
-        public DeviceDefinitions.SMS_VALIDITY SmsSendSmsValidity
+        public SMS_VALIDITY SmsSendSmsValidity
         {
             get => this._runtimeSmsSendConfig.SmsValidity;
             set => this._runtimeSmsSendConfig.SmsValidity = value;
@@ -618,7 +618,7 @@ namespace GSM.Core.Source.Device
             get => this._runtimeConfig.SignalMinAcceptableValue;
             set
             {
-                if (value >= DeviceDefinitions.SIGNAL_MIN && value <= DeviceDefinitions.SIGNAL_MAX)
+                if (value >= SIGNAL_MIN && value <= SIGNAL_MAX)
                 {
                     this._runtimeConfig.SignalMinAcceptableValue = value;
                 }
@@ -708,8 +708,8 @@ namespace GSM.Core.Source.Device
         }
         private void ConstructorStatusSet(bool Result)
         {
-            if (Result) this._state.InternalStatus = INTERNAL_STATUS.BASIC_LEVEL;
-            else this._state.InternalStatus = INTERNAL_STATUS.INVALID;
+            if (Result) this._state.InternalStatus = STATUS.BASIC_LEVEL;
+            else this._state.InternalStatus = STATUS.INVALID;
         }
         //Constructor Helper
         //Device Helper

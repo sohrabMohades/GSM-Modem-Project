@@ -6,24 +6,23 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
-using static GSM.Core.Source.Common.DeviceDefinitions;
 
 namespace GSM.Core.Source.Device
 {
     public partial class Device : IDisposable
     {
         //SMS Send
-        private FUNC_RESULT SMSSendWorkflow(DeviceDefinitions.SmsSendData smsSendData, ref List<string> SMSReference)
+        private FUNC_RESULT SMSSendWorkflow(SmsSendData smsSendData, ref List<string> SMSReference)
         {
             return this.SMSSendExecute(FUNC_RESULT.SUCCESS, smsSendData, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref SMSReference);
         }
-        private FUNC_RESULT SMSSendExecute(FUNC_RESULT Result, DeviceDefinitions.SmsSendData smsSendData, int Delay, ref List<string> SMSReference)
+        private FUNC_RESULT SMSSendExecute(FUNC_RESULT Result, SmsSendData smsSendData, int Delay, ref List<string> SMSReference)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
             Thread.Sleep(Delay);
             return this.SMSSendBase(smsSendData , ref SMSReference);
         }
-        private FUNC_RESULT SMSSendBase(DeviceDefinitions.SmsSendData smsSendData, ref List<string> SMSReference)
+        private FUNC_RESULT SMSSendBase(SmsSendData smsSendData, ref List<string> SMSReference)
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             string smsSendResultRaw = string.Empty;
@@ -33,7 +32,7 @@ namespace GSM.Core.Source.Device
             this.XXXBaseSetValue(result, SMSReference, null, ref SMSReference);
             return result;
         }
-        private FUNC_RESULT SMSSendBaseDll(FUNC_RESULT Result, DeviceDefinitions.SmsSendData smsSendData, ref string ResultStr)
+        private FUNC_RESULT SMSSendBaseDll(FUNC_RESULT Result, SmsSendData smsSendData, ref string ResultStr)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
             this._dllWrapper.SmsSend(out ResultStr, smsSendData.PhoneNumber, smsSendData.SmsText, smsSendData.DeliveryReport, smsSendData.SendInterval,
@@ -93,7 +92,7 @@ namespace GSM.Core.Source.Device
 
 
         //Helper Functions
-        private FUNC_RESULT SmsSendDataInitial(ref DeviceDefinitions.SmsSendData smsSendData, string PhoneNumber, string SmsText)
+        private FUNC_RESULT SmsSendDataInitial(ref SmsSendData smsSendData, string PhoneNumber, string SmsText)
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             string phoneNumber = string.Empty;
@@ -103,12 +102,12 @@ namespace GSM.Core.Source.Device
             this.SmsSendSetValue(result, ref smsSendData, phoneNumber, SmsText);
             return result;
         }
-        private void SmsSendDataDefault(FUNC_RESULT Result, ref DeviceDefinitions.SmsSendData smsSendData)
+        private void SmsSendDataDefault(FUNC_RESULT Result, ref SmsSendData smsSendData)
         {
             if (Result != FUNC_RESULT.SUCCESS) return;
-            smsSendData = new DeviceDefinitions.SmsSendData();
-            smsSendData.PhoneNumber = DeviceDefinitions.STRING_INVALID;
-            smsSendData.SmsText = DeviceDefinitions.STRING_INVALID;
+            smsSendData = new SmsSendData();
+            smsSendData.PhoneNumber = CommonDefinitions.STRING_INVALID;
+            smsSendData.SmsText = CommonDefinitions.STRING_INVALID;
             smsSendData.DeliveryReport = this._runtimeSmsSendConfig.DeliveryReport;
             smsSendData.SendInterval = this._runtimeSmsSendConfig.SendInterval;
             smsSendData.RetryTimes = this._runtimeSmsSendConfig.RetryTimes;
@@ -156,7 +155,7 @@ namespace GSM.Core.Source.Device
                 this.ErrorSet(ERROR_CODE.SEND_SMS_INPUT, nameof(this.SmsSend) + " - SMS Text = " + SmsText + " . INVALID"); return FUNC_RESULT.MAJOR_ERROR;
             }
         }
-        private void SmsSendSetValue(FUNC_RESULT Result, ref DeviceDefinitions.SmsSendData smsSendData, string PhoneNumber, string SmsText)
+        private void SmsSendSetValue(FUNC_RESULT Result, ref SmsSendData smsSendData, string PhoneNumber, string SmsText)
         {
             if (Result != FUNC_RESULT.SUCCESS) return;
             smsSendData.PhoneNumber = PhoneNumber;

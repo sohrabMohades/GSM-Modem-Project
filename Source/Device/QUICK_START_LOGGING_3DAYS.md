@@ -101,7 +101,7 @@ public bool DeviceCountGet()
 	try 
 	{
 		// اصلی کد - بدون تغییر
-		int deviceCount = DeviceDefinitions.NUMBER_INVALID;
+		int deviceCount = CommonDefinitions.NUMBER_INVALID;
 		bool result = this.DeviceCountGet(ref deviceCount, true);
 
 		// == پایان لاگ (خط آخر) ==

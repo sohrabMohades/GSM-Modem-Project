@@ -5,7 +5,6 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
-using static GSM.Core.Source.Common.DeviceDefinitions;
 
 namespace GSM.Core.Source.DllWrapper
 {
@@ -44,7 +43,7 @@ namespace GSM.Core.Source.DllWrapper
         }
         private bool StringIsInt64(string str, ref Int64 Number)
         {
-            if (!Int64.TryParse(str, out Number) || Number <= DeviceDefinitions.NUMBER_INVALID) { Number = DeviceDefinitions.NUMBER_INVALID; return false; }
+            if (!Int64.TryParse(str, out Number) || Number <= CommonDefinitions.NUMBER_INVALID) { Number = CommonDefinitions.NUMBER_INVALID; return false; }
             return true;
         }
         //End : Helper Functions
@@ -74,7 +73,7 @@ namespace GSM.Core.Source.DllWrapper
         public bool DeviceNumberGet(ref int DeviceNumber)
         {
             DeviceNumber = ExecuteDllFunction(() => this._gsmGetDeviceNO(), nameof(DeviceNumberGet));
-            if (this._errorCode != ERROR_CODE.NO_ERROR || DeviceNumber <= DeviceDefinitions.NUMBER_INVALID) { DeviceNumber = DeviceDefinitions.NUMBER_INVALID; return false; }
+            if (this._errorCode != ERROR_CODE.NO_ERROR || DeviceNumber <= CommonDefinitions.NUMBER_INVALID) { DeviceNumber = CommonDefinitions.NUMBER_INVALID; return false; }
             return true;
         }
         /*
@@ -86,7 +85,7 @@ namespace GSM.Core.Source.DllWrapper
         public bool IMEI(out string Imei)
         {
             DllCallResult<string> result = ExecuteDllFunction(() => { string imei; this._rIMEI(out imei); return new DllCallResult<string> { Result = true, Value = imei }; }, nameof(IMEI));
-            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { Imei = DeviceDefinitions.STRING_INVALID; return false; }
+            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { Imei = CommonDefinitions.STRING_INVALID; return false; }
             { Imei = result.Value; return true; }
         }
         /*
@@ -111,7 +110,7 @@ namespace GSM.Core.Source.DllWrapper
         {
             DllCallResult<string> result = ExecuteDllFunction(() =>
             { string deviceInfo; this._smsDevInfo(out deviceInfo); return new DllCallResult<string> { Result = true, Value = deviceInfo }; }, nameof(DeviceInfo));
-            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { Deviceinfo = DeviceDefinitions.STRING_INVALID; return false; }
+            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { Deviceinfo = CommonDefinitions.STRING_INVALID; return false; }
             { Deviceinfo = result.Value; return true; }
         }
         /*
@@ -122,7 +121,7 @@ namespace GSM.Core.Source.DllWrapper
         {
             DllCallResult<string> result = ExecuteDllFunction(() =>
             { string SofteareVersion; this._smsSoftVer(out SofteareVersion); return new DllCallResult<string> { Result = true, Value = SofteareVersion }; }, nameof(SoftwareVersion));
-            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { Softeareversion = DeviceDefinitions.STRING_INVALID; return false; }
+            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { Softeareversion = CommonDefinitions.STRING_INVALID; return false; }
             { Softeareversion = result.Value; return true; }
         }
         /*
@@ -132,7 +131,7 @@ namespace GSM.Core.Source.DllWrapper
         public bool GsmStatus(ref int Result, out string TextMessage)
         {
             GSM_Message_Struct result = ExecuteDllFunction(() => { GSM_Message_Struct gsmMessage; this._getGSMMessage(out gsmMessage); return gsmMessage; }, nameof(GsmStatus));
-            if (this._errorCode != ERROR_CODE.NO_ERROR) { TextMessage = string.Empty; Result = DeviceDefinitions.NUMBER_INVALID; return false; }
+            if (this._errorCode != ERROR_CODE.NO_ERROR) { TextMessage = string.Empty; Result = CommonDefinitions.NUMBER_INVALID; return false; }
             { TextMessage = result.Message_Text; Result = result.Result; return true; }
         }
         /*
@@ -146,7 +145,7 @@ namespace GSM.Core.Source.DllWrapper
         {
             DllCallResult<string> result = ExecuteDllFunction(() =>
             { string gsmDateTime; this._rgsmDateTime(out gsmDateTime); return new DllCallResult<string> { Result = true, Value = gsmDateTime }; }, nameof(GsmDateTimeGet));
-            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { GsmDateTime = DeviceDefinitions.STRING_INVALID; return false; }
+            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { GsmDateTime = CommonDefinitions.STRING_INVALID; return false; }
             { GsmDateTime = result.Value; return true; }
         }
         /*
@@ -164,7 +163,7 @@ namespace GSM.Core.Source.DllWrapper
         public bool SimID(out string SimId)
         {
             DllCallResult<string> result = ExecuteDllFunction(() => { string simID; this._rSimID(out simID); return new DllCallResult<string> { Result = true, Value = simID }; }, nameof(SimID));
-            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { SimId = DeviceDefinitions.STRING_INVALID; return false; }
+            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { SimId = CommonDefinitions.STRING_INVALID; return false; }
             { SimId = result.Value; return true; }
         }
         /*
@@ -176,7 +175,7 @@ namespace GSM.Core.Source.DllWrapper
         {
             DllCallResult<string> result = ExecuteDllFunction(() =>
             { string nMobileID; this._rNatttionalMobileID(out nMobileID); return new DllCallResult<string> { Result = true, Value = nMobileID }; }, nameof(NationalMobileID));
-            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { NMobileID = DeviceDefinitions.STRING_INVALID; return false; }
+            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { NMobileID = CommonDefinitions.STRING_INVALID; return false; }
             { NMobileID = result.Value; return true; }
         }
         /*
@@ -184,23 +183,23 @@ namespace GSM.Core.Source.DllWrapper
          * 1. it is number show Special Number about SIM Card and Network
          * 2. if NationalMobileID == null means is False to read NationalMobileID
         */
-        public bool SimStatus(ref DeviceDefinitions.SIM_STATUS simStatus)
+        public bool SimStatus(ref CommonDefinitions.SIM_STATUS simStatus)
         {
             Int64 value = 0;
             DllCallResult<string> result = ExecuteDllFunction(() =>
             { string rSimPin; this._rsimPin(out rSimPin); return new DllCallResult<string> { Result = true, Value = rSimPin }; }, nameof(SimStatus));
-            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringIsInt64(result.Value, ref value)) { simStatus = DeviceDefinitions.SIM_STATUS.IDENTITY_ERROR; return false; }
+            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringIsInt64(result.Value, ref value)) { simStatus = CommonDefinitions.SIM_STATUS.IDENTITY_ERROR; return false; }
             switch (value)
             {
                 case 1:
-                    simStatus = DeviceDefinitions.SIM_STATUS.READY; return true;
+                    simStatus = CommonDefinitions.SIM_STATUS.READY; return true;
                 case 2:
                 case 3:
                 case 4:
                 case 5:
-                    simStatus = DeviceDefinitions.SIM_STATUS.PIN_PUK_ERROR; return false;
+                    simStatus = CommonDefinitions.SIM_STATUS.PIN_PUK_ERROR; return false;
                 default:
-                    simStatus = DeviceDefinitions.SIM_STATUS.UNKHOWN; return false;
+                    simStatus = CommonDefinitions.SIM_STATUS.UNKHOWN; return false;
             }
         }
         /*
@@ -212,7 +211,7 @@ namespace GSM.Core.Source.DllWrapper
             Int64 value = 0;
             DllCallResult<string> result = ExecuteDllFunction(() =>
             { string signalValue; this._gsmSignal(out signalValue); return new DllCallResult<string> { Result = true, Value = signalValue }; }, nameof(ModemSignal));
-            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringIsInt64(result.Value, ref value)) { SignalValue = DeviceDefinitions.NUMBER_INVALID; return false; }
+            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringIsInt64(result.Value, ref value)) { SignalValue = CommonDefinitions.NUMBER_INVALID; return false; }
             { SignalValue = Convert.ToInt16(value); return true; }
         }
         /*
@@ -224,7 +223,7 @@ namespace GSM.Core.Source.DllWrapper
         {
             DllCallResult<string> result = ExecuteDllFunction(() =>
             { string simNetwork; this._selectedNetwork(out simNetwork); return new DllCallResult<string> { Result = true, Value = simNetwork }; }, nameof(SimNetworkGet));
-            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { SimNetwork = DeviceDefinitions.STRING_INVALID; return false; }
+            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { SimNetwork = CommonDefinitions.STRING_INVALID; return false; }
             { SimNetwork = result.Value; return true; }
         }
         /*
@@ -247,7 +246,7 @@ namespace GSM.Core.Source.DllWrapper
         {
             DllCallResult<string> result = ExecuteDllFunction(() =>
             { string smsCenter; this._rsmsCenter(out smsCenter); return new DllCallResult<string> { Result = true, Value = smsCenter }; }, nameof(SmsCenterGet));
-            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { SmsCenter = DeviceDefinitions.STRING_INVALID; return false; }
+            if (this._errorCode != ERROR_CODE.NO_ERROR || !this.StringCheck(result.Value)) { SmsCenter = CommonDefinitions.STRING_INVALID; return false; }
             { SmsCenter = result.Value; return true; }
         }
         /*
@@ -261,20 +260,20 @@ namespace GSM.Core.Source.DllWrapper
          * 1. SMS_CenterSet return bool result but it is NOT work and return always TRUE
          * 2. it is number for SMS Center number
         */
-        public void SmsPDUModeSet(DeviceDefinitions.SMS_TYPE SMS_Type)
+        public void SmsPDUModeSet(CommonDefinitions.SMS_TYPE SMS_Type)
         {
             bool _PDU = false, result;
-            if (SMS_Type == DeviceDefinitions.SMS_TYPE.ENGLISH) _PDU = false;
-            else if (SMS_Type == DeviceDefinitions.SMS_TYPE.PERSIAN) _PDU = true;
+            if (SMS_Type == CommonDefinitions.SMS_TYPE.ENGLISH) _PDU = false;
+            else if (SMS_Type == CommonDefinitions.SMS_TYPE.PERSIAN) _PDU = true;
             else return;
             result = ExecuteDllFunction(() => { this._smsPDUMode(_PDU); return true; }, nameof(SmsPDUModeSet));
         }
         /*
          * note : this function set SMS PDU mode for send English text or Multi language text
         */
-        public void SmsCharModeSet(DeviceDefinitions.SMS_CHAR_MODE SMS_Char_Mode)
+        public void SmsCharModeSet(CommonDefinitions.SMS_CHAR_MODE SMS_Char_Mode)
         {
-            if (!Enum.IsDefined(typeof(DeviceDefinitions.SMS_CHAR_MODE), SMS_Char_Mode)) return; 
+            if (!Enum.IsDefined(typeof(CommonDefinitions.SMS_CHAR_MODE), SMS_Char_Mode)) return; 
             ExecuteDllFunction(() => this._smsCharMode((int)SMS_Char_Mode), nameof(SmsCharModeSet));
         }
         /*
@@ -302,7 +301,7 @@ namespace GSM.Core.Source.DllWrapper
                 string smsResult; this._sSMS3(out smsResult, Phone_NO, SMS_Text, Request_Delivery_Report, Send_Interval, Retry_Times, SMS_Validity, SMS_Reference, SMS_Center);
                 return new DllCallResult<string> { Result = true, Value = smsResult };
             }, nameof(SmsSend));
-            if (this._errorCode != ERROR_CODE.NO_ERROR) { Result = DeviceDefinitions.STRING_INVALID; return; }
+            if (this._errorCode != ERROR_CODE.NO_ERROR) { Result = CommonDefinitions.STRING_INVALID; return; }
             Result = result.Value;
         }
         /*
@@ -324,7 +323,7 @@ namespace GSM.Core.Source.DllWrapper
         {
             DllCallResult<string> result = ExecuteDllFunction(() =>
             { string smsRefrence; this._rSMSRef(out smsRefrence); return new DllCallResult<string> { Result = true, Value = smsRefrence }; }, nameof(SmsRefrenceGet));
-            if (this._errorCode != ERROR_CODE.NO_ERROR) return DeviceDefinitions.STRING_INVALID;
+            if (this._errorCode != ERROR_CODE.NO_ERROR) return CommonDefinitions.STRING_INVALID;
             return result.Value;
         }
         /*
@@ -334,7 +333,7 @@ namespace GSM.Core.Source.DllWrapper
         {
             DllCallResult<string> result = ExecuteDllFunction(() =>
             { string smsErrorCode; this._sendSMSErrorCode(out smsErrorCode); return new DllCallResult<string> { Result = true, Value = smsErrorCode }; }, nameof(SMSSendedErrorCode));
-            if (this._errorCode != ERROR_CODE.NO_ERROR) return DeviceDefinitions.STRING_INVALID;
+            if (this._errorCode != ERROR_CODE.NO_ERROR) return CommonDefinitions.STRING_INVALID;
             return result.Value;
         }
         /*
@@ -350,7 +349,7 @@ namespace GSM.Core.Source.DllWrapper
                 int len = 0; string resultStr = string.Empty; AtCommandResult output = new AtCommandResult(); this._gsmSendAT(AT_Input, ref len, out resultStr); output.OutputLength = len;
                 output.Output = resultStr; return output;
             }, nameof(ATCommandSend));
-            if (this._errorCode != ERROR_CODE.NO_ERROR) { AT_OutPut = DeviceDefinitions.STRING_INVALID; AtOutput_Length = 0; return; }
+            if (this._errorCode != ERROR_CODE.NO_ERROR) { AT_OutPut = CommonDefinitions.STRING_INVALID; AtOutput_Length = 0; return; }
             { AT_OutPut = result.Output; AtOutput_Length = result.OutputLength; }
         }
         //End : AT Command
@@ -367,7 +366,7 @@ namespace GSM.Core.Source.DllWrapper
         public Int16 BufferLastIndexGet()
         {
             Int16 result = ExecuteDllFunction(() => this._lastBufIndex(), nameof(BufferLastIndexGet));
-            if (this._errorCode != ERROR_CODE.NO_ERROR) return DeviceDefinitions.NUMBER_INVALID;
+            if (this._errorCode != ERROR_CODE.NO_ERROR) return CommonDefinitions.NUMBER_INVALID;
             return result;
         }
         /*
@@ -381,7 +380,7 @@ namespace GSM.Core.Source.DllWrapper
                 GsmMessageResult output = new GsmMessageResult(); output.Index = bufferIndex; this._gsmMSG(out output.Message, ref output.Index, ref output.ResultLength); return output;
             }, nameof(BufferRead));
             if (this._errorCode != ERROR_CODE.NO_ERROR)
-            { Result = DeviceDefinitions.STRING_INVALID; ResultLen = DeviceDefinitions.NUMBER_INVALID; BufferIndex = DeviceDefinitions.NUMBER_INVALID; return; }
+            { Result = CommonDefinitions.STRING_INVALID; ResultLen = CommonDefinitions.NUMBER_INVALID; BufferIndex = CommonDefinitions.NUMBER_INVALID; return; }
             { Result = result.Message; ResultLen = result.ResultLength; BufferIndex = result.Index; }
         }
         /*
@@ -406,8 +405,8 @@ namespace GSM.Core.Source.DllWrapper
         {
             SmsNewReceivedResult result = ExecuteDllFunction(() =>
             { SmsNewReceivedResult output = new SmsNewReceivedResult(); output.Result = this._recievedNewSMS(ref output.SmsIndex, ref output.SmsNumber); return output; }, nameof(SmsNewRecieved));
-            if (this._errorCode != ERROR_CODE.NO_ERROR || result.SmsIndex <= DeviceDefinitions.NUMBER_INVALID || result.SmsNumber <= DeviceDefinitions.NUMBER_INVALID)
-            { SMS_Index = DeviceDefinitions.NUMBER_INVALID; SMS_Number = DeviceDefinitions.NUMBER_INVALID; return false; }
+            if (this._errorCode != ERROR_CODE.NO_ERROR || result.SmsIndex <= CommonDefinitions.NUMBER_INVALID || result.SmsNumber <= CommonDefinitions.NUMBER_INVALID)
+            { SMS_Index = CommonDefinitions.NUMBER_INVALID; SMS_Number = CommonDefinitions.NUMBER_INVALID; return false; }
             { SMS_Index = result.SmsIndex; SMS_Number = result.SmsNumber; return true; }
         }
         /*
@@ -421,7 +420,7 @@ namespace GSM.Core.Source.DllWrapper
         public bool SmsInboxNumber(ref int SMS_Number)
         {
             SMS_Number = ExecuteDllFunction(() => this._getSMSNO(), nameof(SmsInboxNumber));
-            if (this._errorCode != ERROR_CODE.NO_ERROR || SMS_Number <= DeviceDefinitions.NUMBER_INVALID) { SMS_Number = DeviceDefinitions.NUMBER_INVALID; return false; }
+            if (this._errorCode != ERROR_CODE.NO_ERROR || SMS_Number <= CommonDefinitions.NUMBER_INVALID) { SMS_Number = CommonDefinitions.NUMBER_INVALID; return false; }
             return true;
         }
         /*
@@ -431,8 +430,8 @@ namespace GSM.Core.Source.DllWrapper
         public bool SmsInboxStatus(ref int SMSInboxTotalSize, ref int SMSInboxFreeSize)
         {
             SMS_Space_Struct result = ExecuteDllFunction(() => { this._getSMSSpace(out SMS_Space_Struct smsSpace); return smsSpace; }, nameof(SmsInboxStatus));
-            if (this._errorCode != ERROR_CODE.NO_ERROR || result.Total_Size <= DeviceDefinitions.NUMBER_INVALID || result.Free_Space <= DeviceDefinitions.NUMBER_INVALID)
-            { SMSInboxTotalSize = DeviceDefinitions.NUMBER_INVALID; SMSInboxFreeSize = DeviceDefinitions.NUMBER_INVALID; return false; }
+            if (this._errorCode != ERROR_CODE.NO_ERROR || result.Total_Size <= CommonDefinitions.NUMBER_INVALID || result.Free_Space <= CommonDefinitions.NUMBER_INVALID)
+            { SMSInboxTotalSize = CommonDefinitions.NUMBER_INVALID; SMSInboxFreeSize = CommonDefinitions.NUMBER_INVALID; return false; }
             { SMSInboxTotalSize = result.Total_Size; SMSInboxFreeSize = result.Free_Space; return true; }
         }
         /*
@@ -441,9 +440,9 @@ namespace GSM.Core.Source.DllWrapper
         */
         //End : Inbox Storage
         //SMS Inbox Delete
-        public void SmsDelete(int Index, DeviceDefinitions.SMS_DELETE_TYPE SmsDeleteType)
+        public void SmsDelete(int Index, CommonDefinitions.SMS_DELETE_TYPE SmsDeleteType)
         {
-            if (!Enum.IsDefined(typeof(DeviceDefinitions.SMS_DELETE_TYPE), SmsDeleteType)) return;
+            if (!Enum.IsDefined(typeof(CommonDefinitions.SMS_DELETE_TYPE), SmsDeleteType)) return;
             ExecuteDllFunction(() => this._smsDelete(Index, (int)SmsDeleteType), nameof(SmsDelete));
         }
         /*
@@ -466,11 +465,11 @@ namespace GSM.Core.Source.DllWrapper
             }, nameof(SmsInboxGet));
             if (this._errorCode != ERROR_CODE.NO_ERROR || !result.Result)
             {
-                SMS_Text = DeviceDefinitions.STRING_INVALID; SMS_Center = DeviceDefinitions.STRING_INVALID; SMS_Type = DeviceDefinitions.STRING_INVALID;
-                Tel_Number = DeviceDefinitions.STRING_INVALID; Time_stamp = DeviceDefinitions.STRING_INVALID; S_Discharge = DeviceDefinitions.STRING_INVALID;
-                TP_PID = DeviceDefinitions.STRING_INVALID; TP_DCS = DeviceDefinitions.STRING_INVALID; TP_VP = DeviceDefinitions.STRING_INVALID;
-                TP_ST = DeviceDefinitions.STRING_INVALID; S_Reference = DeviceDefinitions.STRING_INVALID; All_Part = DeviceDefinitions.STRING_INVALID;
-                Part_NO = DeviceDefinitions.STRING_INVALID; return false;
+                SMS_Text = CommonDefinitions.STRING_INVALID; SMS_Center = CommonDefinitions.STRING_INVALID; SMS_Type = CommonDefinitions.STRING_INVALID;
+                Tel_Number = CommonDefinitions.STRING_INVALID; Time_stamp = CommonDefinitions.STRING_INVALID; S_Discharge = CommonDefinitions.STRING_INVALID;
+                TP_PID = CommonDefinitions.STRING_INVALID; TP_DCS = CommonDefinitions.STRING_INVALID; TP_VP = CommonDefinitions.STRING_INVALID;
+                TP_ST = CommonDefinitions.STRING_INVALID; S_Reference = CommonDefinitions.STRING_INVALID; All_Part = CommonDefinitions.STRING_INVALID;
+                Part_NO = CommonDefinitions.STRING_INVALID; return false;
             }
             {
                 SMS_Text = result.SmsText; SMS_Center = result.SmsCenter; SMS_Type = result.SmsType; Tel_Number = result.TelNumber; Time_stamp = result.TimeStamp;
