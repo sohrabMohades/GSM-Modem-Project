@@ -8,7 +8,6 @@ namespace GSM.Core.Source.Common
 {
     public class CommonDefinitions
     {
-        //SIM Status Type
         public enum SIM_STATUS
         {
             UNKHOWN = 0,
@@ -16,16 +15,12 @@ namespace GSM.Core.Source.Common
             PIN_PUK_ERROR = 2,
             READY = 3,
         }
-        //End : SIM Status Type
-        //SMS Type
         public enum SMS_TYPE
         {
             UNKHOWN = 0,
             ENGLISH = 1,
             PERSIAN = 2
         }
-        //End : SMS Type
-        //Char Mode
         public enum SMS_CHAR_MODE
         {
             UNKHOWN = 0,
@@ -36,8 +31,16 @@ namespace GSM.Core.Source.Common
             _8859_1 = 5,
             UCS2 = 6
         }
-        //End : Char Mode
-        //SMS Delete Type
+        public enum SMS_VALIDITY
+        {
+            _1HOUR = 1,
+            _3HOUR = 2,
+            _6HOUR = 3,
+            _12HOUR = 4,
+            _1DAY = 5,
+            _1WEEK = 6,
+            MAX = 7
+        }
         public enum SMS_DELETE_TYPE
         {
             SMS_INDEX = 0,
@@ -46,7 +49,6 @@ namespace GSM.Core.Source.Common
             SMS_READED_SENDED_UNSENDED = 3,
             ALL_SMS = 4
         }
-        //End : SMS Delete Type
         
         public const int NUMBER_INVALID = -1;
         public const string STRING_INVALID = "";

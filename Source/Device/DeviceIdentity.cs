@@ -17,7 +17,7 @@ namespace GSM.Core.Source.Device
             {
                 this._logger.FuncStart(nameof(this.DeviceCountGetWorkflow), this.FuncType(nameof(this.DeviceCountGetWorkflow)));
                 result = this.DeviceCountGetExecute(result, (int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.SHORT, ref DeviceCount);
-                this.XXXSetValue(result, DeviceCount, CommonDefinitions.NUMBER_INVALID, ref DeviceCount, ref this._runtimeIdentity.DeviceCount, InternalValueSet);
+                this.XXXSetValue(result, DeviceCount, CommonDefinitions.NUMBER_INVALID, ref DeviceCount, ref this._runtime.Properties.USBInterface.DeviceCount, InternalValueSet);
                 return result;
             }
             finally { this._logger.FuncEnd(result, DeviceCount); }
@@ -97,9 +97,9 @@ namespace GSM.Core.Source.Device
                 {
                     int deviceNumber = CommonDefinitions.NUMBER_INVALID;
                     result = this.DeviceNumberGetExecute(result, (int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber);
-                    this.XXXSetValue(result, deviceNumber, CommonDefinitions.NUMBER_INVALID, ref deviceNumber, ref this._runtimeIdentity.DeviceNumber, InternalValueSet);
+                    this.XXXSetValue(result, deviceNumber, CommonDefinitions.NUMBER_INVALID, ref deviceNumber, ref this._runtime.Properties.USBInterface.DeviceNumber, InternalValueSet);
                 }
-                this.XXXSetValue(result, DeviceIndex, CommonDefinitions.NUMBER_INVALID, ref DeviceIndex, ref this._runtimeIdentity.DeviceIndex, InternalValueSet);
+                this.XXXSetValue(result, DeviceIndex, CommonDefinitions.NUMBER_INVALID, ref DeviceIndex, ref this._runtime.Properties.USBInterface.DeviceIndex, InternalValueSet);
                 return result;
             }
             finally { this._logger.FuncEnd(result, new { DeviceIndex  , CheckDeviceNumber}); }
@@ -153,14 +153,14 @@ namespace GSM.Core.Source.Device
         private FUNC_RESULT DeviceSelectByDeviceNumberWorkflow(int DeviceNumber, bool CheckDeviceNumber, bool InternalValueSet)
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
-            int oldDeviceNumber = this._runtimeIdentity.DeviceNumber;
+            int oldDeviceNumber = this._runtime.Properties.USBInterface.DeviceNumber;
             try
             {
                 this._logger.FuncStart(nameof(this.DeviceSelectByDeviceNumberWorkflow), this.FuncType(nameof(this.DeviceSelectByDeviceNumberWorkflow)));
                 result = this.DeviceSelectByDeviceNumberExecute(result, DeviceNumber, (int)OPERATION_DELAY_MS.SHORT);
                 if (CheckDeviceNumber) result = this.DeviceNumberGetExecute(result, (int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref DeviceNumber);
                 if (result == FUNC_RESULT.SUCCESS && CheckDeviceNumber && DeviceNumber != oldDeviceNumber) result = FUNC_RESULT.MAJOR_ERROR;
-                this.XXXSetValue(result, DeviceNumber, CommonDefinitions.NUMBER_INVALID, ref DeviceNumber, ref this._runtimeIdentity.DeviceNumber, InternalValueSet);
+                this.XXXSetValue(result, DeviceNumber, CommonDefinitions.NUMBER_INVALID, ref DeviceNumber, ref this._runtime.Properties.USBInterface.DeviceNumber, InternalValueSet);
                 return result;
             }
             finally { this._logger.FuncEnd(result, new { DeviceNumber, oldDeviceNumber, CheckDeviceNumber }); }
@@ -219,7 +219,7 @@ namespace GSM.Core.Source.Device
             {
                 this._logger.FuncStart(nameof(this.DeviceNumberGetWorkflow), this.FuncType(nameof(this.DeviceNumberGetWorkflow)));
                 result = this.DeviceNumberGetExecute(result, !this._runtimeConfig.BufferCheck ? (int)TRY_COUNT.NORMAL : (int)TRY_COUNT.BUFFER_CHECK, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref DeviceNumber);
-                this.XXXSetValue(result, DeviceNumber, CommonDefinitions.NUMBER_INVALID, ref DeviceNumber, ref this._runtimeIdentity.DeviceNumber, InternalValueSet);
+                this.XXXSetValue(result, DeviceNumber, CommonDefinitions.NUMBER_INVALID, ref DeviceNumber, ref this._runtime.Properties.USBInterface.DeviceNumber, InternalValueSet);
                 return result;
             }
             finally { this._logger.FuncEnd(result, new { DeviceNumber }); }
@@ -317,11 +317,11 @@ namespace GSM.Core.Source.Device
                 if (DeviceNumberCheck)
                 {
                     int deviceNumber = CommonDefinitions.NUMBER_INVALID;
-                    result = this.DeviceSelectByIndexExecute(result, this._runtimeIdentity.DeviceIndex, (int)OPERATION_DELAY_MS.AFTER_DEVICE_NUM_CHANGE);
+                    result = this.DeviceSelectByIndexExecute(result, this._runtime.Properties.USBInterface.DeviceIndex, (int)OPERATION_DELAY_MS.AFTER_DEVICE_NUM_CHANGE);
                     result = this.DeviceNumberGetExecute(result, (int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber);
                     if (result == FUNC_RESULT.SUCCESS && DeviceNumber != deviceNumber) result = FUNC_RESULT.MAJOR_ERROR;
                 }
-                this.XXXSetValue(result, DeviceNumber, CommonDefinitions.NUMBER_INVALID, ref DeviceNumber, ref this._runtimeIdentity.DeviceNumber, InternalValueSet);
+                this.XXXSetValue(result, DeviceNumber, CommonDefinitions.NUMBER_INVALID, ref DeviceNumber, ref this._runtime.Properties.USBInterface.DeviceNumber, InternalValueSet);
                 return result;
             }
             finally { this._logger.FuncEnd(result, new { DeviceNumber, DeviceNumberCheck }); }
@@ -396,8 +396,8 @@ namespace GSM.Core.Source.Device
                         }
                     }
                 }
-                this.XXXSetValue(result, this._runtimeIdentity.DeviceNumber, CommonDefinitions.NUMBER_INVALID, ref DeviceNumber, ref tempInt, internalValueSet);
-                this.XXXSetValue(result, this._runtimeHardware.IMEI, CommonDefinitions.STRING_INVALID, ref IMEI, ref tempStr, internalValueSet);
+                this.XXXSetValue(result, this._runtime.Properties.USBInterface.DeviceNumber, CommonDefinitions.NUMBER_INVALID, ref DeviceNumber, ref tempInt, internalValueSet);
+                this.XXXSetValue(result, this._runtime.Properties.Hardware.IMEI, CommonDefinitions.STRING_INVALID, ref IMEI, ref tempStr, internalValueSet);
                 return result;
             }
             finally { this._logger.FuncEnd(result, new { DeviceIndex, DeviceNumber, IMEI, checkDeviceNumber, power, powerCheck }); }
@@ -417,7 +417,7 @@ namespace GSM.Core.Source.Device
                 this._logger.FuncStart(nameof(this.DeviceUnselectComplexWorkflow), this.FuncType(nameof(this.DeviceUnselectComplexWorkflow)));
                 return result = this.DeviceSelectByIndexWorkflow(DEVICE_INDEX_MAX, checkDeviceNumber, internalValueSet);
             }
-            finally { this._logger.FuncEnd(result, new { this._runtimeIdentity.DeviceIndex }); }
+            finally { this._logger.FuncEnd(result, new { this._runtime.Properties.USBInterface.DeviceIndex }); }
         }
         //End : Device Index Unselect
 

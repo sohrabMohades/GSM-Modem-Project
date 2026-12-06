@@ -113,7 +113,7 @@ namespace GSM.Core.Source.Device
             smsSendData.RetryTimes = this._runtimeSmsSendConfig.RetryTimes;
             smsSendData.SmsValidity = this._runtimeSmsSendConfig.SmsValidity;
             smsSendData.SmsReference = this._runtimeSmsSendConfig.SmsReference;
-            smsSendData.SmsCenter = this._runtimeNetwork.SMSCenter;
+            smsSendData.SmsCenter = this._runtime.Properties.Network.SMSCenter;
         }
         private FUNC_RESULT SmsSendNormalizePhoneNumber(FUNC_RESULT Result, string PhoneNumber, string countryCodeStr, ref string resultStr)
         {

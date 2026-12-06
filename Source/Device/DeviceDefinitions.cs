@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using GSM.Core.Source.Common;
 
 namespace GSM.Core.Source.Device
 {
     public partial class Device
     {
         //Enum
+        //-----------------Incomplete
         public enum DEVICE_OPERATION
         {
             UNKNOWN
@@ -60,22 +62,14 @@ namespace GSM.Core.Source.Device
             BUFFER_ANALYZE_PATTERN, //Buffer Analyze pattern
             UNKNOWN_ERROR           //Unknown error 
         }
-        public enum SMS_VALIDITY
-        {
-            _1HOUR = 1,
-            _3HOUR = 2,
-            _6HOUR = 3,
-            _12HOUR = 4,
-            _1DAY = 5,
-            _1WEEK = 6,
-            MAX = 7
-        }
+        //-----------------Incomplete
         internal enum STATUS
         {
             INVALID,
             BASIC_LEVEL,
             SINGLE_DEVICE
         }
+        //-----------------Incomplete
         internal enum REFRESH_RESULT
         {
             SUCCEED = 0,
@@ -137,6 +131,29 @@ namespace GSM.Core.Source.Device
             NUM_ERROR = 3,
             DEVICE_NUM_ERROR = 2
         }
+        internal enum BOOL_TYPE
+        {
+            UNKNOWN = -1,
+            FALSE = 0,
+            TRUE = 1,
+        }
+        //-----------------Incomplete
+        public enum GSM_STATUS
+        {
+            UNKNOWN = -1,
+            OFF = 0,            //Nothing
+            STARTUP = 1,        //only Startup
+            NOT_READY = 2,      //Startup + AT
+            READY = 3,          //Startup + Ready or only Ready
+        }
+        internal enum GSM_POWER_TYPE
+        {
+            UNKNOWN = -1,
+            FAIL = 0,
+            OFF = 1,
+            STARTUP = 2,
+            ON = 3,
+        }
         internal enum BUFFER_TIME_OUT_MS
         {
             MODEM_STARTUP = 10000,
@@ -147,12 +164,6 @@ namespace GSM.Core.Source.Device
             NORMAL_LONG = 6000,
             LONG = 8000,
             TIMEOUT_MAX_MS = 60000
-        }
-        internal enum BOOL_TYPE
-        {
-            UNKNOWN = -1,
-            FALSE = 0,
-            TRUE = 1,
         }
         internal enum BUFFER_ACTION
         {
@@ -325,7 +336,7 @@ namespace GSM.Core.Source.Device
         private const int DATETIME_SECOND_MAX = 59;
         private const int BUFFER_LAST_INDEX_MIN = 1;
         private const int BUFFER_LAST_INDEX_MAX = 20;
-        private const int AT_COMMAND_DELAY_INVALID = 0;
+        private const int AT_COMMAND_DELAY_INVALID = -1;
         private const int SMS_SEND_SEND_INTERVAL_MAX = 10000;
         private const int SMS_SEND_SEND_INTERVAL_MIN = 100;
         private const int SMS_SEND_RETRY_TIMES_MAX = 10;
@@ -336,7 +347,7 @@ namespace GSM.Core.Source.Device
         private const bool SMS_SEND_DELIVERY_REPORT_DEFAULT = true;
         private const int SMS_SEND_SEND_INTERVAL_DEFAULT = 1000;
         private const int SMS_SEND_RETRY_TIMES_DEFAULT = 1;
-        private const SMS_VALIDITY SMS_SEND_VALIDITY_DEFAULT = SMS_VALIDITY.MAX;
+        private const CommonDefinitions.SMS_VALIDITY SMS_SEND_VALIDITY_DEFAULT = CommonDefinitions.SMS_VALIDITY.MAX;
         private const int SMS_SEND_REFERENCE_DEFAULT = 0;
         private const string SMS_SEND_COUNTRY_CODE_DEFAULT = "+98";
         //End : Initial Values

@@ -11,7 +11,7 @@ namespace GSM.Core.Source.Device
     public partial class Device : IDisposable
     {
         //Error Manager
-        private void ErrorReset() { this._state.ErrorCode = ERROR_CODE.NO_ERROR; this._state.ErrorMessage = string.Empty; }
+        private void ErrorReset() { this._runtime.State.Error.ErrorCode = ERROR_CODE.NO_ERROR; this._runtime.State.Error.ErrorMessage = string.Empty; }
         private FUNC_RESULT DllWrapperHasError(FUNC_RESULT funcResult)
         {
             try
@@ -38,22 +38,22 @@ namespace GSM.Core.Source.Device
         }
         private bool DllWrapperErrorCheckSetValue(string error, Exception exception = null)
         {
-            this._state.ErrorCode = ERROR_CODE.DLL_WRAPPER;
-            this._state.ErrorMessage = error;
-            this._logger.LogError(this._state.ErrorCode, this._state.ErrorMessage, exception);
+            this._runtime.State.Error.ErrorCode = ERROR_CODE.DLL_WRAPPER;
+            this._runtime.State.Error.ErrorMessage = error;
+            this._logger.LogError(this._runtime.State.Error.ErrorCode, this._runtime.State.Error.ErrorMessage, exception);
             return false;
         }
         private bool ErrorSet(ERROR_CODE ErrorCode, string ErrorMessage)
         {
-            this._state.ErrorCode = ErrorCode;
-            this._state.ErrorMessage = ErrorMessage;
-            this._logger.LogError(this._state.ErrorCode, this._state.ErrorMessage);
+            this._runtime.State.Error.ErrorCode = ErrorCode;
+            this._runtime.State.Error.ErrorMessage = ErrorMessage;
+            this._logger.LogError(this._runtime.State.Error.ErrorCode, this._runtime.State.Error.ErrorMessage);
             return false;
         }
         //Error Manager
         //Busy Flag manager
-        private bool TrySetBusy() { return Interlocked.CompareExchange(ref this._state.Busy, 1, 0) == 0; }
-        private void DeviceBusyDeactive() => Interlocked.Exchange(ref this._state.Busy, 0); 
+        private bool TrySetBusy() { return Interlocked.CompareExchange(ref this._runtime.State.Device.Busy, 1, 0) == 0; }
+        private void DeviceBusyDeactive() => Interlocked.Exchange(ref this._runtime.State.Device.Busy, 0); 
         //Busy Flag manager
         //Timeout
         private void TimeOutStart() => this._runtimeInfo.TimeOutCounter = DateTime.Now;
@@ -63,8 +63,8 @@ namespace GSM.Core.Source.Device
         //Internal Status
         private bool InternalStatusCheck(STATUS MinStatusNeed, string FuncName)
         {
-            if (FuncName == nameof(this.DeviceNumberChange)) { if ((int)this._state.InternalStatus == (int)MinStatusNeed) return true; else return false; }
-            if ((int)this._state.InternalStatus >= (int)MinStatusNeed) return true; else return false;
+            if (FuncName == nameof(this.DeviceNumberChange)) { if ((int)this._runtime.State.Device.Status == (int)MinStatusNeed) return true; else return false; }
+            if ((int)this._runtime.State.Device.Status >= (int)MinStatusNeed) return true; else return false;
         }
         private void InternalStatusUpdate()
         {

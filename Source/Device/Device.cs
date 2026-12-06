@@ -363,40 +363,13 @@ namespace GSM.Core.Source.Device
 
         //Get
         //Variable
-        /*
-        public STATUS Status
-        {
-            get
-            {
-                if (this._state.Busy == 1)
-                {
-                    return STATUS.BUSY;
-                }
-
-                switch (this._state.InternalStatus)
-                {
-                    case INTERNAL_STATUS.INVALID:
-                        return STATUS.DISCONNECTED;
-
-                    case INTERNAL_STATUS.BASIC_LEVEL:
-                    case INTERNAL_STATUS.SINGLE_DEVICE:
-                    case INTERNAL_STATUS.WORKING_MODE:
-                    case INTERNAL_STATUS.FULL_MODE:
-                        return STATUS.READY;
-
-                    default:
-                        return STATUS.NOT_READY;
-                }
-            }
-        }
-        */
         public ERROR_CODE ErrorCode
         {
-            get => this._state.ErrorCode;
+            get => this._runtime.State.Error.ErrorCode;
         }
         public string ErrorMessage
         {
-            get => this._state.ErrorMessage;
+            get => this._runtime.State.Error.ErrorMessage;
         }
         public string DllFileName
         {
@@ -404,127 +377,31 @@ namespace GSM.Core.Source.Device
         }
         //End : Variable
         //identity
-        public int DeviceCount
-        {
-            get => this._runtimeIdentity.DeviceCount;
-        }
+        public int DeviceCount { get => this._runtime.Properties.USBInterface.DeviceCount; }
         public int DeviceIndex
         {
-            get => this._runtimeIdentity.DeviceIndex;
-            set
-            {
-                if (this.DeviceIndexRangeCheck(value))
-                {
-                    this._runtimeIdentity.DeviceIndex = value;
-                }
-            }
+            get => this._runtime.Properties.USBInterface.DeviceIndex;
+            set { if (this.DeviceIndexRangeCheck(value)) this._runtime.Properties.USBInterface.DeviceIndex = value; }
         }
-        public int DeviceNumber
-        {
-            get => this._runtimeIdentity.DeviceNumber;
-        }
+        public int DeviceNumber { get => this._runtime.Properties.USBInterface.DeviceNumber; }
         //End : identity
         //property
-        public bool GsmPower
-        {
-            get
-            {
-                if (this._runtimeHardware.GsmPower == BOOL_TYPE.TRUE)
-                {
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
-            }
-        }
-        public bool GsmIsConnect
-        {
-            get
-            {
-                if (this._runtimeHardware.GsmIsConnect == BOOL_TYPE.TRUE)
-                {
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
-            }
-        }
-        public bool GsmIsReady
-        {
-            get
-            {
-                if (this._runtimeHardware.GsmIsReady == BOOL_TYPE.TRUE)
-                {
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
-            }
-        }
-        /*
-        public DeviceDefinitions.GSM_STATUS GsmStatus
-        {
-            get => this._runtimeHardware.GsmStatus;
-        }
-        public int GsmStatusValue
-        {
-            get => this._runtimeHardware.GsmStatusValue;
-        }
-        public string GsmStatusMessage
-        {
-            get => this._runtimeHardware.GsmStatusMessage;
-        }
-        */
-        public CommonDefinitions.SIM_STATUS SimStatus
-        {
-            get => this._runtimeSim.SIMStatus;
-        }
-        public string IMEI
-        {
-            get => this._runtimeHardware.IMEI;
-        }
-        public string MobileNumber
-        {
-            get => this._runtimeOperator.MobileNumber;
-        }
-        public string SimID
-        {
-            get => this._runtimeSim.SIMID;
-        }
-        public string SoftwareModel
-        {
-            get => this._runtimeHardware.SoftwareVersion;
-        }
-        public string HardwareModel
-        {
-            get => this._runtimeHardware.HardwareModel;
-        }
-        public string SMSCenter
-        {
-            get => this._runtimeNetwork.SMSCenter;
-        }
-        public string NetworkName
-        {
-            get => this._runtimeNetwork.NetworkName;
-        }
-        public string NationalMobileID
-        {
-            get => this._runtimeSim.NationalMobileID;
-        }
-        public int Signal
-        {
-            get => this._runtimeNetwork.ModemSignal;
-        }
-        public string GSMDateTime
-        {
-            get => this._runtimeUngroup.GsmDateTime;
-        }
+        public string IMEI { get => this._runtime.Properties.Hardware.IMEI; }
+        public bool GsmPower { get => this._runtime.Properties.Hardware.GsmPower == GSM_POWER_TYPE.ON ? true : false; }
+        public GSM_STATUS GsmStatus { get => this._runtime.Properties.Hardware.GsmIsConnect; }
+        public string SoftwareModel { get => this._runtime.Properties.Hardware.SoftwareVersion; }
+        public string HardwareModel { get => this._runtime.Properties.Hardware.HardwareModel; }
+        public string GSMDateTime { get => this._runtime.Properties.Hardware.GsmDateTime; }
+        public CommonDefinitions.SIM_STATUS SimStatus { get => this._runtime.Properties.SIM.SIMStatus; }
+        public string SimID { get => this._runtime.Properties.SIM.SIMID; }
+        public string NationalMobileID { get => this._runtime.Properties.SIM.NationalMobileID; }
+        public string MobileNumber { get => this._runtime.Properties.SIM.MobileNumber; }
+        public string SMSCenter { get => this._runtime.Properties.Network.SMSCenter; }
+        public string NetworkName { get => this._runtime.Properties.Network.NetworkName; }
+        public int Signal { get => this._runtime.Properties.Network.ModemSignal; }
+        public int InboxTotalSpace { get => this._runtime.Properties.Inbox.TotalSpace; }
+        public int InboxFreeSpace { get => (this._runtime.Properties.Inbox.TotalSpace - this._runtime.Properties.Inbox.SMSNumber); }
+        public int InboxSMSNumber { get => this._runtime.Properties.Inbox.SMSNumber; }
         //End : property
         //Common Operations
         public CommonDefinitions.SMS_TYPE SMSType
@@ -564,7 +441,7 @@ namespace GSM.Core.Source.Device
                 }
             }
         }
-        public SMS_VALIDITY SmsSendSmsValidity
+        public CommonDefinitions.SMS_VALIDITY SmsSendSmsValidity
         {
             get => this._runtimeSmsSendConfig.SmsValidity;
             set => this._runtimeSmsSendConfig.SmsValidity = value;
@@ -577,18 +454,6 @@ namespace GSM.Core.Source.Device
         }
         //End : Send Operations
         //Get Operations
-        public int InboxTotalSpace
-        {
-            get => this._runtimeInboxProperty.TotalSpace;
-        }
-        public int InboxFreeSpace
-        {
-            get => (this._runtimeInboxProperty.TotalSpace - this._runtimeInboxProperty.SMSNumber);
-        }
-        public int InboxSMSNumber
-        {
-            get => this._runtimeInboxProperty.SMSNumber;
-        }
         public bool NewInboxAlarm
         {
             get => this._runtimeInboxConfig.NewInboxAlarm;
@@ -708,8 +573,8 @@ namespace GSM.Core.Source.Device
         }
         private void ConstructorStatusSet(bool Result)
         {
-            if (Result) this._state.InternalStatus = STATUS.BASIC_LEVEL;
-            else this._state.InternalStatus = STATUS.INVALID;
+            if (Result) this._runtime.State.Device.Status = STATUS.BASIC_LEVEL;
+            else this._runtime.State.Device.Status = STATUS.INVALID;
         }
         //Constructor Helper
         //Device Helper
@@ -731,9 +596,10 @@ namespace GSM.Core.Source.Device
                 else { InputValue1 = InvalidValue; return FUNC_RESULT.FAIL; }
             else return Result1;
         }
-        private bool XXXOutput(BOOL_TYPE value) { return value == BOOL_TYPE.TRUE; }
-        private BOOL_TYPE BoolType(FUNC_RESULT FuncResult, bool ResultBool)
-        { if (FuncResult == FUNC_RESULT.SUCCESS && ResultBool) return BOOL_TYPE.TRUE; else return BOOL_TYPE.FALSE; }
+        private bool XXXOutput(GSM_STATUS value) { return value == GSM_STATUS.READY; }
+        private bool XXXOutput(GSM_POWER_TYPE value) { return value == GSM_POWER_TYPE.ON; }
+        //private BOOL_TYPE BoolType(FUNC_RESULT FuncResult, bool ResultBool) { if (FuncResult == FUNC_RESULT.SUCCESS && ResultBool) return BOOL_TYPE.TRUE; else return BOOL_TYPE.FALSE; }
+        private GSM_POWER_TYPE BoolType(FUNC_RESULT FuncResult, bool ResultBool) { if (FuncResult == FUNC_RESULT.SUCCESS && ResultBool) return GSM_POWER_TYPE.ON; else return GSM_POWER_TYPE.OFF; }
         private FUNC_TYPE FuncType(string FuncName)
         {
             switch (FuncName)

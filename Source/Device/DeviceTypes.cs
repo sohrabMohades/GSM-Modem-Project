@@ -330,7 +330,7 @@ namespace GSM.Core.Source.Device
             public readonly RuntimeStateDevice Device = new RuntimeStateDevice();
             // Evaluated GSM modem condition.
             public readonly RuntimeStateGSM GSM = new RuntimeStateGSM();
-            // Current Device error information.
+            // Current error state.
             public readonly RuntimeStateError Error = new RuntimeStateError();
             // Current Device recovery condition.
             public readonly RuntimeStateRecovery Recovery = new RuntimeStateRecovery();
@@ -341,8 +341,8 @@ namespace GSM.Core.Source.Device
         }
         private sealed class RuntimeStateDevice
         {
-            // Device-level state.
-            // Examples: Busy, Status.
+            public STATUS Status = STATUS.INVALID;
+            public int Busy = 0;
         }
         private sealed class RuntimeStateGSM
         {
@@ -350,8 +350,8 @@ namespace GSM.Core.Source.Device
         }
         private sealed class RuntimeStateError
         {
-            // Current error state.
-            // Examples: ErrorCode, ErrorMessage.
+            public ERROR_CODE ErrorCode = ERROR_CODE.NO_ERROR;
+            public string ErrorMessage = string.Empty;
         }
         private sealed class RuntimeStateRecovery
         {
@@ -488,27 +488,37 @@ namespace GSM.Core.Source.Device
         }
         private sealed class RuntimePropertiesUSBInterface
         {
-            // USB identity and connection data.
-            // Examples: DeviceIndex, DeviceNumber.
+            public int DeviceCount = CommonDefinitions.NUMBER_INVALID;
+            public int DeviceIndex = CommonDefinitions.NUMBER_INVALID;
+            public int DeviceNumber = CommonDefinitions.NUMBER_INVALID;
         }
         private sealed class RuntimePropertiesHardware
         {
-            // Physical modem and hardware information.
-            // Examples: IMEI, HardwareModel, GsmDateTime.
+            public string IMEI = CommonDefinitions.STRING_INVALID;
+            public string SoftwareVersion = CommonDefinitions.STRING_INVALID;
+            public string HardwareModel = CommonDefinitions.STRING_INVALID;
+            public GSM_POWER_TYPE GsmPower = GSM_POWER_TYPE.UNKNOWN;
+            public GSM_STATUS GsmIsConnect = GSM_STATUS.UNKNOWN;
+            public string GsmDateTime = CommonDefinitions.STRING_INVALID;
         }
         private sealed class RuntimePropertiesSIM
         {
-            // SIM card information obtained from the modem.
-            // Examples: SIMStatus, SIMID.
+            public CommonDefinitions.SIM_STATUS SIMStatus = CommonDefinitions.SIM_STATUS.UNKHOWN;
+            public string SIMID = CommonDefinitions.STRING_INVALID;
+            public string NationalMobileID = CommonDefinitions.STRING_INVALID;
+            public string MobileNumber = CommonDefinitions.STRING_INVALID;
+            public decimal RemainBalance = CommonDefinitions.NUMBER_INVALID;
         }
         private sealed class RuntimePropertiesNetwork
         {
-            // Current mobile network information.
-            // Examples: Signal, NetworkName, SMSCenter.
+            public int ModemSignal = CommonDefinitions.NUMBER_INVALID;
+            public string NetworkName = CommonDefinitions.STRING_INVALID;
+            public string SMSCenter = CommonDefinitions.STRING_INVALID;
         }
         private sealed class RuntimePropertiesInbox
         {
-            // Inbox information obtained from the modem.
+            public int TotalSpace = CommonDefinitions.NUMBER_INVALID;
+            public int SMSNumber = CommonDefinitions.NUMBER_INVALID;
         }
 
         // ============================================================================
@@ -657,7 +667,7 @@ namespace GSM.Core.Source.Device
             public bool DeliveryReport;
             public int SendInterval;
             public int RetryTimes;
-            public SMS_VALIDITY SmsValidity;
+            public CommonDefinitions.SMS_VALIDITY SmsValidity;
             public int SmsReference;
             public string SmsCenter;
         }
@@ -728,13 +738,6 @@ namespace GSM.Core.Source.Device
             }
         }
 
-        private sealed class DeviceRuntimeState
-        {
-            public int Busy = 0;
-            public ERROR_CODE ErrorCode = ERROR_CODE.NO_ERROR;
-            public string ErrorMessage = string.Empty;
-            public STATUS InternalStatus = STATUS.INVALID;
-        }
         //End : Group 1 : Status
         //Group 2 : Flags & Counters & information & configuration
         //class for flags
@@ -771,9 +774,9 @@ namespace GSM.Core.Source.Device
 
             public DateTime TimeOutCounter = DateTime.MinValue;
 
-            public GsmStatus GsmStatus = new GsmStatus();
+            public GsmStatusTemp GsmStatusTemp = new GsmStatusTemp();
         }
-        private sealed class GsmStatus
+        private sealed class GsmStatusTemp
         {
             public bool ModemStartup = false;
             public bool ModemReady = false;
@@ -793,56 +796,6 @@ namespace GSM.Core.Source.Device
         //End : class Device Runtime Configuration
         //End : Group 2 : Flags & Counters & information & configuration
 
-        //Group 3 : Device Properties
-        //identity
-        private sealed class DeviceRuntimePropertiesIdentity
-        {
-            public int DeviceCount = CommonDefinitions.NUMBER_INVALID;
-            public int DeviceIndex = CommonDefinitions.NUMBER_INVALID;
-            public int DeviceNumber = CommonDefinitions.NUMBER_INVALID;
-        }
-        //End : identity
-        //Hardware
-        private sealed class DeviceRuntimePropertiesHardware
-        {
-            public string IMEI = CommonDefinitions.STRING_INVALID;
-            public string SoftwareVersion = CommonDefinitions.STRING_INVALID;
-            public string HardwareModel = CommonDefinitions.STRING_INVALID;
-            public BOOL_TYPE GsmPower = BOOL_TYPE.UNKNOWN;
-            public BOOL_TYPE GsmIsConnect = BOOL_TYPE.UNKNOWN;
-            public BOOL_TYPE GsmIsReady = BOOL_TYPE.UNKNOWN;
-        }
-        //End :Hardware
-        //SIM
-        private sealed class DeviceRuntimePropertiesSIM
-        {
-            public CommonDefinitions.SIM_STATUS SIMStatus = CommonDefinitions.SIM_STATUS.UNKHOWN;
-            public string SIMID = CommonDefinitions.STRING_INVALID;
-            public string NationalMobileID = CommonDefinitions.STRING_INVALID;
-        }
-        //End : SIM
-        //Network
-        private sealed class DeviceRuntimePropertiesNetwork
-        {
-            public int ModemSignal = CommonDefinitions.NUMBER_INVALID;
-            public string NetworkName = CommonDefinitions.STRING_INVALID;
-            public string SMSCenter = CommonDefinitions.STRING_INVALID;
-        }
-        //End : Network
-        //Operator
-        private sealed class DeviceRuntimePropertiesOperator
-        {
-            public string MobileNumber = CommonDefinitions.STRING_INVALID;
-            public decimal RemainBalance = CommonDefinitions.NUMBER_INVALID;
-        }
-        //End : Operator
-        //Ungrouped Properties
-        private sealed class DeviceRuntimePropertiesUngrouped
-        {
-            public string GsmDateTime = CommonDefinitions.STRING_INVALID;
-        }
-        //End : Ungrouped Properties
-        //End : Group 3 : Device Properties
 
         //Group 4 : Device Working
         //Working Configuration
@@ -859,18 +812,11 @@ namespace GSM.Core.Source.Device
             public bool DeliveryReport = SMS_SEND_DELIVERY_REPORT_DEFAULT;
             public int SendInterval = SMS_SEND_SEND_INTERVAL_DEFAULT;
             public int RetryTimes = SMS_SEND_RETRY_TIMES_DEFAULT;
-            public SMS_VALIDITY SmsValidity = SMS_SEND_VALIDITY_DEFAULT;
+            public CommonDefinitions.SMS_VALIDITY SmsValidity = SMS_SEND_VALIDITY_DEFAULT;
             public int SmsReference = SMS_SEND_REFERENCE_DEFAULT;
             public string CountryCode = SMS_SEND_COUNTRY_CODE_DEFAULT;
         }
         //End : SMS Send Configuration
-        //Inbox Property
-        private sealed class DeviceRuntimePropertiesInbox
-        {
-            public int TotalSpace = CommonDefinitions.NUMBER_INVALID;
-            public int SMSNumber = CommonDefinitions.NUMBER_INVALID;
-        }
-        //End : Inbox Property
         //Inbox Configuration
         private sealed class DeviceRuntimeInboxConfiguration
         {
@@ -934,20 +880,12 @@ namespace GSM.Core.Source.Device
         private DllWrapper.ManshoorGsmDllWrapper _dllWrapper;
         private bool _disposed;
 
-        private DeviceRuntimeState _state = new DeviceRuntimeState();
         private DeviceRuntimeFlags _runtimeFlags = new DeviceRuntimeFlags();
         private DeviceRuntimeInfo _runtimeInfo = new DeviceRuntimeInfo();
         private DeviceRuntimeConfiguration _runtimeConfig = new DeviceRuntimeConfiguration();
 
-        private DeviceRuntimePropertiesIdentity _runtimeIdentity = new DeviceRuntimePropertiesIdentity();
-        private DeviceRuntimePropertiesHardware _runtimeHardware = new DeviceRuntimePropertiesHardware();
-        private DeviceRuntimePropertiesSIM _runtimeSim = new DeviceRuntimePropertiesSIM();
-        private DeviceRuntimePropertiesNetwork _runtimeNetwork = new DeviceRuntimePropertiesNetwork();
-        private DeviceRuntimePropertiesOperator _runtimeOperator = new DeviceRuntimePropertiesOperator();
-        private DeviceRuntimePropertiesUngrouped _runtimeUngroup = new DeviceRuntimePropertiesUngrouped();
         private DeviceRuntimeWorkingConfiguration _runtimeWorkingConfig = new DeviceRuntimeWorkingConfiguration();
         private DeviceRuntimeSmsSendConfiguration _runtimeSmsSendConfig = new DeviceRuntimeSmsSendConfiguration();
-        private DeviceRuntimePropertiesInbox _runtimeInboxProperty = new DeviceRuntimePropertiesInbox();
         private DeviceRuntimeInboxConfiguration _runtimeInboxConfig = new DeviceRuntimeInboxConfiguration();
         private DeviceRuntimeBuffer _runtimeBuffer = new DeviceRuntimeBuffer();
 
