@@ -410,23 +410,23 @@ namespace GSM.Core.Source.Device
         //Send SMS data
         public bool SmsSendDeliveryReport
         {
-            get => this._runtimeSmsSendConfig.DeliveryReport;
-            set => this._runtimeSmsSendConfig.DeliveryReport = value;
+            get => this._configuration.SMS.DeliveryReport;
+            set => this._configuration.SMS.DeliveryReport = value;
         }
         public int SmsSendSendInterval
         {
-            get => this._runtimeSmsSendConfig.SendInterval;
-            set => this._runtimeSmsSendConfig.SendInterval = (value >= SMS_SEND_SEND_INTERVAL_MIN && value <= SMS_SEND_SEND_INTERVAL_MAX) ? value : this._runtimeSmsSendConfig.SendInterval;
+            get => this._configuration.SMS.SendInterval;
+            set => this._configuration.SMS.SendInterval = (value >= SMS_SEND_SEND_INTERVAL_MIN && value <= SMS_SEND_SEND_INTERVAL_MAX) ? value : this._configuration.SMS.SendInterval;
         }
         public int SmsSendRetryTimes
         {
-            get => this._runtimeSmsSendConfig.RetryTimes;
-            set => this._runtimeSmsSendConfig.RetryTimes = (value >= SMS_SEND_RETRY_TIMES_MIN && value <= SMS_SEND_RETRY_TIMES_MAX) ? value : this._runtimeSmsSendConfig.RetryTimes;
+            get => this._configuration.SMS.RetryTimes;
+            set => this._configuration.SMS.RetryTimes = (value >= SMS_SEND_RETRY_TIMES_MIN && value <= SMS_SEND_RETRY_TIMES_MAX) ? value : this._configuration.SMS.RetryTimes;
         }
         public CommonDefinitions.SMS_VALIDITY SmsSendSmsValidity
         {
-            get => this._runtimeSmsSendConfig.SmsValidity;
-            set => this._runtimeSmsSendConfig.SmsValidity = value;
+            get => this._configuration.SMS.SmsValidity;
+            set => this._configuration.SMS.SmsValidity = value;
         }
         //End : Send SMS data
         //Send Operations

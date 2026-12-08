@@ -628,9 +628,12 @@ namespace GSM.Core.Source.Device
         }
         private sealed class ConfigurationSMS
         {
-            // SMS sending configuration values.
-            // Examples: DeliveryReport, SendInterval, RetryTimes,
-            // SmsValidity, SmsReference, CountryCode.
+            public bool DeliveryReport = SMS_SEND_DELIVERY_REPORT_DEFAULT;
+            public int SendInterval = SMS_SEND_SEND_INTERVAL_DEFAULT;
+            public int RetryTimes = SMS_SEND_RETRY_TIMES_DEFAULT;
+            public CommonDefinitions.SMS_VALIDITY SmsValidity = SMS_SEND_VALIDITY_DEFAULT;
+            public int SmsReference = SMS_SEND_REFERENCE_DEFAULT;
+            public string CountryCode = SMS_SEND_COUNTRY_CODE_DEFAULT;
         }
         private sealed class ConfigurationInbox
         {
@@ -753,18 +756,6 @@ namespace GSM.Core.Source.Device
         }
 
 
-        //SMS Send Configuration
-        private sealed class DeviceRuntimeSmsSendConfiguration
-        {
-            public bool DeliveryReport = SMS_SEND_DELIVERY_REPORT_DEFAULT;
-            public int SendInterval = SMS_SEND_SEND_INTERVAL_DEFAULT;
-            public int RetryTimes = SMS_SEND_RETRY_TIMES_DEFAULT;
-            public CommonDefinitions.SMS_VALIDITY SmsValidity = SMS_SEND_VALIDITY_DEFAULT;
-            public int SmsReference = SMS_SEND_REFERENCE_DEFAULT;
-            public string CountryCode = SMS_SEND_COUNTRY_CODE_DEFAULT;
-        }
-        //End : SMS Send Configuration
-        //Inbox Configuration
         private sealed class DeviceRuntimeInboxConfiguration
         {
             public bool NewInboxAlarm = false;
@@ -825,7 +816,6 @@ namespace GSM.Core.Source.Device
         //Variable
 
 
-        private DeviceRuntimeSmsSendConfiguration _runtimeSmsSendConfig = new DeviceRuntimeSmsSendConfiguration();
         private DeviceRuntimeInboxConfiguration _runtimeInboxConfig = new DeviceRuntimeInboxConfiguration();
         private DeviceRuntimeBuffer _runtimeBuffer = new DeviceRuntimeBuffer();
 

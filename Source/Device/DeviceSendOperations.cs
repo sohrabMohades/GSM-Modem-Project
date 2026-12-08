@@ -97,7 +97,7 @@ namespace GSM.Core.Source.Device
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             string phoneNumber = string.Empty;
             this.SmsSendDataDefault(result, ref smsSendData);
-            result = this.SmsSendNormalizePhoneNumber(result, PhoneNumber, this._runtimeSmsSendConfig.CountryCode, ref phoneNumber);
+            result = this.SmsSendNormalizePhoneNumber(result, PhoneNumber, this._configuration.SMS.CountryCode, ref phoneNumber);
             result = this.SmsSendSmsTextCheck(result, SmsText);
             this.SmsSendSetValue(result, ref smsSendData, phoneNumber, SmsText);
             return result;
@@ -108,11 +108,11 @@ namespace GSM.Core.Source.Device
             smsSendData = new SmsSendData();
             smsSendData.PhoneNumber = CommonDefinitions.STRING_INVALID;
             smsSendData.SmsText = CommonDefinitions.STRING_INVALID;
-            smsSendData.DeliveryReport = this._runtimeSmsSendConfig.DeliveryReport;
-            smsSendData.SendInterval = this._runtimeSmsSendConfig.SendInterval;
-            smsSendData.RetryTimes = this._runtimeSmsSendConfig.RetryTimes;
-            smsSendData.SmsValidity = this._runtimeSmsSendConfig.SmsValidity;
-            smsSendData.SmsReference = this._runtimeSmsSendConfig.SmsReference;
+            smsSendData.DeliveryReport = this._configuration.SMS.DeliveryReport;
+            smsSendData.SendInterval = this._configuration.SMS.SendInterval;
+            smsSendData.RetryTimes = this._configuration.SMS.RetryTimes;
+            smsSendData.SmsValidity = this._configuration.SMS.SmsValidity;
+            smsSendData.SmsReference = this._configuration.SMS.SmsReference;
             smsSendData.SmsCenter = this._runtime.Properties.Network.SMSCenter;
         }
         private FUNC_RESULT SmsSendNormalizePhoneNumber(FUNC_RESULT Result, string PhoneNumber, string countryCodeStr, ref string resultStr)
