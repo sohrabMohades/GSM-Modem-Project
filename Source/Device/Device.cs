@@ -373,7 +373,7 @@ namespace GSM.Core.Source.Device
         }
         public string DllFileName
         {
-            get => this._dllFileName;
+            get => this._lifecycle._dllFileName;
         }
         //End : Variable
         //identity
@@ -404,14 +404,8 @@ namespace GSM.Core.Source.Device
         public int InboxSMSNumber { get => this._runtime.Properties.Inbox.SMSNumber; }
         //End : property
         //Common Operations
-        public CommonDefinitions.SMS_TYPE SMSType
-        {
-            get => this._runtimeWorkingConfig.SmsType;
-        }
-        public CommonDefinitions.SMS_CHAR_MODE SMSCharMode
-        {
-            get => this._runtimeWorkingConfig.SmsCharMode;
-        }
+        public CommonDefinitions.SMS_TYPE SMSType { get => this._runtimeWorkingConfig.SmsType; }
+        public CommonDefinitions.SMS_CHAR_MODE SMSCharMode { get => this._runtimeWorkingConfig.SmsCharMode; }
         //End : Common Operations
         //Send SMS data
         public bool SmsSendDeliveryReport
@@ -422,24 +416,12 @@ namespace GSM.Core.Source.Device
         public int SmsSendSendInterval
         {
             get => this._runtimeSmsSendConfig.SendInterval;
-            set
-            {
-                if (value >= SMS_SEND_SEND_INTERVAL_MIN && value <= SMS_SEND_SEND_INTERVAL_MAX)
-                {
-                    this._runtimeSmsSendConfig.SendInterval = value;
-                }
-            }
+            set => this._runtimeSmsSendConfig.SendInterval = (value >= SMS_SEND_SEND_INTERVAL_MIN && value <= SMS_SEND_SEND_INTERVAL_MAX) ? value : this._runtimeSmsSendConfig.SendInterval;
         }
         public int SmsSendRetryTimes
         {
             get => this._runtimeSmsSendConfig.RetryTimes;
-            set
-            {
-                if (value >= SMS_SEND_RETRY_TIMES_MIN && value <= SMS_SEND_RETRY_TIMES_MAX)
-                {
-                    this._runtimeSmsSendConfig.RetryTimes = value;
-                }
-            }
+            set => this._runtimeSmsSendConfig.RetryTimes = (value >= SMS_SEND_RETRY_TIMES_MIN && value <= SMS_SEND_RETRY_TIMES_MAX) ? value : this._runtimeSmsSendConfig.RetryTimes;
         }
         public CommonDefinitions.SMS_VALIDITY SmsSendSmsValidity
         {
@@ -448,46 +430,22 @@ namespace GSM.Core.Source.Device
         }
         //End : Send SMS data
         //Send Operations
-        public int ATCommandDelay
-        {
-            get => this._runtimeWorkingConfig.AtCommandDelay;
-        }
+        public int ATCommandDelay { get => this._runtimeWorkingConfig.AtCommandDelay; }
         //End : Send Operations
         //Get Operations
-        public bool NewInboxAlarm
-        {
-            get => this._runtimeInboxConfig.NewInboxAlarm;
-        }
+        public bool NewInboxAlarm { get => this._runtimeInboxConfig.NewInboxAlarm; }
         //End : Get Operations
         //Buffer Manage
-        public bool BufferNewMessage
-        {
-            get => this._runtimeBuffer.BufferNewData;
-        }
-        public int BufferLastIndex
-        {
-            get => this._runtimeBuffer.BufferLastIndex;
-        }
-        public string BufferMessage
-        {
-            get => this._runtimeBuffer.BufferMessage;
-        }
-        public int BufferMessageLength
-        {
-            get => this._runtimeBuffer.BufferMessageLen;
-        }
+        public bool BufferNewMessage { get => this._runtimeBuffer.BufferNewData; }
+        public int BufferLastIndex { get => this._runtimeBuffer.BufferLastIndex; }
+        public string BufferMessage { get => this._runtimeBuffer.BufferMessage; }
+        public int BufferMessageLength { get => this._runtimeBuffer.BufferMessageLen; }
         //End : Buffer Manage
         //Check condition
         public int SignalMinValue
         {
             get => this._runtimeConfig.SignalMinAcceptableValue;
-            set
-            {
-                if (value >= SIGNAL_MIN && value <= SIGNAL_MAX)
-                {
-                    this._runtimeConfig.SignalMinAcceptableValue = value;
-                }
-            }
+            set => this._runtimeConfig.SignalMinAcceptableValue = (value >= SIGNAL_MIN && value <= SIGNAL_MAX) ? value : this._runtimeConfig.SignalMinAcceptableValue;
         }
         //End : Check condition
         //End : Get
@@ -501,15 +459,12 @@ namespace GSM.Core.Source.Device
                 this._errorTracer = new ErrorTracer();
                 this._logger = new DeviceLogger();
                 this._logger.FuncStart("Constructor", this.FuncType("Constructor"));
-                this._dllFileName = DllFileName;
+                this._lifecycle._dllFileName = DllFileName;
                 this.ErrorReset();
                 result = this.DllLoad();
                 this.ConstructorStatusSet(result);
             }
-            finally
-            {
-                this._logger.FuncEnd(this.FuncResult(result));
-            }
+            finally { this._logger.FuncEnd(this.FuncResult(result)); }
         }
         //End : constructor
 
@@ -518,14 +473,14 @@ namespace GSM.Core.Source.Device
         public void Dispose() { Dispose(true); GC.SuppressFinalize(this); }
         protected virtual void Dispose(bool disposing)
         {
-            if (this._disposed) return;
+            if (this._lifecycle._disposed) return;
             if (disposing)
             {
                 if (this._dllWrapper != null) { this._dllWrapper.Dispose(); this._dllWrapper = null; }
                 if (this._logger != null) { this._logger.Dispose(); this._logger = null; }
                 if (this._errorTracer != null) this._errorTracer = null;
             }
-            this._disposed = true;
+            this._lifecycle._disposed = true;
         }
         //End : Deconstructor
 
@@ -537,19 +492,12 @@ namespace GSM.Core.Source.Device
             try
             {
                 this._logger.FuncStart(nameof(this.DllLoad), this.FuncType(nameof(this.DllLoad)));
-                this._dllWrapper = new DllWrapper.ManshoorGsmDllWrapper(this._dllFileName);
+                this._dllWrapper = new DllWrapper.ManshoorGsmDllWrapper(this._lifecycle._dllFileName);
                 result = this.DllLoadCheck();
                 return result;
             }
-            catch (Exception ex)
-            {
-                result = false;
-                return DllWrapperErrorCheckSetValue($"Device Constructor Error : {ex.Message}", ex);
-            }
-            finally
-            {
-                this._logger.FuncEnd(this.FuncResult(result));
-            }
+            catch (Exception ex) { result = false; return DllWrapperErrorCheckSetValue($"Device Constructor Error : {ex.Message}", ex); }
+            finally { this._logger.FuncEnd(this.FuncResult(result)); }
         }
         private bool DllLoadCheck()
         {
@@ -561,15 +509,8 @@ namespace GSM.Core.Source.Device
                 else result = DllWrapperErrorCheckSetValue("DllWrapper ErrorCode = " + this._dllWrapper.ErrorCode.ToString() + " - ErrorMessage = " + this._dllWrapper.ErrorMessage);
                 return result;
             }
-            catch (Exception ex)
-            {
-                result = false;
-                return DllWrapperErrorCheckSetValue($"Device Constructor Error : {ex.Message}", ex);
-            }
-            finally
-            {
-                this._logger.FuncEnd(this.FuncResult(result));
-            }
+            catch (Exception ex) { result = false; return DllWrapperErrorCheckSetValue($"Device Constructor Error : {ex.Message}", ex); }
+            finally { this._logger.FuncEnd(this.FuncResult(result)); }
         }
         private void ConstructorStatusSet(bool Result)
         {
@@ -578,15 +519,9 @@ namespace GSM.Core.Source.Device
         }
         //Constructor Helper
         //Device Helper
-        private void XXXBaseSetValue<T>(FUNC_RESULT result, T successValue, T failValue, ref T target)
-        { target = result == FUNC_RESULT.SUCCESS ? successValue : failValue; }
-        private void XXXBaseSetValue(FUNC_RESULT resultFunc, bool inputResult, ref BOOL_TYPE outResult)
-        { outResult = resultFunc == FUNC_RESULT.SUCCESS ? (inputResult ? BOOL_TYPE.TRUE : BOOL_TYPE.FALSE) : BOOL_TYPE.UNKNOWN; }
-        private void XXXSetValue<T>(FUNC_RESULT result, T successValue, T failValue, ref T outputValue, ref T internalValue, bool internalValueSet)
-        {
-            outputValue = result == FUNC_RESULT.SUCCESS ? successValue : failValue;
-            if (internalValueSet) internalValue = outputValue;
-        }
+        private void XXXBaseSetValue<T>(FUNC_RESULT result, T successValue, T failValue, ref T target) { target = result == FUNC_RESULT.SUCCESS ? successValue : failValue; }
+        private void XXXBaseSetValue(FUNC_RESULT resultFunc, bool inputResult, ref BOOL_TYPE outResult) { outResult = resultFunc == FUNC_RESULT.SUCCESS ? (inputResult ? BOOL_TYPE.TRUE : BOOL_TYPE.FALSE) : BOOL_TYPE.UNKNOWN; }
+        private void XXXSetValue<T>(FUNC_RESULT result, T successValue, T failValue, ref T outputValue, ref T internalValue, bool internalValueSet) { outputValue = result == FUNC_RESULT.SUCCESS ? successValue : failValue; if (internalValueSet) internalValue = outputValue; }
         private void XXXSetValue<T>(T NewValue, ref T internalValue, bool internalValueSet) { if (internalValueSet) internalValue = NewValue; }
         private FUNC_RESULT XXXExecuteReturn<T>(bool DoubleCheck, FUNC_RESULT Result1, FUNC_RESULT Result2, ref T InputValue1, T InputValue2, T InvalidValue)
         {
@@ -673,11 +608,7 @@ namespace GSM.Core.Source.Device
                     return FUNC_TYPE.UNCLASSIFIED;
             }
         }
-        private FUNC_RESULT FuncResult(bool Result)
-        {
-            if (Result) return FUNC_RESULT.SUCCESS;
-            else return FUNC_RESULT.FAIL;
-        }
+        private FUNC_RESULT FuncResult(bool Result) => Result ? FUNC_RESULT.SUCCESS : FUNC_RESULT.FAIL;
         //End : Device Helper
         //End : Helper
     }

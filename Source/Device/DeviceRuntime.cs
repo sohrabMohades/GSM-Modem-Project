@@ -56,9 +56,8 @@ namespace GSM.Core.Source.Device
         private void DeviceBusyDeactive() => Interlocked.Exchange(ref this._runtime.State.Device.Busy, 0); 
         //Busy Flag manager
         //Timeout
-        private void TimeOutStart() => this._runtimeInfo.TimeOutCounter = DateTime.Now;
-        private bool TimeOutEnd()
-        { if ((DateTime.Now - this._runtimeInfo.TimeOutCounter).TotalMilliseconds >= this._runtimeConfig.TimeoutMaxMs) return true; else return false; }
+        private void TimeOutStart() => this._runtime.Execution.Timeout.TimeOutCounter = DateTime.Now;
+        private bool TimeOutEnd() => ((DateTime.Now - this._runtime.Execution.Timeout.TimeOutCounter).TotalMilliseconds >= this._runtimeConfig.TimeoutMaxMs) ? true : false;
         //End : Timeout
         //Internal Status
         private bool InternalStatusCheck(STATUS MinStatusNeed, string FuncName)

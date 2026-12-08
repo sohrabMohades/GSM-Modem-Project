@@ -396,13 +396,13 @@ namespace GSM.Core.Source.Device
         }
         private sealed class RuntimeFlagsRefresh
         {
-            // Refresh-related operational indicators.
-            // Example: RefreshFailConsecutive.
+            public int RefreshFailConsecutive = 0;
+            public bool NeedRefresh = false;
         }
         private sealed class RuntimeFlagsSIM
         {
-            // SIM-related derived indicators.
-            // Example: LowCredit.
+            public bool NeedSimChange = false;
+            public bool LowCredit = false;
         }
         private sealed class RuntimeFlagsNetwork
         {
@@ -410,8 +410,8 @@ namespace GSM.Core.Source.Device
         }
         private sealed class RuntimeFlagsGeneral
         {
-            // General indicators not belonging to another group.
-            // Examples: SmsSendFailConsecutive, TimeoutConsecutive.
+            public int SmsSendFailConsecutive = 0;
+            public int TimeoutConsecutive = 0;
         }
 
         // ============================================================================
@@ -428,15 +428,18 @@ namespace GSM.Core.Source.Device
         }
         private sealed class RuntimeInfoCounters
         {
-            // Total counters accumulated during the Device lifecycle.
-            // Examples: RefreshFailTotal, SmsSendFailTotal,
-            // SmsSendSuccessTotal, TimeoutTotal.
+            public int RefreshFailTotal = 0;
+            public int SmsSendFailTotal = 0;
+            public int SmsSendSuccessTotal = 0;
+            public int TimeoutTotal = 0;
         }
         private sealed class RuntimeInfoTimestamps
         {
-            // Dates and times of important Device events.
-            // Examples: CreateDateTime, LastRefreshTime,
-            // LastSmsSendTime, LastInboxReadTime, LastRecoveryTime.
+            public DateTime LastRefreshTime = DateTime.MinValue;
+            public DateTime LastSmsSendTime = DateTime.MinValue;
+            public DateTime LastInboxReadTime = DateTime.MinValue;
+            public DateTime CreateDateTime = DateTime.MinValue;
+            public DateTime LastRecoveryTime = DateTime.MinValue;
         }
 
         // ============================================================================
@@ -454,12 +457,13 @@ namespace GSM.Core.Source.Device
         }
         private sealed class RuntimeExecutionOperation
         {
-            // Current operation information.
+            public DEVICE_OPERATION Operation = DEVICE_OPERATION.UNKNOWN;
+            public FUNC_RESULT OperationResult = FUNC_RESULT.UNKNOWN;
+            public DateTime OperationTime = DateTime.MinValue;
         }
         private sealed class RuntimeExecutionTimeout
         {
-            // Timeout execution data.
-            // Example: TimeOutCounter.
+            public DateTime TimeOutCounter = DateTime.MinValue;
         }
 
         // ============================================================================
@@ -612,9 +616,9 @@ namespace GSM.Core.Source.Device
         }
         private sealed class ConfigurationAutomation
         {
-            // Automatic operation settings.
-            // Examples: AutoRefreshEnabled, AutoSmsSendEnabled,
-            // AutoInboxEnabled.
+            public bool AutoRefreshEnabled = true;
+            public bool AutoSmsSendEnabled = true;
+            public bool AutoInboxEnabled = true;
         }
         private sealed class ConfigurationCommunication
         {
@@ -639,6 +643,15 @@ namespace GSM.Core.Source.Device
         }
 
         // ============================================================================
+        // Manages Device initialization, DLL loading, and disposal lifecycle.
+        // ============================================================================
+        private sealed class DeviceLifecycle
+        {
+            public string _dllFileName;
+            public bool _disposed;
+        }
+
+        // ============================================================================
         // DEVICE DATA INSTANCES
         // One Runtime and one Configuration instance belong to each Device.
         // ============================================================================
@@ -646,8 +659,8 @@ namespace GSM.Core.Source.Device
         private readonly DeviceConfiguration _configuration = new DeviceConfiguration();
         private ErrorTracer _errorTracer;
         private DeviceLogger _logger;
-
-
+        private readonly DeviceLifecycle _lifecycle = new DeviceLifecycle();
+        private DllWrapper.ManshoorGsmDllWrapper _dllWrapper;
 
 
 
@@ -738,52 +751,6 @@ namespace GSM.Core.Source.Device
             }
         }
 
-        //End : Group 1 : Status
-        //Group 2 : Flags & Counters & information & configuration
-        //class for flags
-        private sealed class DeviceRuntimeFlags
-        {
-            public bool NeedRefresh = false;
-            public bool NeedSimChange = false;
-            public bool LowCredit = false;
-            public bool AutoRefreshEnabled = true;
-            public bool AutoSmsSendEnabled = true;
-            public bool AutoInboxEnabled = true;
-        }
-        //End : class for flags -> Group 1 : Status
-        //class for Device information
-        private sealed class DeviceRuntimeInfo
-        {
-            public int RefreshFailConsecutive = 0;
-            public int RefreshFailTotal = 0;
-            public int SmsSendFailConsecutive = 0;
-            public int SmsSendFailTotal = 0;
-            public int SmsSendSuccessTotal = 0;
-            public int TimeoutConsecutive = 0;
-            public int TimeoutTotal = 0;
-
-            public DateTime LastRefreshTime = DateTime.MinValue;
-            public DateTime LastSmsSendTime = DateTime.MinValue;
-            public DateTime LastInboxReadTime = DateTime.MinValue;
-            public DateTime CreateDateTime = DateTime.MinValue;
-            public DateTime LastRecoveryTime = DateTime.MinValue;
-
-            public DEVICE_OPERATION LastOperation = DEVICE_OPERATION.UNKNOWN;
-            public FUNC_RESULT LastOperationResult = FUNC_RESULT.UNKNOWN;
-            public DateTime LastOperationTime = DateTime.MinValue;
-
-            public DateTime TimeOutCounter = DateTime.MinValue;
-
-            public GsmStatusTemp GsmStatusTemp = new GsmStatusTemp();
-        }
-        private sealed class GsmStatusTemp
-        {
-            public bool ModemStartup = false;
-            public bool ModemReady = false;
-            public int ModemATE = CommonDefinitions.NUMBER_INVALID;
-        }
-        //End : class for Device information
-        //class Device Runtime Configuration
         private sealed class DeviceRuntimeConfiguration
         {
             public bool BufferCheck = true;
@@ -791,14 +758,10 @@ namespace GSM.Core.Source.Device
             public bool EnableDoubleReadValidation = false;
             public bool TimeoutCheck = true;
             public int TimeoutMaxMs = (int)BUFFER_TIME_OUT_MS.TIMEOUT_MAX_MS;
+            public int TimeoutMaxMsBuffer = (int)BUFFER_TIME_OUT_MS.TIMEOUT_MAX_MS;
             public bool PowerONDoubleCheck = true;
         }
-        //End : class Device Runtime Configuration
-        //End : Group 2 : Flags & Counters & information & configuration
 
-
-        //Group 4 : Device Working
-        //Working Configuration
         private sealed class DeviceRuntimeWorkingConfiguration
         {
             public int AtCommandDelay = AT_COMMAND_DELAY_INVALID;
@@ -876,12 +839,7 @@ namespace GSM.Core.Source.Device
 
         //Fields
         //Variable
-        private readonly string _dllFileName;
-        private DllWrapper.ManshoorGsmDllWrapper _dllWrapper;
-        private bool _disposed;
 
-        private DeviceRuntimeFlags _runtimeFlags = new DeviceRuntimeFlags();
-        private DeviceRuntimeInfo _runtimeInfo = new DeviceRuntimeInfo();
         private DeviceRuntimeConfiguration _runtimeConfig = new DeviceRuntimeConfiguration();
 
         private DeviceRuntimeWorkingConfiguration _runtimeWorkingConfig = new DeviceRuntimeWorkingConfiguration();
