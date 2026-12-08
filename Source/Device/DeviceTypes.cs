@@ -605,13 +605,13 @@ namespace GSM.Core.Source.Device
         private sealed class ConfigurationBuffer
         {
             public bool BufferCheck = true;
+            public int TimeoutMaxMsBuffer = (int)BUFFER_TIME_OUT_MS.TIMEOUT_MAX_MS;
         }
         private sealed class ConfigurationExecution
         {
             public bool EnableDoubleReadValidation = false;
             public bool TimeoutCheck = true;
             public int TimeoutMaxMs = (int)BUFFER_TIME_OUT_MS.TIMEOUT_MAX_MS;
-            public int TimeoutMaxMsBuffer = (int)BUFFER_TIME_OUT_MS.TIMEOUT_MAX_MS;
             public bool PowerONDoubleCheck = true;
         }
         private sealed class ConfigurationAutomation
@@ -622,8 +622,9 @@ namespace GSM.Core.Source.Device
         }
         private sealed class ConfigurationCommunication
         {
-            // Modem communication settings.
-            // Examples: AtCommandDelay, SmsType, SmsCharMode.
+            public int AtCommandDelay = AT_COMMAND_DELAY_INVALID;
+            public CommonDefinitions.SMS_TYPE SmsType = CommonDefinitions.SMS_TYPE.UNKHOWN;
+            public CommonDefinitions.SMS_CHAR_MODE SmsCharMode = CommonDefinitions.SMS_CHAR_MODE.UNKHOWN;
         }
         private sealed class ConfigurationSMS
         {
@@ -752,13 +753,6 @@ namespace GSM.Core.Source.Device
         }
 
 
-        private sealed class DeviceRuntimeWorkingConfiguration
-        {
-            public int AtCommandDelay = AT_COMMAND_DELAY_INVALID;
-            public CommonDefinitions.SMS_TYPE SmsType = CommonDefinitions.SMS_TYPE.UNKHOWN;
-            public CommonDefinitions.SMS_CHAR_MODE SmsCharMode = CommonDefinitions.SMS_CHAR_MODE.UNKHOWN;
-        }
-        //End : Working Configuration
         //SMS Send Configuration
         private sealed class DeviceRuntimeSmsSendConfiguration
         {
@@ -831,7 +825,6 @@ namespace GSM.Core.Source.Device
         //Variable
 
 
-        private DeviceRuntimeWorkingConfiguration _runtimeWorkingConfig = new DeviceRuntimeWorkingConfiguration();
         private DeviceRuntimeSmsSendConfiguration _runtimeSmsSendConfig = new DeviceRuntimeSmsSendConfiguration();
         private DeviceRuntimeInboxConfiguration _runtimeInboxConfig = new DeviceRuntimeInboxConfiguration();
         private DeviceRuntimeBuffer _runtimeBuffer = new DeviceRuntimeBuffer();

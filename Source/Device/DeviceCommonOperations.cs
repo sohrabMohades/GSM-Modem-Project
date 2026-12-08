@@ -15,16 +15,16 @@ namespace GSM.Core.Source.Device
         {
             bool internalValueSet = true;
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
-            if (result == FUNC_RESULT.SUCCESS && CharMode != this._runtimeWorkingConfig.SmsCharMode) result = this.CharModeSetWorkflow(CharMode, internalValueSet);
-            if (result == FUNC_RESULT.SUCCESS && SmsType != this._runtimeWorkingConfig.SmsType) result = this.SmsTypeSetWorkflow(SmsType, internalValueSet);
-            if (result == FUNC_RESULT.SUCCESS && ATCommandDelay != this._runtimeWorkingConfig.AtCommandDelay) result = this.ATCommandDelaySetWorkflow(ATCommandDelay, internalValueSet);
+            if (result == FUNC_RESULT.SUCCESS && CharMode != this._configuration.Communication.SmsCharMode) result = this.CharModeSetWorkflow(CharMode, internalValueSet);
+            if (result == FUNC_RESULT.SUCCESS && SmsType != this._configuration.Communication.SmsType) result = this.SmsTypeSetWorkflow(SmsType, internalValueSet);
+            if (result == FUNC_RESULT.SUCCESS && ATCommandDelay != this._configuration.Communication.AtCommandDelay) result = this.ATCommandDelaySetWorkflow(ATCommandDelay, internalValueSet);
             return result;
         }
         private FUNC_RESULT SendConfigurationSetComplexWorkflow(CommonDefinitions.SMS_CHAR_MODE CharMode, CommonDefinitions.SMS_TYPE SmsType)
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
-            if (result == FUNC_RESULT.SUCCESS && CharMode != this._runtimeWorkingConfig.SmsCharMode) result = this.CharModeSetWorkflow(CharMode, true);
-            if (result == FUNC_RESULT.SUCCESS && SmsType != this._runtimeWorkingConfig.SmsType) result = this.SmsTypeSetWorkflow(SmsType, true);
+            if (result == FUNC_RESULT.SUCCESS && CharMode != this._configuration.Communication.SmsCharMode) result = this.CharModeSetWorkflow(CharMode, true);
+            if (result == FUNC_RESULT.SUCCESS && SmsType != this._configuration.Communication.SmsType) result = this.SmsTypeSetWorkflow(SmsType, true);
             return result;
         }
         //End : Send Configuration Set
@@ -34,7 +34,7 @@ namespace GSM.Core.Source.Device
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.CharModeSetExecute(result, CharMode, (int)OPERATION_DELAY_MS.NORMAL_SHORT);
-            this.XXXSetValue(result, CharMode, CommonDefinitions.SMS_CHAR_MODE.UNKHOWN, ref CharMode, ref this._runtimeWorkingConfig.SmsCharMode, InternalValueSet);
+            this.XXXSetValue(result, CharMode, CommonDefinitions.SMS_CHAR_MODE.UNKHOWN, ref CharMode, ref this._configuration.Communication.SmsCharMode, InternalValueSet);
             return result;
         }
         private FUNC_RESULT CharModeSetExecute(FUNC_RESULT Result, CommonDefinitions.SMS_CHAR_MODE CharMode, int Delay)
@@ -72,7 +72,7 @@ namespace GSM.Core.Source.Device
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.SmsTypeSetExecute(result, SmsType, (int)OPERATION_DELAY_MS.NORMAL_SHORT);
-            this.XXXSetValue(result, SmsType, CommonDefinitions.SMS_TYPE.UNKHOWN, ref SmsType, ref this._runtimeWorkingConfig.SmsType, InternalValueSet);
+            this.XXXSetValue(result, SmsType, CommonDefinitions.SMS_TYPE.UNKHOWN, ref SmsType, ref this._configuration.Communication.SmsType, InternalValueSet);
             return result;
         }
         private FUNC_RESULT SmsTypeSetExecute(FUNC_RESULT Result, CommonDefinitions.SMS_TYPE SmsType, int Delay)
@@ -110,7 +110,7 @@ namespace GSM.Core.Source.Device
         {
             FUNC_RESULT result = FUNC_RESULT.SUCCESS;
             result = this.ATCommandDelaySetExecute(result, ATCommandDelay, (int)OPERATION_DELAY_MS.NORMAL_SHORT);
-            this.XXXSetValue(result, ATCommandDelay, CommonDefinitions.NUMBER_INVALID, ref ATCommandDelay, ref this._runtimeWorkingConfig.AtCommandDelay, InternalValueSet);
+            this.XXXSetValue(result, ATCommandDelay, CommonDefinitions.NUMBER_INVALID, ref ATCommandDelay, ref this._configuration.Communication.AtCommandDelay, InternalValueSet);
             return result;
         }
         private FUNC_RESULT ATCommandDelaySetExecute(FUNC_RESULT Result, int ATCommandDelay, int Delay)

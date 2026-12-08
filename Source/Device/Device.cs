@@ -404,8 +404,8 @@ namespace GSM.Core.Source.Device
         public int InboxSMSNumber { get => this._runtime.Properties.Inbox.SMSNumber; }
         //End : property
         //Common Operations
-        public CommonDefinitions.SMS_TYPE SMSType { get => this._runtimeWorkingConfig.SmsType; }
-        public CommonDefinitions.SMS_CHAR_MODE SMSCharMode { get => this._runtimeWorkingConfig.SmsCharMode; }
+        public CommonDefinitions.SMS_TYPE SMSType { get => this._configuration.Communication.SmsType; }
+        public CommonDefinitions.SMS_CHAR_MODE SMSCharMode { get => this._configuration.Communication.SmsCharMode; }
         //End : Common Operations
         //Send SMS data
         public bool SmsSendDeliveryReport
@@ -430,7 +430,7 @@ namespace GSM.Core.Source.Device
         }
         //End : Send SMS data
         //Send Operations
-        public int ATCommandDelay { get => this._runtimeWorkingConfig.AtCommandDelay; }
+        public int ATCommandDelay { get => this._configuration.Communication.AtCommandDelay; }
         //End : Send Operations
         //Get Operations
         public bool NewInboxAlarm { get => this._runtimeInboxConfig.NewInboxAlarm; }
