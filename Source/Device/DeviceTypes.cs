@@ -606,6 +606,7 @@ namespace GSM.Core.Source.Device
         {
             public bool BufferCheck = true;
             public int TimeoutMaxMsBuffer = (int)BUFFER_TIME_OUT_MS.TIMEOUT_MAX_MS;
+            public bool BufferAutoUpdate = true;
         }
         private sealed class ConfigurationExecution
         {
@@ -637,8 +638,7 @@ namespace GSM.Core.Source.Device
         }
         private sealed class ConfigurationInbox
         {
-            // Inbox configuration values.
-            // Example: NewInboxAlarm.
+            public bool NewInboxAlarm = false;
         }
         private sealed class ConfigurationSIM
         {
@@ -698,55 +698,21 @@ namespace GSM.Core.Source.Device
         }
         //End : Event definition
 
-        /// <summary>
-        /// Defines a sequence of expected buffer records and its matching mode.
-        /// </summary>
         internal class BufferPattern
         {
-            /// <summary>
-            /// Gets or sets the matching strictness between pattern items.
-            /// </summary>
             public BUFFER_PATTERN_MODE Mode { get; set; }
-            /// <summary>
-            /// Gets or sets the ordered sequence of expected buffer items.
-            /// </summary>
-            public List<BufferPatternItem> Items { get; set; }
+            public List<BufferPatternItem> Items { get; set; } = new List<BufferPatternItem>();
         }
-        /// <summary>
-        /// Represents one expected buffer record within a pattern.
-        /// </summary>
         internal class BufferPatternItem
         {
-            /// <summary>
-            /// Gets or sets the expected buffer action.
-            /// </summary>
             public BUFFER_ACTION? Action { get; set; }
-            /// <summary>
-            /// Gets or sets the expected buffer status.
-            /// </summary>
             public BUFFER_ACTION_STATUS? Status { get; set; }
         }
-        /// <summary>
-        /// Represents the final result produced by buffer analysis.
-        /// </summary>
         internal class BufferAnalyzeResult
         {
-            /// <summary>
-            /// Gets or sets the result of pattern recognition.
-            /// </summary>
             public FUNC_RESULT Result { get; set; }
-            /// <summary>
-            /// Gets or sets the operational result or modem state
-            /// inferred from the recognized response.
-            /// </summary>
             public BUFFER_OPERATION_RESULT OperationResult { get; set; }
-            /// <summary>
-            /// Gets the collected output values extracted from matched buffer details.
-            /// </summary>
             public List<string> BufferResults { get; private set; }
-            /// <summary>
-            /// Initializes a new instance of the BufferAnalyzeResult class.
-            /// </summary>
             public BufferAnalyzeResult()
             {
                 this.Result = FUNC_RESULT.UNKNOWN;
@@ -754,17 +720,8 @@ namespace GSM.Core.Source.Device
                 this.BufferResults = new List<string>();
             }
         }
-
-
-        private sealed class DeviceRuntimeInboxConfiguration
-        {
-            public bool NewInboxAlarm = false;
-        }
-        //End : Inbox Configuration
-        //class Device Runtime Buffer
         private sealed class DeviceRuntimeBuffer
         {
-            public bool BufferAutoUpdate = true;
             public bool BufferNewData = false;
             public int BufferLastIndex = CommonDefinitions.NUMBER_INVALID;
             public string BufferMessage = CommonDefinitions.STRING_INVALID;             //only for singel read or test
@@ -773,20 +730,17 @@ namespace GSM.Core.Source.Device
             public DateTime BufferLastCheck = DateTime.MinValue;
             public List<BufferRawData> BufferDataRaw = new List<BufferRawData>();       //RAW Message list, without any Analyze, ONLY REMOVE NULL string from this list
             public List<BufferDataGroup> BufferDataGroup = new List<BufferDataGroup>(); //this list is Analyze of BufferDataRaw list
-            public bool NewInboxNotifiction = false;
+            public bool NewInboxNotification = false;
             public bool ModemStartup = false;
             public bool ModemReady = false;
             public List<string> NewInboxSlot = new List<string>();
         }
-        //End : class Device Runtime Buffer
-        //Class Buffer Data -> Analyze RAW Message
         private sealed class BufferRawData
         {
             public string Message = CommonDefinitions.STRING_INVALID;
             public int MessageLen = CommonDefinitions.NUMBER_INVALID;
             public DateTime ReceivedTime = DateTime.MinValue;
         }
-        //End : Class Buffer Data
         private sealed class BufferDataGroup
         {
             public BufferRawData BufferRawData = new BufferRawData();
@@ -809,14 +763,7 @@ namespace GSM.Core.Source.Device
             public List<string> Detail = new List<string>();
             public DateTime ReceivedTime = DateTime.MinValue;
         }
-        //End : Class Buffer Data -> Analyze RAW Message
-        //End : Group 4 : Device Working
 
-        //Fields
-        //Variable
-
-
-        private DeviceRuntimeInboxConfiguration _runtimeInboxConfig = new DeviceRuntimeInboxConfiguration();
         private DeviceRuntimeBuffer _runtimeBuffer = new DeviceRuntimeBuffer();
 
 

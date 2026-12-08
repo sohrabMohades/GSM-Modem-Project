@@ -433,7 +433,7 @@ namespace GSM.Core.Source.Device
         public int ATCommandDelay { get => this._configuration.Communication.AtCommandDelay; }
         //End : Send Operations
         //Get Operations
-        public bool NewInboxAlarm { get => this._runtimeInboxConfig.NewInboxAlarm; }
+        public bool NewInboxAlarm { get => this._configuration.Inbox.NewInboxAlarm; }
         //End : Get Operations
         //Buffer Manage
         public bool BufferNewMessage { get => this._runtimeBuffer.BufferNewData; }
