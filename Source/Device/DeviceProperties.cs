@@ -17,7 +17,7 @@ namespace GSM.Core.Source.Device
         private FUNC_RESULT GSMPowerGetWorkflow(ref bool Result, bool InternalValueSet)
         {
             GSM_POWER_TYPE resultPower = GSM_POWER_TYPE.UNKNOWN;
-            FUNC_RESULT result = this.GSMPowerGetExecute(FUNC_RESULT.SUCCESS, !this._runtimeConfig.BufferCheck ? (int)TRY_COUNT.POWER : (int)TRY_COUNT.BUFFER_CHECK, (int)OPERATION_DELAY_MS.SHORT, ref resultPower);
+            FUNC_RESULT result = this.GSMPowerGetExecute(FUNC_RESULT.SUCCESS, !this._configuration.Buffer.BufferCheck ? (int)TRY_COUNT.POWER : (int)TRY_COUNT.BUFFER_CHECK, (int)OPERATION_DELAY_MS.SHORT, ref resultPower);
             this.XXXSetValue(result, resultPower, GSM_POWER_TYPE.OFF, ref resultPower, ref this._runtime.Properties.Hardware.GsmPower, InternalValueSet);
             Result = this.XXXOutput(resultPower);
             return result;
@@ -35,11 +35,11 @@ namespace GSM.Core.Source.Device
             {
                 Thread.Sleep(Delay);
                 if (funcResult1 != FUNC_RESULT.SUCCESS || ResultPower != GSM_POWER_TYPE.ON) funcResult1 = this.GSMPowerGetBase(ref ResultPower);
-                else if (this._runtimeConfig.PowerONDoubleCheck) funcResult2 = this.GSMPowerGetBase(ref resultPower);
+                else if (this._configuration.Execution.PowerONDoubleCheck) funcResult2 = this.GSMPowerGetBase(ref resultPower);
                 else break;
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult2 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
-            return this.XXXExecuteReturn(this._runtimeConfig.PowerONDoubleCheck, funcResult1, funcResult2, ref ResultPower, resultPower, GSM_POWER_TYPE.FAIL);
+            return this.XXXExecuteReturn(this._configuration.Execution.PowerONDoubleCheck, funcResult1, funcResult2, ref ResultPower, resultPower, GSM_POWER_TYPE.FAIL);
         }
         private FUNC_RESULT GSMPowerGetBase(ref GSM_POWER_TYPE ResultPower)
         {
@@ -69,7 +69,7 @@ namespace GSM.Core.Source.Device
         {
             FUNC_RESULT result = this.GSMPowerSetExecute(FUNC_RESULT.SUCCESS, PowerSet, (int)TRY_COUNT.BUFFER_CHECK, (int)OPERATION_DELAY_MS.SHORT);
             GSM_POWER_TYPE resultBool = this.BoolType(result, PowerSet);
-            if (PowerCheck && !this._runtimeConfig.BufferCheck)
+            if (PowerCheck && !this._configuration.Buffer.BufferCheck)
             {
                 if (PowerSet) Thread.Sleep((int)OPERATION_DELAY_MS.AFTER_DEVICE_POWER_ON);
                 result = this.GSMPowerGetExecute(result, (int)TRY_COUNT.POWER, (int)OPERATION_DELAY_MS.SHORT, ref resultBool);
@@ -116,11 +116,11 @@ namespace GSM.Core.Source.Device
             {
                 Thread.Sleep(Delay);
                 if (funcResult1 != FUNC_RESULT.SUCCESS || ResultGsmStatus != GSM_STATUS.READY) funcResult1 = this.GSMIsConnectBase(ref ResultGsmStatus);
-                else if (this._runtimeConfig.EnableDoubleReadValidation) funcResult2 = this.GSMIsConnectBase(ref resultGsmStatus);
+                else if (this._configuration.Execution.EnableDoubleReadValidation) funcResult2 = this.GSMIsConnectBase(ref resultGsmStatus);
                 else break;
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult2 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref ResultGsmStatus, resultGsmStatus, GSM_STATUS.OFF);
+            return this.XXXExecuteReturn(this._configuration.Execution.EnableDoubleReadValidation, funcResult1, funcResult2, ref ResultGsmStatus, resultGsmStatus, GSM_STATUS.OFF);
         }
         private FUNC_RESULT GSMIsConnectBase(ref GSM_STATUS ResultGsmStatus)
         {
@@ -164,11 +164,11 @@ namespace GSM.Core.Source.Device
             {
                 Thread.Sleep(Delay);
                 if (funcResult1 != FUNC_RESULT.SUCCESS) { funcResult1 = this.IMEIGetBase(ref IMEI); if (funcResult1 != FUNC_RESULT.SUCCESS && --resultCount <= 0) break; }
-                else if (this._runtimeConfig.EnableDoubleReadValidation) funcResult2 = this.IMEIGetBase(ref imei);
+                else if (this._configuration.Execution.EnableDoubleReadValidation) funcResult2 = this.IMEIGetBase(ref imei);
                 else break;
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult2 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref IMEI, imei, CommonDefinitions.STRING_INVALID);
+            return this.XXXExecuteReturn(this._configuration.Execution.EnableDoubleReadValidation, funcResult1, funcResult2, ref IMEI, imei, CommonDefinitions.STRING_INVALID);
         }
         private FUNC_RESULT IMEIGetBase(ref string IMEI)
         {
@@ -208,11 +208,11 @@ namespace GSM.Core.Source.Device
             {
                 Thread.Sleep(Delay);
                 if (funcResult1 != FUNC_RESULT.SUCCESS) { funcResult1 = this.SoftwareVersionGetBase(ref SoftwareVersion); if (funcResult1 != FUNC_RESULT.SUCCESS && --resultCount <= 0) break; }
-                else if (this._runtimeConfig.EnableDoubleReadValidation) funcResult2 = this.SoftwareVersionGetBase(ref softwareVersion);
+                else if (this._configuration.Execution.EnableDoubleReadValidation) funcResult2 = this.SoftwareVersionGetBase(ref softwareVersion);
                 else break;
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult2 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref SoftwareVersion, softwareVersion, CommonDefinitions.STRING_INVALID);
+            return this.XXXExecuteReturn(this._configuration.Execution.EnableDoubleReadValidation, funcResult1, funcResult2, ref SoftwareVersion, softwareVersion, CommonDefinitions.STRING_INVALID);
         }
         private FUNC_RESULT SoftwareVersionGetBase(ref string SoftwareVersion)
         {
@@ -245,11 +245,11 @@ namespace GSM.Core.Source.Device
             {
                 Thread.Sleep(Delay);
                 if (funcResult1 != FUNC_RESULT.SUCCESS) { funcResult1 = this.HardwareModelGetBase(ref HardwareModel); if (funcResult1 != FUNC_RESULT.SUCCESS && --resultCount <= 0) break; }
-                else if (this._runtimeConfig.EnableDoubleReadValidation) funcResult2 = this.HardwareModelGetBase(ref hardwareModel);
+                else if (this._configuration.Execution.EnableDoubleReadValidation) funcResult2 = this.HardwareModelGetBase(ref hardwareModel);
                 else break;
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult1 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref HardwareModel, hardwareModel, CommonDefinitions.STRING_INVALID);
+            return this.XXXExecuteReturn(this._configuration.Execution.EnableDoubleReadValidation, funcResult1, funcResult2, ref HardwareModel, hardwareModel, CommonDefinitions.STRING_INVALID);
         }
         private FUNC_RESULT HardwareModelGetBase(ref string HardwareModel)
         {
@@ -282,12 +282,12 @@ namespace GSM.Core.Source.Device
             {
                 Thread.Sleep(Delay);
                 if (funcResult1 != FUNC_RESULT.SUCCESS) { funcResult1 = this.GSMDateTimeGetBase(ref DateTime); if (funcResult1 != FUNC_RESULT.SUCCESS && --resultCount <= 0) break; }
-                else if (this._runtimeConfig.EnableDoubleReadValidation) funcResult2 = this.GSMDateTimeGetBase(ref dateTime);
+                else if (this._configuration.Execution.EnableDoubleReadValidation) funcResult2 = this.GSMDateTimeGetBase(ref dateTime);
                 else break;
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult1 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
             //dateTime2 = dateTime1 + x , because we read new data after delay and time increase
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref DateTime, DateTime, CommonDefinitions.STRING_INVALID);
+            return this.XXXExecuteReturn(this._configuration.Execution.EnableDoubleReadValidation, funcResult1, funcResult2, ref DateTime, DateTime, CommonDefinitions.STRING_INVALID);
         }
         private FUNC_RESULT GSMDateTimeGetBase(ref string GSMDateTime)
         {
@@ -371,11 +371,11 @@ namespace GSM.Core.Source.Device
             {
                 Thread.Sleep(Delay);
                 if (funcResult1 != FUNC_RESULT.SUCCESS) { funcResult1 = this.SimIDGetBase(ref SimID); if (funcResult1 != FUNC_RESULT.SUCCESS && --resultCount <= 0) break; }
-                else if (this._runtimeConfig.EnableDoubleReadValidation) funcResult2 = this.SimIDGetBase(ref simID);
+                else if (this._configuration.Execution.EnableDoubleReadValidation) funcResult2 = this.SimIDGetBase(ref simID);
                 else break;
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult1 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref SimID, simID, CommonDefinitions.STRING_INVALID);
+            return this.XXXExecuteReturn(this._configuration.Execution.EnableDoubleReadValidation, funcResult1, funcResult2, ref SimID, simID, CommonDefinitions.STRING_INVALID);
         }
         private FUNC_RESULT SimIDGetBase(ref string SimID)
         {
@@ -415,11 +415,11 @@ namespace GSM.Core.Source.Device
             {
                 Thread.Sleep(Delay);
                 if (funcResult1 != FUNC_RESULT.SUCCESS) { funcResult1 = this.NationalMobileIDGetBase(ref NationalMobileID); if (funcResult1 != FUNC_RESULT.SUCCESS && --resultCount <= 0) break; }
-                else if (this._runtimeConfig.EnableDoubleReadValidation) funcResult2 = this.NationalMobileIDGetBase(ref nationalMobileID);
+                else if (this._configuration.Execution.EnableDoubleReadValidation) funcResult2 = this.NationalMobileIDGetBase(ref nationalMobileID);
                 else break;
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult1 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref NationalMobileID, nationalMobileID, CommonDefinitions.STRING_INVALID);
+            return this.XXXExecuteReturn(this._configuration.Execution.EnableDoubleReadValidation, funcResult1, funcResult2, ref NationalMobileID, nationalMobileID, CommonDefinitions.STRING_INVALID);
         }
         private FUNC_RESULT NationalMobileIDGetBase(ref string NationalMobileID)
         {
@@ -460,11 +460,11 @@ namespace GSM.Core.Source.Device
             {
                 Thread.Sleep(Delay);
                 if (funcResult1 != FUNC_RESULT.SUCCESS) { funcResult1 = this.SimStatusGetBase(ref SimStatus); if (funcResult1 != FUNC_RESULT.SUCCESS && --resultCount <= 0) break; }
-                else if (this._runtimeConfig.EnableDoubleReadValidation) funcResult2 = this.SimStatusGetBase(ref simStatus);
+                else if (this._configuration.Execution.EnableDoubleReadValidation) funcResult2 = this.SimStatusGetBase(ref simStatus);
                 else break;
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult1 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref SimStatus, simStatus, CommonDefinitions.SIM_STATUS.IDENTITY_ERROR);
+            return this.XXXExecuteReturn(this._configuration.Execution.EnableDoubleReadValidation, funcResult1, funcResult2, ref SimStatus, simStatus, CommonDefinitions.SIM_STATUS.IDENTITY_ERROR);
         }
         private FUNC_RESULT SimStatusGetBase(ref CommonDefinitions.SIM_STATUS SimStatus)
         {
@@ -526,7 +526,7 @@ namespace GSM.Core.Source.Device
         private FUNC_RESULT SignalGetBaseCheck(FUNC_RESULT Result, int Signal)
         {
             if (Result != FUNC_RESULT.SUCCESS) return Result;
-            if (Signal < SIGNAL_MIN || Signal > SIGNAL_MAX || Signal < this._runtimeConfig.SignalMinAcceptableValue) { this.ErrorSet(ERROR_CODE.GSM_SIGNAL, "Signal = " + Signal); return FUNC_RESULT.FAIL; }
+            if (Signal < SIGNAL_MIN || Signal > SIGNAL_MAX || Signal < this._configuration.Network.SignalMinAcceptableValue) { this.ErrorSet(ERROR_CODE.GSM_SIGNAL, "Signal = " + Signal); return FUNC_RESULT.FAIL; }
             return FUNC_RESULT.SUCCESS;
         }
         //End : Siganl Get
@@ -547,11 +547,11 @@ namespace GSM.Core.Source.Device
             {
                 Thread.Sleep(Delay);
                 if (funcResult1 != FUNC_RESULT.SUCCESS) { funcResult1 = this.SMSCenterGetBase(ref SmsCenter); if (funcResult1 != FUNC_RESULT.SUCCESS && --resultCount <= 0) break; }
-                else if (this._runtimeConfig.EnableDoubleReadValidation) funcResult2 = this.SMSCenterGetBase(ref smsCenter);
+                else if (this._configuration.Execution.EnableDoubleReadValidation) funcResult2 = this.SMSCenterGetBase(ref smsCenter);
                 else break;
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult1 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref SmsCenter, smsCenter, CommonDefinitions.STRING_INVALID);
+            return this.XXXExecuteReturn(this._configuration.Execution.EnableDoubleReadValidation, funcResult1, funcResult2, ref SmsCenter, smsCenter, CommonDefinitions.STRING_INVALID);
         }
         private FUNC_RESULT SMSCenterGetBase(ref string SMSCenter)
         {
@@ -613,11 +613,11 @@ namespace GSM.Core.Source.Device
             {
                 Thread.Sleep(Delay);
                 if (funcResult1 != FUNC_RESULT.SUCCESS) funcResult1 = this.NetworkNameGetBase(ref NetworkName);
-                else if (this._runtimeConfig.EnableDoubleReadValidation) funcResult2 = this.NetworkNameGetBase(ref networkName);
+                else if (this._configuration.Execution.EnableDoubleReadValidation) funcResult2 = this.NetworkNameGetBase(ref networkName);
                 else break;
                 if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult1 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
             }
-            return this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, funcResult1, funcResult2, ref NetworkName, networkName, CommonDefinitions.STRING_INVALID);
+            return this.XXXExecuteReturn(this._configuration.Execution.EnableDoubleReadValidation, funcResult1, funcResult2, ref NetworkName, networkName, CommonDefinitions.STRING_INVALID);
         }
         private FUNC_RESULT NetworkNameGetBase(ref string NetworkName)
         {

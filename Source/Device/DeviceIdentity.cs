@@ -37,11 +37,11 @@ namespace GSM.Core.Source.Device
                     {
                         result1 = this.DeviceCountGetBase(ref DeviceCount); if (result1 != FUNC_RESULT.SUCCESS && --resultCount <= 0) break;
                     }
-                    else if (this._runtimeConfig.EnableDoubleReadValidation) result2 = this.DeviceCountGetBase(ref deviceCount);
+                    else if (this._configuration.Execution.EnableDoubleReadValidation) result2 = this.DeviceCountGetBase(ref deviceCount);
                     else break;
                     if (result1 == FUNC_RESULT.MAJOR_ERROR || result2 == FUNC_RESULT.MAJOR_ERROR) return result = FUNC_RESULT.MAJOR_ERROR;
                 }
-                return result = this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, result1, result2, ref DeviceCount, deviceCount, CommonDefinitions.NUMBER_INVALID);
+                return result = this.XXXExecuteReturn(this._configuration.Execution.EnableDoubleReadValidation, result1, result2, ref DeviceCount, deviceCount, CommonDefinitions.NUMBER_INVALID);
             }
             finally { this._logger.FuncEnd(result, deviceCount); }
         }
@@ -218,7 +218,7 @@ namespace GSM.Core.Source.Device
             try
             {
                 this._logger.FuncStart(nameof(this.DeviceNumberGetWorkflow), this.FuncType(nameof(this.DeviceNumberGetWorkflow)));
-                result = this.DeviceNumberGetExecute(result, !this._runtimeConfig.BufferCheck ? (int)TRY_COUNT.NORMAL : (int)TRY_COUNT.BUFFER_CHECK, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref DeviceNumber);
+                result = this.DeviceNumberGetExecute(result, !this._configuration.Buffer.BufferCheck ? (int)TRY_COUNT.NORMAL : (int)TRY_COUNT.BUFFER_CHECK, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref DeviceNumber);
                 this.XXXSetValue(result, DeviceNumber, CommonDefinitions.NUMBER_INVALID, ref DeviceNumber, ref this._runtime.Properties.USBInterface.DeviceNumber, InternalValueSet);
                 return result;
             }
@@ -231,10 +231,10 @@ namespace GSM.Core.Source.Device
             try
             {
                 this._logger.FuncStart(nameof(this.DeviceNumberGetExecute), this.FuncType(nameof(this.DeviceNumberGetExecute)));
-                if (!this._runtimeConfig.BufferCheck) return result = this.DeviceNumberGetExecuteNormal(loopCount, Delay, ref DeviceNumber);
+                if (!this._configuration.Buffer.BufferCheck) return result = this.DeviceNumberGetExecuteNormal(loopCount, Delay, ref DeviceNumber);
                 else return result = this.DeviceNumberGetExecuteBufferCheck(loopCount, Delay, ref DeviceNumber);
             }
-            finally { this._logger.FuncEnd(result, new { DeviceNumber, this._runtimeConfig.BufferCheck }); }
+            finally { this._logger.FuncEnd(result, new { DeviceNumber, this._configuration.Buffer.BufferCheck }); }
         }
         private FUNC_RESULT DeviceNumberGetExecuteNormal(int loopCount, int Delay, ref int DeviceNumber)
         {
@@ -247,11 +247,11 @@ namespace GSM.Core.Source.Device
                 {
                     Thread.Sleep(Delay);
                     if (result1 != FUNC_RESULT.SUCCESS) result1 = this.DeviceNumberGetBase(ref DeviceNumber);
-                    else if (this._runtimeConfig.EnableDoubleReadValidation) result2 = this.DeviceNumberGetBase(ref deviceNumber);
+                    else if (this._configuration.Execution.EnableDoubleReadValidation) result2 = this.DeviceNumberGetBase(ref deviceNumber);
                     else break;
                     if (result1 == FUNC_RESULT.MAJOR_ERROR || result2 == FUNC_RESULT.MAJOR_ERROR) return result = FUNC_RESULT.MAJOR_ERROR;
                 }
-                return result = this.XXXExecuteReturn(this._runtimeConfig.EnableDoubleReadValidation, result1, result2, ref DeviceNumber, deviceNumber, CommonDefinitions.NUMBER_INVALID);
+                return result = this.XXXExecuteReturn(this._configuration.Execution.EnableDoubleReadValidation, result1, result2, ref DeviceNumber, deviceNumber, CommonDefinitions.NUMBER_INVALID);
             }
             finally { this._logger.FuncEnd(result, new { DeviceNumber }); }
         }

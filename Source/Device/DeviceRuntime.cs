@@ -57,7 +57,7 @@ namespace GSM.Core.Source.Device
         //Busy Flag manager
         //Timeout
         private void TimeOutStart() => this._runtime.Execution.Timeout.TimeOutCounter = DateTime.Now;
-        private bool TimeOutEnd() => ((DateTime.Now - this._runtime.Execution.Timeout.TimeOutCounter).TotalMilliseconds >= this._runtimeConfig.TimeoutMaxMs) ? true : false;
+        private bool TimeOutEnd() => ((DateTime.Now - this._runtime.Execution.Timeout.TimeOutCounter).TotalMilliseconds >= this._configuration.Execution.TimeoutMaxMs) ? true : false;
         //End : Timeout
         //Internal Status
         private bool InternalStatusCheck(STATUS MinStatusNeed, string FuncName)

@@ -655,8 +655,8 @@ namespace GSM.Core.Source.Device
         private FUNC_RESULT BufferCheckTimeout(FUNC_RESULT Result, BUFFER_UPDATE_TYPE BufferUpdateType, long TimeoutMs)
         {
             if (Result == FUNC_RESULT.SUCCESS || Result == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.UNKNOWN;
-            if (TimeoutMs > this._runtimeConfig.TimeoutMaxMsBuffer)
-            { this._logger.LogWarning($"Timeout MAX = {this._runtimeConfig.TimeoutMaxMsBuffer} , Timeout = {TimeoutMs} , BufferType -> {BufferUpdateType}"); return FUNC_RESULT.FAIL; }
+            if (TimeoutMs > this._configuration.Execution.TimeoutMaxMsBuffer)
+            { this._logger.LogWarning($"Timeout MAX = {this._configuration.Execution.TimeoutMaxMsBuffer} , Timeout = {TimeoutMs} , BufferType -> {BufferUpdateType}"); return FUNC_RESULT.FAIL; }
             int timeoutLimit;
             if (!BufferCheckTimeoutMap.TryGetValue(BufferUpdateType, out timeoutLimit)) return FUNC_RESULT.UNKNOWN;
             if (TimeoutMs <= timeoutLimit) return FUNC_RESULT.SUCCESS;

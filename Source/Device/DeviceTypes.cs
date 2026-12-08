@@ -600,19 +600,19 @@ namespace GSM.Core.Source.Device
         }
         private sealed class ConfigurationNetwork
         {
-            // Network configuration values.
-            // Example: SignalMinAcceptableValue.
+            public int SignalMinAcceptableValue = 10;
         }
         private sealed class ConfigurationBuffer
         {
-            // Buffer processing configuration values.
-            // Example: BufferCheck.
+            public bool BufferCheck = true;
         }
         private sealed class ConfigurationExecution
         {
-            // Operation execution configuration values.
-            // Examples: TimeoutMaxMs, TimeoutCheck,
-            // EnableDoubleReadValidation, PowerONDoubleCheck.
+            public bool EnableDoubleReadValidation = false;
+            public bool TimeoutCheck = true;
+            public int TimeoutMaxMs = (int)BUFFER_TIME_OUT_MS.TIMEOUT_MAX_MS;
+            public int TimeoutMaxMsBuffer = (int)BUFFER_TIME_OUT_MS.TIMEOUT_MAX_MS;
+            public bool PowerONDoubleCheck = true;
         }
         private sealed class ConfigurationAutomation
         {
@@ -751,16 +751,6 @@ namespace GSM.Core.Source.Device
             }
         }
 
-        private sealed class DeviceRuntimeConfiguration
-        {
-            public bool BufferCheck = true;
-            public int SignalMinAcceptableValue = 10;
-            public bool EnableDoubleReadValidation = false;
-            public bool TimeoutCheck = true;
-            public int TimeoutMaxMs = (int)BUFFER_TIME_OUT_MS.TIMEOUT_MAX_MS;
-            public int TimeoutMaxMsBuffer = (int)BUFFER_TIME_OUT_MS.TIMEOUT_MAX_MS;
-            public bool PowerONDoubleCheck = true;
-        }
 
         private sealed class DeviceRuntimeWorkingConfiguration
         {
@@ -840,7 +830,6 @@ namespace GSM.Core.Source.Device
         //Fields
         //Variable
 
-        private DeviceRuntimeConfiguration _runtimeConfig = new DeviceRuntimeConfiguration();
 
         private DeviceRuntimeWorkingConfiguration _runtimeWorkingConfig = new DeviceRuntimeWorkingConfiguration();
         private DeviceRuntimeSmsSendConfiguration _runtimeSmsSendConfig = new DeviceRuntimeSmsSendConfiguration();

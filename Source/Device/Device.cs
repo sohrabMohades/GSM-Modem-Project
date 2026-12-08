@@ -444,8 +444,8 @@ namespace GSM.Core.Source.Device
         //Check condition
         public int SignalMinValue
         {
-            get => this._runtimeConfig.SignalMinAcceptableValue;
-            set => this._runtimeConfig.SignalMinAcceptableValue = (value >= SIGNAL_MIN && value <= SIGNAL_MAX) ? value : this._runtimeConfig.SignalMinAcceptableValue;
+            get => this._configuration.Network.SignalMinAcceptableValue;
+            set => this._configuration.Network.SignalMinAcceptableValue = (value >= SIGNAL_MIN && value <= SIGNAL_MAX) ? value : this._configuration.Network.SignalMinAcceptableValue;
         }
         //End : Check condition
         //End : Get
