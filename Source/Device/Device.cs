@@ -519,9 +519,9 @@ namespace GSM.Core.Source.Device
         }
         //Constructor Helper
         //Device Helper
-        private void XXXBaseSetValue<T>(FUNC_RESULT result, T successValue, T failValue, ref T target) { target = result == FUNC_RESULT.SUCCESS ? successValue : failValue; }
+        internal void XXXBaseSetValue<T>(FUNC_RESULT result, T successValue, T failValue, ref T target) { target = result == FUNC_RESULT.SUCCESS ? successValue : failValue; }
         private void XXXBaseSetValue(FUNC_RESULT resultFunc, bool inputResult, ref BOOL_TYPE outResult) { outResult = resultFunc == FUNC_RESULT.SUCCESS ? (inputResult ? BOOL_TYPE.TRUE : BOOL_TYPE.FALSE) : BOOL_TYPE.UNKNOWN; }
-        private void XXXSetValue<T>(FUNC_RESULT result, T successValue, T failValue, ref T outputValue, ref T internalValue, bool internalValueSet) { outputValue = result == FUNC_RESULT.SUCCESS ? successValue : failValue; if (internalValueSet) internalValue = outputValue; }
+        internal void XXXSetValue<T>(FUNC_RESULT result, T successValue, T failValue, ref T outputValue, ref T internalValue, bool internalValueSet) { outputValue = result == FUNC_RESULT.SUCCESS ? successValue : failValue; if (internalValueSet) internalValue = outputValue; }
         private void XXXSetValue<T>(T NewValue, ref T internalValue, bool internalValueSet) { if (internalValueSet) internalValue = NewValue; }
         private FUNC_RESULT XXXExecuteReturn<T>(bool DoubleCheck, FUNC_RESULT Result1, FUNC_RESULT Result2, ref T InputValue1, T InputValue2, T InvalidValue)
         {
@@ -535,7 +535,7 @@ namespace GSM.Core.Source.Device
         private bool XXXOutput(GSM_POWER_TYPE value) { return value == GSM_POWER_TYPE.ON; }
         //private BOOL_TYPE BoolType(FUNC_RESULT FuncResult, bool ResultBool) { if (FuncResult == FUNC_RESULT.SUCCESS && ResultBool) return BOOL_TYPE.TRUE; else return BOOL_TYPE.FALSE; }
         private GSM_POWER_TYPE BoolType(FUNC_RESULT FuncResult, bool ResultBool) { if (FuncResult == FUNC_RESULT.SUCCESS && ResultBool) return GSM_POWER_TYPE.ON; else return GSM_POWER_TYPE.OFF; }
-        private FUNC_TYPE FuncType(string FuncName)
+        internal FUNC_TYPE FuncType(string FuncName)
         {
             switch (FuncName)
             {
@@ -544,9 +544,9 @@ namespace GSM.Core.Source.Device
                 case nameof(this.DllLoadCheck):
                     return FUNC_TYPE.LOADER;
 
-                case nameof(this.BufferClearWorkflow):
-                case nameof(this.BufferLastIndexGetWorkflow):
-                case nameof(this.BufferMessageGetWorkflow):
+                case nameof(Buffer.BufferClearWorkflow):
+                case nameof(Buffer.BufferLastIndexGetWorkflow):
+                case nameof(Buffer.BufferMessageGetWorkflow):
                 case nameof(this.DeviceCountGetWorkflow):
                 case nameof(this.DeviceSelectByIndexWorkflow):
                 case nameof(this.DeviceSelectByDeviceNumberWorkflow):
@@ -554,9 +554,9 @@ namespace GSM.Core.Source.Device
                 case nameof(this.DeviceNumberSetWorkflow):
                     return FUNC_TYPE.WORKFLOW;
 
-                case nameof(this.BufferClearExecute):
-                case nameof(this.LastBufferIndexGetExecute):
-                case nameof(this.BufferMessageGetExecute):
+                case nameof(Buffer.BufferClearExecute):
+                case nameof(Buffer.LastBufferIndexGetExecute):
+                case nameof(Buffer.BufferMessageGetExecute):
                 case nameof(this.DeviceCountGetExecute):
                 case nameof(this.DeviceSelectByIndexExecute):
                 case nameof(this.DeviceSelectByDeviceNumberExecute):
@@ -566,9 +566,9 @@ namespace GSM.Core.Source.Device
                 case nameof(this.DeviceNumberSetExecute):
                     return FUNC_TYPE.WORKFLOW_SUB;
 
-                case nameof(this.BufferClearBase):
-                case nameof(this.BufferLastIndexGetBase):
-                case nameof(this.BufferMessageGetBase):
+                case nameof(Buffer.BufferClearBase):
+                case nameof(Buffer.BufferLastIndexGetBase):
+                case nameof(Buffer.BufferMessageGetBase):
                 case nameof(this.DeviceCountGetBase):
                 case nameof(this.DeviceSelectByIndexBase):
                 case nameof(this.DeviceSelectByDeviceNumberBase):
@@ -576,9 +576,9 @@ namespace GSM.Core.Source.Device
                 case nameof(this.DeviceNumberSetBase):
                     return FUNC_TYPE.BASE;
 
-                case nameof(this.BufferClearBaseDll):
-                case nameof(this.BufferLastIndexGetBaseDll):
-                case nameof(this.BufferMessageGetBaseDll):
+                case nameof(Buffer.BufferClearBaseDll):
+                case nameof(Buffer.BufferLastIndexGetBaseDll):
+                case nameof(Buffer.BufferMessageGetBaseDll):
                 case nameof(this.DeviceCountGetBaseDll):
                 case nameof(this.DeviceSelectByIndexBaseDll):
                 case nameof(this.DeviceSelectByDeviceNumberBaseDll):
@@ -586,18 +586,18 @@ namespace GSM.Core.Source.Device
                 case nameof(this.DeviceNumberSetBaseDll):
                     return FUNC_TYPE.BASE_DLL_CALL;
 
-                case nameof(this.BufferUpdate):
-                case nameof(this.BufferDataRemoveUnnecessary):
-                case nameof(this.BufferUpdateRawList):
-                case nameof(this.BufferUpdateRawListFill):
-                case nameof(this.BufferUpdateDataList):
+                case nameof(Buffer.BufferUpdate):
+                case nameof(Buffer.BufferDataRemoveUnnecessary):
+                case nameof(Buffer.BufferUpdateRawList):
+                case nameof(Buffer.BufferUpdateRawListFill):
+                case nameof(Buffer.BufferUpdateDataList):
                     return FUNC_TYPE.BUFFER_UPDATE;
 
-                case nameof(this.BufferAnalyzeMatchPattern):
-                case nameof(this.BufferAnalyzeMatch):
+                case nameof(Buffer.BufferAnalyzeMatchPattern):
+                case nameof(Buffer.BufferAnalyzeMatch):
                     return FUNC_TYPE.BUFFER_ANALYZE;
 
-                case nameof(this.BufferCheck):
+                case nameof(Buffer.BufferCheck):
                     return FUNC_TYPE.BUFFER_CHECK;
 
                 case nameof(this.DeviceIdentityComplexWorkflow):

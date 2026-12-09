@@ -346,7 +346,8 @@ namespace GSM.Core.Source.Device
         }
         private sealed class RuntimeStateGSM
         {
-            // Final evaluated state of the GSM modem.
+            public bool ModemStartup = false;
+            public bool ModemReady = false;
         }
         private sealed class RuntimeStateError
         {
@@ -412,6 +413,7 @@ namespace GSM.Core.Source.Device
         {
             public int SmsSendFailConsecutive = 0;
             public int TimeoutConsecutive = 0;
+            public bool NewInboxNotification = false;
         }
 
         // ============================================================================
@@ -661,9 +663,10 @@ namespace GSM.Core.Source.Device
         // ============================================================================
         private readonly DeviceRuntime _runtime = new DeviceRuntime();
         private readonly DeviceConfiguration _configuration = new DeviceConfiguration();
+        private readonly DeviceLifecycle _lifecycle = new DeviceLifecycle();
+        private Buffer _buffer;
         private ErrorTracer _errorTracer;
         private DeviceLogger _logger;
-        private readonly DeviceLifecycle _lifecycle = new DeviceLifecycle();
         private DllWrapper.ManshoorGsmDllWrapper _dllWrapper;
 
 
@@ -698,84 +701,6 @@ namespace GSM.Core.Source.Device
         }
         //End : Event definition
 
-        internal class BufferPattern
-        {
-            public BUFFER_PATTERN_MODE Mode { get; set; }
-            public List<BufferPatternItem> Items { get; set; } = new List<BufferPatternItem>();
-        }
-        internal class BufferPatternItem
-        {
-            public BUFFER_ACTION? Action { get; set; }
-            public BUFFER_ACTION_STATUS? Status { get; set; }
-        }
-        internal class BufferAnalyzeResult
-        {
-            public FUNC_RESULT Result { get; set; }
-            public BUFFER_OPERATION_RESULT OperationResult { get; set; }
-            public List<string> BufferResults { get; private set; }
-            public BufferAnalyzeResult()
-            {
-                this.Result = FUNC_RESULT.UNKNOWN;
-                this.OperationResult = BUFFER_OPERATION_RESULT.UNKNOWN;
-                this.BufferResults = new List<string>();
-            }
-        }
-        private sealed class DeviceRuntimeBuffer
-        {
-            public bool BufferNewData = false;
-            public int BufferLastIndex = CommonDefinitions.NUMBER_INVALID;
-            public string BufferMessage = CommonDefinitions.STRING_INVALID;             //only for singel read or test
-            public int BufferMessageLen = CommonDefinitions.NUMBER_INVALID;             //only for singel read or test
-            public DateTime BufferLastUpdate = DateTime.MinValue;
-            public DateTime BufferLastCheck = DateTime.MinValue;
-            public List<BufferRawData> BufferDataRaw = new List<BufferRawData>();       //RAW Message list, without any Analyze, ONLY REMOVE NULL string from this list
-            public List<BufferDataGroup> BufferDataGroup = new List<BufferDataGroup>(); //this list is Analyze of BufferDataRaw list
-            public bool NewInboxNotification = false;
-            public bool ModemStartup = false;
-            public bool ModemReady = false;
-            public List<string> NewInboxSlot = new List<string>();
-        }
-        private sealed class BufferRawData
-        {
-            public string Message = CommonDefinitions.STRING_INVALID;
-            public int MessageLen = CommonDefinitions.NUMBER_INVALID;
-            public DateTime ReceivedTime = DateTime.MinValue;
-        }
-        private sealed class BufferDataGroup
-        {
-            public BufferRawData BufferRawData = new BufferRawData();
-            public List<BufferData> BufferData = new List<BufferData>();
-        }
-        /*
-         * MessageAnalyzed = all string after pattern detection to end of detection
-         * List Detail = all variable in MessageAnalyzed
-         * sample :
-         * AT+CSQ
-         * +CSQ: 15,3
-         * OK
-         * After Analyze -> MessageAnalyzed = +CSQ: 15,3 / Detail[0] = "15" / Detail[1] = "3"
-        */
-        private sealed class BufferData
-        {
-            public BUFFER_ACTION Action = BUFFER_ACTION.UNKNOWN;
-            public BUFFER_ACTION_STATUS Status = BUFFER_ACTION_STATUS.UNKNOWN;
-            public string Message = CommonDefinitions.STRING_INVALID;
-            public List<string> Detail = new List<string>();
-            public DateTime ReceivedTime = DateTime.MinValue;
-        }
-
-        private DeviceRuntimeBuffer _runtimeBuffer = new DeviceRuntimeBuffer();
-
-
-        private static readonly Dictionary<BUFFER_UPDATE_TYPE, int> BufferCheckTimeoutMap = new Dictionary<BUFFER_UPDATE_TYPE, int>
-        {
-            { BUFFER_UPDATE_TYPE.DEVICE_NUMBER_GET, (int)BUFFER_TIME_OUT_MS.SHORT },
-            { BUFFER_UPDATE_TYPE.GSM_POWER_GET, (int)BUFFER_TIME_OUT_MS.SHORT },
-            { BUFFER_UPDATE_TYPE.GSM_POWER_SET, (int)BUFFER_TIME_OUT_MS.SHORT },
-            { BUFFER_UPDATE_TYPE.MODEM_STARTUP, (int)BUFFER_TIME_OUT_MS.MODEM_STARTUP },
-            { BUFFER_UPDATE_TYPE.MODEM_STARTUP_READY, (int)BUFFER_TIME_OUT_MS.MODEM_STARTUP },
-            { BUFFER_UPDATE_TYPE.MODEM_READY, (int)BUFFER_TIME_OUT_MS.MODEM_READY }
-        };
         //End : Variable
     }
 }

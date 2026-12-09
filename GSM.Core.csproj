@@ -245,10 +245,11 @@
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Source\Common\CommonDefinitions.cs" />
+    <Compile Include="Source\Device\Buffer\BufferTypes.cs" />
     <Compile Include="Source\Device\DeviceDefinitions.cs" />
     <Compile Include="Source\DeviceManager\DeviceManager.cs" />
     <Compile Include="Source\Device\Device.cs" />
-    <Compile Include="Source\Device\DeviceBuffer.cs" />
+    <Compile Include="Source\Device\Buffer\Buffer.cs" />
     <Compile Include="Source\Device\DeviceCommonOperations.cs" />
     <Compile Include="Source\Device\DeviceControllers.cs" />
     <Compile Include="Source\Device\DeviceGetOperations.cs" />

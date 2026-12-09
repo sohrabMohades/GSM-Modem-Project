@@ -43,7 +43,7 @@ namespace GSM.Core.Source.Device
             this._logger.LogError(this._runtime.State.Error.ErrorCode, this._runtime.State.Error.ErrorMessage, exception);
             return false;
         }
-        private bool ErrorSet(ERROR_CODE ErrorCode, string ErrorMessage)
+        internal bool ErrorSet(ERROR_CODE ErrorCode, string ErrorMessage)
         {
             this._runtime.State.Error.ErrorCode = ErrorCode;
             this._runtime.State.Error.ErrorMessage = ErrorMessage;
