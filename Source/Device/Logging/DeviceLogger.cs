@@ -543,6 +543,7 @@ namespace GSM.Core.Source.Device
             /// <summary>
             /// Represents an error record stored in the error history.
             /// </summary>
+            
             public class ErrorRecord
             {
                 /// <summary>
