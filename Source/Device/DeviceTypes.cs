@@ -665,7 +665,7 @@ namespace GSM.Core.Source.Device
         internal readonly DeviceConfiguration _configuration = new DeviceConfiguration();
         internal readonly DeviceLifecycle _lifecycle = new DeviceLifecycle();
 
-        internal readonly DllWrapper.ManshoorGsmDllWrapper _dllWrapper;
+        internal DllWrapper.ManshoorGsmDllWrapper _dllWrapper;
 
         internal readonly Logger _logger;
         internal readonly ErrorTracer _errorTracer;

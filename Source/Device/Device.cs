@@ -457,8 +457,7 @@ namespace GSM.Core.Source.Device
                 this._lifecycle._dllFileName = DllFileName;
                 this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, null);
                 this._errorManager.ErrorReset();
-                result = this.DllLoad();
-                if(result) this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, this._dllWrapper);
+                if (result = this.DllLoad()) this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, this._dllWrapper);
                 this.ConstructorStatusSet(result);
             }
             finally { this._logger.FuncEnd(this.FuncResult(result)); }
