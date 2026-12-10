@@ -25,17 +25,14 @@ namespace GSM.Core.Source.Device
             /// <returns>
             /// SUCCESS if the operation succeeds; otherwise, the corresponding failure result.
             /// </returns>
-            internal FUNC_RESULT BufferClearWorkflow(bool ApplyOperationDelay, bool InternalValueSet, DeviceLogger Logger, ManshoorGsmDllWrapper DllWrapper)
+            internal FUNC_RESULT BufferClear(bool ApplyOperationDelay, bool InternalValueSet, Logger Logger, ManshoorGsmDllWrapper DllWrapper)
             {
                 FUNC_RESULT result = FUNC_RESULT.SUCCESS;
                 try
                 {
-                    Logger.FuncStart(nameof(this.BufferClearWorkflow), FuncType(nameof(this.BufferClearWorkflow)));
+                    Logger.FuncStart(nameof(this.BufferClear), FUNC_TYPE.UNCLASSIFIED);
                     result = this.BufferClearExecute(result, ApplyOperationDelay ? (int)OPERATION_DELAY_MS.BUFFER_UPDATE : (int)OPERATION_DELAY_MS.NO_DELAY, Logger, DllWrapper);
-                    XXXSetValue(CommonDefinitions.NUMBER_INVALID, ref this._runtimeBuffer.Operation.BufferLastIndex, InternalValueSet);
-                    XXXSetValue(false, ref this._runtimeBuffer.Operation.BufferNewData, InternalValueSet);
-                    XXXSetValue(CommonDefinitions.STRING_INVALID, ref this._runtimeBuffer.Operation.BufferMessage, InternalValueSet);
-                    XXXSetValue(CommonDefinitions.NUMBER_INVALID, ref this._runtimeBuffer.Operation.BufferMessageLen, InternalValueSet);
+                    this.BufferClearSetValue(InternalValueSet);
                     return result;
                 }
                 finally { Logger.FuncEnd(result); }
@@ -46,28 +43,36 @@ namespace GSM.Core.Source.Device
             /// <param name="Result">The result of the previous operation.</param>
             /// <param name="Delay">The delay in milliseconds before execution.</param>
             /// <returns>The result of the buffer clear operation.</returns>
-            private FUNC_RESULT BufferClearExecute(FUNC_RESULT Result, int Delay, DeviceLogger Logger, ManshoorGsmDllWrapper DllWrapper)
+            private FUNC_RESULT BufferClearExecute(FUNC_RESULT Result, int Delay, Logger Logger, ManshoorGsmDllWrapper DllWrapper)
             {
                 if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT result = FUNC_RESULT.SUCCESS;
                 try
                 {
-                    Logger.FuncStart(nameof(this.BufferClearExecute), FuncType(nameof(this.BufferClearExecute)));
+                    Logger.FuncStart(nameof(this.BufferClearExecute), FUNC_TYPE.UNCLASSIFIED);
                     Thread.Sleep(Delay);
                     return result = this.BufferClearBase(Logger, DllWrapper);
                 }
                 finally { Logger.FuncEnd(result); }
             }
+            private void BufferClearSetValue(bool InternalValueSet)
+            {
+                if (!InternalValueSet) return;
+                this._runtimeBuffer.Operation.BufferLastIndex = CommonDefinitions.NUMBER_INVALID;
+                this._runtimeBuffer.Operation.BufferNewData = false;
+                this._runtimeBuffer.Operation.BufferMessage = CommonDefinitions.STRING_INVALID;
+                this._runtimeBuffer.Operation.BufferMessageLen = CommonDefinitions.NUMBER_INVALID;
+            }
             /// <summary>
             /// Performs the base-level modem buffer clear operation.
             /// </summary>
             /// <returns>The result of the buffer clear operation.</returns>
-            private FUNC_RESULT BufferClearBase(DeviceLogger Logger, ManshoorGsmDllWrapper DllWrapper)
+            private FUNC_RESULT BufferClearBase(Logger Logger, ManshoorGsmDllWrapper DllWrapper)
             {
                 FUNC_RESULT result = FUNC_RESULT.SUCCESS;
                 try
                 {
-                    Logger.FuncStart(nameof(this.BufferClearBase), FuncType(nameof(this.BufferClearBase)));
+                    Logger.FuncStart(nameof(this.BufferClearBase), FUNC_TYPE.UNCLASSIFIED);
                     return result = this.BufferClearBaseDll(result, Logger, DllWrapper);
                 }
                 finally { Logger.FuncEnd(result); }
@@ -77,13 +82,13 @@ namespace GSM.Core.Source.Device
             /// </summary>
             /// <param name="Result">The result of the previous operation.</param>
             /// <returns>The DLL operation result.</returns>
-            internal FUNC_RESULT BufferClearBaseDll(FUNC_RESULT Result, DeviceLogger Logger, ManshoorGsmDllWrapper DllWrapper)
+            private FUNC_RESULT BufferClearBaseDll(FUNC_RESULT Result, Logger Logger, ManshoorGsmDllWrapper DllWrapper)
             {
                 if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT result = FUNC_RESULT.SUCCESS;
                 try
                 {
-                    Logger.FuncStart(nameof(this.BufferClearBaseDll), FuncType(nameof(this.BufferClearBaseDll)));
+                    Logger.FuncStart(nameof(this.BufferClearBaseDll), FUNC_TYPE.UNCLASSIFIED);
                     DllWrapper.ClearBuffer();
                     return result = this.DllWrapperHasError();
                 }

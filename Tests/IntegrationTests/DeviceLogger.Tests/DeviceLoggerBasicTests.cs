@@ -15,11 +15,11 @@ namespace GSM.Core.Tests.IntegrationTests
     [TestClass]
     public class DeviceLoggerBasicTests
     {
-        private GsmDevice.DeviceLogger _logger;
+        private GsmDevice.Logger _logger;
         private GsmDevice.ErrorTracer _errorTracer;
 
         [TestInitialize]
-        public void TestInitialize() { this._logger = new GsmDevice.DeviceLogger(); this._errorTracer = new GsmDevice.ErrorTracer(); }
+        public void TestInitialize() { this._logger = new GsmDevice.Logger(); this._errorTracer = new GsmDevice.ErrorTracer(); }
 
         [TestCleanup]
         public void TestCleanup()
@@ -211,7 +211,7 @@ namespace GSM.Core.Tests.IntegrationTests
         // =========================================================
         private int GetFuncStackCount()
         {
-            FieldInfo field = typeof(GsmDevice.DeviceLogger).GetField("_funcContextStack", BindingFlags.Instance | BindingFlags.NonPublic);
+            FieldInfo field = typeof(GsmDevice.Logger).GetField("_funcContextStack", BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.IsNotNull(field, "_funcContextStack field was not found.");
             object stack = field.GetValue(this._logger);
             Assert.IsNotNull(stack);
@@ -344,13 +344,13 @@ namespace GSM.Core.Tests.IntegrationTests
     [TestClass]
     public class ReportExportTests
     {
-        private GsmDevice.DeviceLogger _logger;
+        private GsmDevice.Logger _logger;
         private GsmDevice.ErrorTracer _errorTracer;
 
         [TestInitialize]
         public void TestInitialize()
         {
-            this._logger = new GsmDevice.DeviceLogger();
+            this._logger = new GsmDevice.Logger();
             this._errorTracer = new GsmDevice.ErrorTracer();
             this.RecordTestErrors(5);
         }
@@ -454,23 +454,23 @@ namespace GSM.Core.Tests.IntegrationTests
         [TestMethod]
         public void Dispose_WithEmptyStack_ShouldComplete()
         {
-            GsmDevice.DeviceLogger logger = new GsmDevice.DeviceLogger();
+            GsmDevice.Logger logger = new GsmDevice.Logger();
             logger.Dispose();
         }
 
         [TestMethod]
         public void Dispose_WithActiveFunc_ShouldNotCompleteFuncAutomatically()
         {
-            GsmDevice.DeviceLogger logger = new GsmDevice.DeviceLogger();
+            GsmDevice.Logger logger = new GsmDevice.Logger();
             logger.FuncStart("ActiveFunction", GsmDevice.FUNC_TYPE.WORKFLOW);
             logger.Dispose();
             // The active Func must not be automatically completed or popped.
             Assert.AreEqual(1, this.GetFuncStackCount(logger));
         }
 
-        private int GetFuncStackCount(GsmDevice.DeviceLogger logger)
+        private int GetFuncStackCount(GsmDevice.Logger logger)
         {
-            System.Reflection.FieldInfo field = typeof(GsmDevice.DeviceLogger).GetField("_funcContextStack", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            System.Reflection.FieldInfo field = typeof(GsmDevice.Logger).GetField("_funcContextStack", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
             Assert.IsNotNull(field);
             System.Collections.ICollection stack = (System.Collections.ICollection)field.GetValue(logger);
             return stack.Count;

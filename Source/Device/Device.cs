@@ -1,4 +1,5 @@
 ﻿using GSM.Core.Source.Common;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
 
@@ -435,12 +436,6 @@ namespace GSM.Core.Source.Device
         //Get Operations
         public bool NewInboxAlarm { get => this._configuration.Inbox.NewInboxAlarm; }
         //End : Get Operations
-        //Buffer Manage
-        public bool BufferNewMessage { get => this._runtimeBuffer.BufferNewData; }
-        public int BufferLastIndex { get => this._runtimeBuffer.BufferLastIndex; }
-        public string BufferMessage { get => this._runtimeBuffer.BufferMessage; }
-        public int BufferMessageLength { get => this._runtimeBuffer.BufferMessageLen; }
-        //End : Buffer Manage
         //Check condition
         public int SignalMinValue
         {
@@ -457,11 +452,13 @@ namespace GSM.Core.Source.Device
             try
             {
                 this._errorTracer = new ErrorTracer();
-                this._logger = new DeviceLogger();
-                this._logger.FuncStart("Constructor", this.FuncType("Constructor"));
+                this._logger = new Logger();
+                this._logger.FuncStart("Constructor", FUNC_TYPE.UNCLASSIFIED);
                 this._lifecycle._dllFileName = DllFileName;
-                this.ErrorReset();
+                this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, null);
+                this._errorManager.ErrorReset();
                 result = this.DllLoad();
+                if(result) this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, this._dllWrapper);
                 this.ConstructorStatusSet(result);
             }
             finally { this._logger.FuncEnd(this.FuncResult(result)); }
@@ -473,13 +470,7 @@ namespace GSM.Core.Source.Device
         public void Dispose() { Dispose(true); GC.SuppressFinalize(this); }
         protected virtual void Dispose(bool disposing)
         {
-            if (this._lifecycle._disposed) return;
-            if (disposing)
-            {
-                if (this._dllWrapper != null) { this._dllWrapper.Dispose(); this._dllWrapper = null; }
-                if (this._logger != null) { this._logger.Dispose(); this._logger = null; }
-                if (this._errorTracer != null) this._errorTracer = null;
-            }
+            if (disposing && !this._lifecycle._disposed) { if (this._dllWrapper != null) this._dllWrapper.Dispose(); if (this._logger != null) this._logger.Dispose(); }
             this._lifecycle._disposed = true;
         }
         //End : Deconstructor
@@ -491,12 +482,11 @@ namespace GSM.Core.Source.Device
             bool result = false;
             try
             {
-                this._logger.FuncStart(nameof(this.DllLoad), this.FuncType(nameof(this.DllLoad)));
+                this._logger.FuncStart(nameof(this.DllLoad), FUNC_TYPE.UNCLASSIFIED);
                 this._dllWrapper = new DllWrapper.ManshoorGsmDllWrapper(this._lifecycle._dllFileName);
-                result = this.DllLoadCheck();
-                return result;
+                return result = this.DllLoadCheck();
             }
-            catch (Exception ex) { result = false; return DllWrapperErrorCheckSetValue($"Device Constructor Error : {ex.Message}", ex); }
+            catch (Exception ex) { return result = this._errorManager.ErrorSet(ERROR_CODE.DLL_WRAPPER, $"Device Constructor Error : {ex.Message}", ex); }
             finally { this._logger.FuncEnd(this.FuncResult(result)); }
         }
         private bool DllLoadCheck()
@@ -504,12 +494,11 @@ namespace GSM.Core.Source.Device
             bool result = false;
             try
             {
-                this._logger.FuncStart(nameof(this.DllLoadCheck), this.FuncType(nameof(this.DllLoadCheck)));
-                if (this._dllWrapper.ErrorCode == DllWrapper.ERROR_CODE.NO_ERROR) result = true;
-                else result = DllWrapperErrorCheckSetValue("DllWrapper ErrorCode = " + this._dllWrapper.ErrorCode.ToString() + " - ErrorMessage = " + this._dllWrapper.ErrorMessage);
-                return result;
+                this._logger.FuncStart(nameof(this.DllLoadCheck), FUNC_TYPE.UNCLASSIFIED);
+                if (this._dllWrapper.ErrorCode == DllWrapper.ERROR_CODE.NO_ERROR) return result = true;
+                else return result = this._errorManager.ErrorSet(ERROR_CODE.DLL_WRAPPER, $"DllWrapper ErrorCode = {this._dllWrapper.ErrorCode.ToString()} - ErrorMessage = {this._dllWrapper.ErrorMessage}");
             }
-            catch (Exception ex) { result = false; return DllWrapperErrorCheckSetValue($"Device Constructor Error : {ex.Message}", ex); }
+            catch (Exception ex) {return result = this._errorManager.ErrorSet(ERROR_CODE.DLL_WRAPPER, $"Device Constructor Error : {ex.Message}", ex); }
             finally { this._logger.FuncEnd(this.FuncResult(result)); }
         }
         private void ConstructorStatusSet(bool Result)
@@ -535,6 +524,9 @@ namespace GSM.Core.Source.Device
         private bool XXXOutput(GSM_POWER_TYPE value) { return value == GSM_POWER_TYPE.ON; }
         //private BOOL_TYPE BoolType(FUNC_RESULT FuncResult, bool ResultBool) { if (FuncResult == FUNC_RESULT.SUCCESS && ResultBool) return BOOL_TYPE.TRUE; else return BOOL_TYPE.FALSE; }
         private GSM_POWER_TYPE BoolType(FUNC_RESULT FuncResult, bool ResultBool) { if (FuncResult == FUNC_RESULT.SUCCESS && ResultBool) return GSM_POWER_TYPE.ON; else return GSM_POWER_TYPE.OFF; }
+        private FUNC_RESULT FuncResult(bool Result) => Result ? FUNC_RESULT.SUCCESS : FUNC_RESULT.FAIL;
+        /*
+        //---------------- this function must reviewed and updated
         internal FUNC_TYPE FuncType(string FuncName)
         {
             switch (FuncName)
@@ -608,7 +600,7 @@ namespace GSM.Core.Source.Device
                     return FUNC_TYPE.UNCLASSIFIED;
             }
         }
-        private FUNC_RESULT FuncResult(bool Result) => Result ? FUNC_RESULT.SUCCESS : FUNC_RESULT.FAIL;
+        */
         //End : Device Helper
         //End : Helper
     }

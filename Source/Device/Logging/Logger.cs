@@ -16,7 +16,7 @@ namespace GSM.Core.Source.Device
         /// Central logger for Device operations
         /// Provides structured logging with Serilog
         /// </summary>
-        internal class DeviceLogger : IDisposable
+        internal class Logger : IDisposable
         {
             private bool _constructor = false;
             private readonly string _logId;
@@ -123,7 +123,7 @@ namespace GSM.Core.Source.Device
             /// Initializes a new DeviceLogger with a unique LogId.
             /// Creates and configures the Serilog logger.
             /// </summary>
-            internal DeviceLogger()
+            internal Logger()
             {
                 try
                 {

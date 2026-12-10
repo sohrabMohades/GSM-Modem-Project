@@ -10,47 +10,6 @@ namespace GSM.Core.Source.Device
 {
     public partial class Device : IDisposable
     {
-        //Error Manager
-        private void ErrorReset() { this._runtime.State.Error.ErrorCode = ERROR_CODE.NO_ERROR; this._runtime.State.Error.ErrorMessage = string.Empty; }
-        private FUNC_RESULT DllWrapperHasError(FUNC_RESULT funcResult)
-        {
-            try
-            {
-                if (this._dllWrapper.ErrorCode == DllWrapper.ERROR_CODE.NO_ERROR) return funcResult;
-                else { this.DllWrapperErrorCheckSetValue(this._dllWrapper.ErrorMessage); return FUNC_RESULT.MAJOR_ERROR; }
-            }
-            catch (Exception ex)
-            {
-                this.DllWrapperErrorCheckSetValue(ex.Message); return FUNC_RESULT.MAJOR_ERROR;
-            }
-        }
-        private FUNC_RESULT DllWrapperHasError()
-        {
-            try
-            {
-                if (this._dllWrapper.ErrorCode == DllWrapper.ERROR_CODE.NO_ERROR) return FUNC_RESULT.SUCCESS;
-                else { this.DllWrapperErrorCheckSetValue(this._dllWrapper.ErrorMessage); return FUNC_RESULT.MAJOR_ERROR; }
-            }
-            catch (Exception ex)
-            {
-                this.DllWrapperErrorCheckSetValue(ex.Message); return FUNC_RESULT.MAJOR_ERROR;
-            }
-        }
-        private bool DllWrapperErrorCheckSetValue(string error, Exception exception = null)
-        {
-            this._runtime.State.Error.ErrorCode = ERROR_CODE.DLL_WRAPPER;
-            this._runtime.State.Error.ErrorMessage = error;
-            this._logger.LogError(this._runtime.State.Error.ErrorCode, this._runtime.State.Error.ErrorMessage, exception);
-            return false;
-        }
-        internal bool ErrorSet(ERROR_CODE ErrorCode, string ErrorMessage)
-        {
-            this._runtime.State.Error.ErrorCode = ErrorCode;
-            this._runtime.State.Error.ErrorMessage = ErrorMessage;
-            this._logger.LogError(this._runtime.State.Error.ErrorCode, this._runtime.State.Error.ErrorMessage);
-            return false;
-        }
-        //Error Manager
         //Busy Flag manager
         private bool TrySetBusy() { return Interlocked.CompareExchange(ref this._runtime.State.Device.Busy, 1, 0) == 0; }
         private void DeviceBusyDeactive() => Interlocked.Exchange(ref this._runtime.State.Device.Busy, 0); 

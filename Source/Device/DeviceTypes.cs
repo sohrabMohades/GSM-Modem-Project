@@ -304,7 +304,7 @@ namespace GSM.Core.Source.Device
         //================================================================================
         //DEVICE RUNTIME
         //================================================================================
-        private sealed class DeviceRuntime
+        internal sealed class DeviceRuntime
         {
             // Evaluated current conditions of the Device.
             public readonly RuntimeState State = new RuntimeState();
@@ -324,7 +324,7 @@ namespace GSM.Core.Source.Device
         // RUNTIME.STATE
         // Contains evaluated current conditions, not raw modem data.
         // ============================================================================
-        private sealed class RuntimeState
+        internal sealed class RuntimeState
         {
             // General Device operating condition.
             public readonly RuntimeStateDevice Device = new RuntimeStateDevice();
@@ -339,30 +339,30 @@ namespace GSM.Core.Source.Device
             // Evaluated mobile Network condition.
             public readonly RuntimeStateNetwork Network = new RuntimeStateNetwork();
         }
-        private sealed class RuntimeStateDevice
+        internal sealed class RuntimeStateDevice
         {
             public STATUS Status = STATUS.INVALID;
             public int Busy = 0;
         }
-        private sealed class RuntimeStateGSM
+        internal sealed class RuntimeStateGSM
         {
             public bool ModemStartup = false;
             public bool ModemReady = false;
         }
-        private sealed class RuntimeStateError
+        internal sealed class RuntimeStateError
         {
             public ERROR_CODE ErrorCode = ERROR_CODE.NO_ERROR;
             public string ErrorMessage = string.Empty;
         }
-        private sealed class RuntimeStateRecovery
+        internal sealed class RuntimeStateRecovery
         {
             // Current recovery state and result.
         }
-        private sealed class RuntimeStateSIM
+        internal sealed class RuntimeStateSIM
         {
             // Final evaluated state of the SIM card.
         }
-        private sealed class RuntimeStateNetwork
+        internal sealed class RuntimeStateNetwork
         {
             // Final evaluated state of the mobile Network.
         }
@@ -377,7 +377,7 @@ namespace GSM.Core.Source.Device
         // 3. Do not duplicate Properties here only because they are used in decisions.
         // 4. Store derived operational indicators here when needed.
         // ============================================================================
-        private sealed class RuntimeFlags
+        internal sealed class RuntimeFlags
         {
             // Modem indicators detected from modem responses or Buffer data.
             public readonly RuntimeFlagsGSM GSM = new RuntimeFlagsGSM();
@@ -390,26 +390,26 @@ namespace GSM.Core.Source.Device
             // General operational indicators and counters.
             public readonly RuntimeFlagsGeneral General = new RuntimeFlagsGeneral();
         }
-        private sealed class RuntimeFlagsGSM
+        internal sealed class RuntimeFlagsGSM
         {
             // Modem indicators extracted from Buffer data.
             // Examples: ModemStartup, ModemReady, ModemATE.
         }
-        private sealed class RuntimeFlagsRefresh
+        internal sealed class RuntimeFlagsRefresh
         {
             public int RefreshFailConsecutive = 0;
             public bool NeedRefresh = false;
         }
-        private sealed class RuntimeFlagsSIM
+        internal sealed class RuntimeFlagsSIM
         {
             public bool NeedSimChange = false;
             public bool LowCredit = false;
         }
-        private sealed class RuntimeFlagsNetwork
+        internal sealed class RuntimeFlagsNetwork
         {
             // Network-related operational indicators.
         }
-        private sealed class RuntimeFlagsGeneral
+        internal sealed class RuntimeFlagsGeneral
         {
             public int SmsSendFailConsecutive = 0;
             public int TimeoutConsecutive = 0;
@@ -421,21 +421,21 @@ namespace GSM.Core.Source.Device
         // Contains historical and statistical information.
         // These values describe past events and accumulated results.
         // ============================================================================
-        private sealed class RuntimeInfo
+        internal sealed class RuntimeInfo
         {
             // Total and historical operation counters.
             public readonly RuntimeInfoCounters Counters = new RuntimeInfoCounters();
             // Timestamps of important Device events.
             public readonly RuntimeInfoTimestamps Timestamps = new RuntimeInfoTimestamps();
         }
-        private sealed class RuntimeInfoCounters
+        internal sealed class RuntimeInfoCounters
         {
             public int RefreshFailTotal = 0;
             public int SmsSendFailTotal = 0;
             public int SmsSendSuccessTotal = 0;
             public int TimeoutTotal = 0;
         }
-        private sealed class RuntimeInfoTimestamps
+        internal sealed class RuntimeInfoTimestamps
         {
             public DateTime LastRefreshTime = DateTime.MinValue;
             public DateTime LastSmsSendTime = DateTime.MinValue;
@@ -448,7 +448,7 @@ namespace GSM.Core.Source.Device
         // RUNTIME.EXECUTION
         // Contains information about operation execution and its lifecycle.
         // ============================================================================
-        private sealed class RuntimeExecution
+        internal sealed class RuntimeExecution
         {
             // Information about the operation currently being executed.
             public readonly RuntimeExecutionOperation CurrentOperation = new RuntimeExecutionOperation();
@@ -457,13 +457,13 @@ namespace GSM.Core.Source.Device
             // Timeout-related execution data.
             public readonly RuntimeExecutionTimeout Timeout = new RuntimeExecutionTimeout();
         }
-        private sealed class RuntimeExecutionOperation
+        internal sealed class RuntimeExecutionOperation
         {
             public DEVICE_OPERATION Operation = DEVICE_OPERATION.UNKNOWN;
             public FUNC_RESULT OperationResult = FUNC_RESULT.UNKNOWN;
             public DateTime OperationTime = DateTime.MinValue;
         }
-        private sealed class RuntimeExecutionTimeout
+        internal sealed class RuntimeExecutionTimeout
         {
             public DateTime TimeOutCounter = DateTime.MinValue;
         }
@@ -479,7 +479,7 @@ namespace GSM.Core.Source.Device
         // 4. Derived operational indicators belong in Flags, not duplicated here.
         // 5. Consider data validity and freshness before using a Property.
         // ============================================================================
-        private sealed class RuntimeProperties
+        internal sealed class RuntimeProperties
         {
             // USB identity and connection-related data.
             public readonly RuntimePropertiesUSBInterface USBInterface = new RuntimePropertiesUSBInterface();
@@ -492,13 +492,13 @@ namespace GSM.Core.Source.Device
             // Inbox-related data obtained from the modem.
             public readonly RuntimePropertiesInbox Inbox = new RuntimePropertiesInbox();
         }
-        private sealed class RuntimePropertiesUSBInterface
+        internal sealed class RuntimePropertiesUSBInterface
         {
             public int DeviceCount = CommonDefinitions.NUMBER_INVALID;
             public int DeviceIndex = CommonDefinitions.NUMBER_INVALID;
             public int DeviceNumber = CommonDefinitions.NUMBER_INVALID;
         }
-        private sealed class RuntimePropertiesHardware
+        internal sealed class RuntimePropertiesHardware
         {
             public string IMEI = CommonDefinitions.STRING_INVALID;
             public string SoftwareVersion = CommonDefinitions.STRING_INVALID;
@@ -507,7 +507,7 @@ namespace GSM.Core.Source.Device
             public GSM_STATUS GsmIsConnect = GSM_STATUS.UNKNOWN;
             public string GsmDateTime = CommonDefinitions.STRING_INVALID;
         }
-        private sealed class RuntimePropertiesSIM
+        internal sealed class RuntimePropertiesSIM
         {
             public CommonDefinitions.SIM_STATUS SIMStatus = CommonDefinitions.SIM_STATUS.UNKHOWN;
             public string SIMID = CommonDefinitions.STRING_INVALID;
@@ -515,13 +515,13 @@ namespace GSM.Core.Source.Device
             public string MobileNumber = CommonDefinitions.STRING_INVALID;
             public decimal RemainBalance = CommonDefinitions.NUMBER_INVALID;
         }
-        private sealed class RuntimePropertiesNetwork
+        internal sealed class RuntimePropertiesNetwork
         {
             public int ModemSignal = CommonDefinitions.NUMBER_INVALID;
             public string NetworkName = CommonDefinitions.STRING_INVALID;
             public string SMSCenter = CommonDefinitions.STRING_INVALID;
         }
-        private sealed class RuntimePropertiesInbox
+        internal sealed class RuntimePropertiesInbox
         {
             public int TotalSpace = CommonDefinitions.NUMBER_INVALID;
             public int SMSNumber = CommonDefinitions.NUMBER_INVALID;
@@ -537,7 +537,7 @@ namespace GSM.Core.Source.Device
         // 3. Do not store derived modem indicators here; they belong in Flags.
         // 4. Keep Buffer processing status separate from GSM State.
         // ============================================================================
-        private sealed class RuntimeBuffer
+        internal sealed class RuntimeBuffer
         {
             // Original data collected from the modem Buffer.
             public readonly RuntimeBufferRawData RawData = new RuntimeBufferRawData();
@@ -546,15 +546,15 @@ namespace GSM.Core.Source.Device
             // Current Buffer processing status and related runtime information.
             public readonly RuntimeBufferStatus Status = new RuntimeBufferStatus();
         }
-        private sealed class RuntimeBufferRawData
+        internal sealed class RuntimeBufferRawData
         {
             // Original raw modem Buffer messages.
         }
-        private sealed class RuntimeBufferAnalyzedData
+        internal sealed class RuntimeBufferAnalyzedData
         {
             // Analyzed Buffer messages and processing results.
         }
-        private sealed class RuntimeBufferStatus
+        internal sealed class RuntimeBufferStatus
         {
             // Buffer update and processing status.
         }
@@ -569,7 +569,7 @@ namespace GSM.Core.Source.Device
         // 3. DeviceManager may provide or update values through Device methods.
         // 4. Do not store temporary operation results or historical data here.
         // ============================================================================
-        private sealed class DeviceConfiguration
+        internal sealed class DeviceConfiguration
         {
             // General Device settings.
             public readonly ConfigurationGeneral General = new ConfigurationGeneral();
@@ -592,44 +592,44 @@ namespace GSM.Core.Source.Device
             // SIM-related settings.
             public readonly ConfigurationSIM SIM = new ConfigurationSIM();
         }
-        private sealed class ConfigurationGeneral
+        internal sealed class ConfigurationGeneral
         {
             // General Device configuration values.
         }
-        private sealed class ConfigurationHardware
+        internal sealed class ConfigurationHardware
         {
             // Hardware-related configuration values.
         }
-        private sealed class ConfigurationNetwork
+        internal sealed class ConfigurationNetwork
         {
             public int SignalMinAcceptableValue = 10;
         }
-        private sealed class ConfigurationBuffer
+        internal sealed class ConfigurationBuffer
         {
             public bool BufferCheck = true;
             public int TimeoutMaxMsBuffer = (int)BUFFER_TIME_OUT_MS.TIMEOUT_MAX_MS;
             public bool BufferAutoUpdate = true;
         }
-        private sealed class ConfigurationExecution
+        internal sealed class ConfigurationExecution
         {
             public bool EnableDoubleReadValidation = false;
             public bool TimeoutCheck = true;
             public int TimeoutMaxMs = (int)BUFFER_TIME_OUT_MS.TIMEOUT_MAX_MS;
             public bool PowerONDoubleCheck = true;
         }
-        private sealed class ConfigurationAutomation
+        internal sealed class ConfigurationAutomation
         {
             public bool AutoRefreshEnabled = true;
             public bool AutoSmsSendEnabled = true;
             public bool AutoInboxEnabled = true;
         }
-        private sealed class ConfigurationCommunication
+        internal sealed class ConfigurationCommunication
         {
             public int AtCommandDelay = AT_COMMAND_DELAY_INVALID;
             public CommonDefinitions.SMS_TYPE SmsType = CommonDefinitions.SMS_TYPE.UNKHOWN;
             public CommonDefinitions.SMS_CHAR_MODE SmsCharMode = CommonDefinitions.SMS_CHAR_MODE.UNKHOWN;
         }
-        private sealed class ConfigurationSMS
+        internal sealed class ConfigurationSMS
         {
             public bool DeliveryReport = SMS_SEND_DELIVERY_REPORT_DEFAULT;
             public int SendInterval = SMS_SEND_SEND_INTERVAL_DEFAULT;
@@ -638,11 +638,11 @@ namespace GSM.Core.Source.Device
             public int SmsReference = SMS_SEND_REFERENCE_DEFAULT;
             public string CountryCode = SMS_SEND_COUNTRY_CODE_DEFAULT;
         }
-        private sealed class ConfigurationInbox
+        internal sealed class ConfigurationInbox
         {
             public bool NewInboxAlarm = false;
         }
-        private sealed class ConfigurationSIM
+        internal sealed class ConfigurationSIM
         {
             // SIM-related configuration values.
             // Example: MinAcceptableBalance.
@@ -651,7 +651,7 @@ namespace GSM.Core.Source.Device
         // ============================================================================
         // Manages Device initialization, DLL loading, and disposal lifecycle.
         // ============================================================================
-        private sealed class DeviceLifecycle
+        internal sealed class DeviceLifecycle
         {
             public string _dllFileName;
             public bool _disposed;
@@ -661,14 +661,16 @@ namespace GSM.Core.Source.Device
         // DEVICE DATA INSTANCES
         // One Runtime and one Configuration instance belong to each Device.
         // ============================================================================
-        private readonly DeviceRuntime _runtime = new DeviceRuntime();
-        private readonly DeviceConfiguration _configuration = new DeviceConfiguration();
-        private readonly DeviceLifecycle _lifecycle = new DeviceLifecycle();
-        private Buffer _buffer;
-        private ErrorTracer _errorTracer;
-        private DeviceLogger _logger;
-        private DllWrapper.ManshoorGsmDllWrapper _dllWrapper;
+        internal readonly DeviceRuntime _runtime = new DeviceRuntime();
+        internal readonly DeviceConfiguration _configuration = new DeviceConfiguration();
+        internal readonly DeviceLifecycle _lifecycle = new DeviceLifecycle();
 
+        internal readonly DllWrapper.ManshoorGsmDllWrapper _dllWrapper;
+
+        internal readonly Logger _logger;
+        internal readonly ErrorTracer _errorTracer;
+        internal readonly Buffer _buffer;
+        internal readonly ErrorManager _errorManager;
 
 
 
