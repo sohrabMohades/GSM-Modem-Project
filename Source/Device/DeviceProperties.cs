@@ -821,6 +821,7 @@ namespace GSM.Core.Source.Device
                 return true;
             else return false;
         }
+        private GSM_POWER_TYPE BoolType(FUNC_RESULT FuncResult, bool ResultBool) { if (FuncResult == FUNC_RESULT.SUCCESS && ResultBool) return GSM_POWER_TYPE.ON; else return GSM_POWER_TYPE.OFF; }
         //End : Helper
 
     }
