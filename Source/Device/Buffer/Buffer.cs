@@ -450,10 +450,9 @@ namespace GSM.Core.Source.Device
                     for (bufferDataIndex = 0; bufferDataIndex < this._runtimeBuffer.Data.Count; bufferDataIndex++)
                     {
                         if (this._runtimeBuffer.Data[bufferDataIndex].AnalysisStatus != BUFFER_ANALYSIS_STATUS.PENDING) continue;
-                        try { this._runtimeBuffer.BufferDataGroup.Add(StringAnalyzer.BufferAnalyzeRawMessage(this._runtimeBuffer.BufferDataRaw[i])); result = FUNC_RESULT.SUCCESS; }
-                        catch { this._logger.LogWarning(this._runtimeBuffer.BufferDataRaw[i]); }
+                        try { Buffer.StringAnalyzer.BufferAnalyzeRawMessage(this._runtimeBuffer.Data[bufferDataIndex]); result = FUNC_RESULT.SUCCESS; }
+                        catch { this._logger.LogWarning(this._runtimeBuffer.Data[bufferDataIndex]); }
                     }
-                    this._runtimeBuffer.BufferDataRaw.Clear();
                     return result;
                 }
                 finally { this._logger.FuncEnd(result); }
@@ -520,7 +519,7 @@ namespace GSM.Core.Source.Device
             internal FUNC_RESULT BufferAnalyzeMatchCheck(List<BufferPattern> Patterns)
             {
                 if (Patterns == null || Patterns.Count == 0)
-                { ErrorSet(ERROR_CODE.BUFFER_ANALYZE_PATTERN, Patterns == null ? "Pattern = NULL" : "Patterns.Count = 0"); return FUNC_RESULT.MAJOR_ERROR; }
+                { this._errorManager.ErrorSet(ERROR_CODE.BUFFER_ANALYZE_PATTERN, Patterns == null ? "Pattern = NULL" : "Patterns.Count = 0"); return FUNC_RESULT.MAJOR_ERROR; }
                 return FUNC_RESULT.SUCCESS;
             }
             /// <summary>
@@ -543,10 +542,10 @@ namespace GSM.Core.Source.Device
                     this._logger.FuncStart(nameof(this.BufferAnalyzeMatchPattern), FUNC_TYPE.UNCLASSIFIED);
                     if ((result = this.BufferAnalyzeMatchPatternCheck(Pattern)) != FUNC_RESULT.SUCCESS) return result;
                     // Analyze all buffer records as one continuous sequence.
-                    foreach (BufferData bufferData in this._runtimeBuffer.BufferDataGroup.Where(group => group?.BufferData != null).SelectMany(group => group.BufferData).Where
-                                                                                                                (data => data != null && data.ReceivedTime >= AnalyzeStartTime))
+                    foreach (BufferDataItem bufferDataItem in this._runtimeBuffer.Data.Where(data => (data.AnalysisStatus == BUFFER_ANALYSIS_STATUS.COMPLETED || data.AnalysisStatus == BUFFER_ANALYSIS_STATUS.FAILED) &&
+                             data.ReceivedTime >= AnalyzeStartTime).SelectMany(data => data.Items))
                     {
-                        matchResult = this.BufferAnalyzeMatchPatternItem(bufferData, Pattern.Items[patternIndex]);
+                        matchResult = this.BufferAnalyzeMatchPatternItem(bufferDataItem, Pattern.Items[patternIndex]);
                         if (matchResult == FUNC_RESULT.SUCCESS)
                         {
                             patternIndex++;
@@ -557,16 +556,16 @@ namespace GSM.Core.Source.Device
                         {
                             case BUFFER_PATTERN_MODE.STRICT: break;
 
-                            case BUFFER_PATTERN_MODE.NULL_ALLOWED: if (bufferData.Action == BUFFER_ACTION.NULL) continue; break;
+                            case BUFFER_PATTERN_MODE.NULL_ALLOWED: if (bufferDataItem.Action == BUFFER_ACTION.NULL) continue; break;
 
                             case BUFFER_PATTERN_MODE.FLEXIBLE:
-                                matchResult = this.BufferAnalyzeMatchPatternItem(bufferData, Pattern.Items[0]);
+                                matchResult = this.BufferAnalyzeMatchPatternItem(bufferDataItem, Pattern.Items[0]);
                                 if (matchResult == FUNC_RESULT.SUCCESS)
                                 { patternIndex = 1; if (patternIndex == Pattern.Items.Count) return result = FUNC_RESULT.SUCCESS; }
                                 continue;
                         }
                         patternIndex = 0;
-                        matchResult = this.BufferAnalyzeMatchPatternItem(bufferData, Pattern.Items[0]);
+                        matchResult = this.BufferAnalyzeMatchPatternItem(bufferDataItem, Pattern.Items[0]);
                         if (matchResult == FUNC_RESULT.SUCCESS)
                         { patternIndex = 1; if (patternIndex == Pattern.Items.Count) return result = FUNC_RESULT.SUCCESS; }
                     }
@@ -592,7 +591,7 @@ namespace GSM.Core.Source.Device
                 {
                     errorMessage = Pattern == null ? "Pattern = NULL" : (Pattern.Items == null ? "Pattern.Items = NULL" : (Pattern.Items.Count == 0 ? "Pattern.Items.Count = 0" : ""));
                     errorMessage += Pattern != null && !Enum.IsDefined(typeof(BUFFER_PATTERN_MODE), Pattern.Mode) ? $"Pattern.Mode = {Pattern.Mode} -> Invalid" : "";
-                    this.ErrorSet(ERROR_CODE.BUFFER_ANALYZE_PATTERN, errorMessage);
+                    this._errorManager.ErrorSet(ERROR_CODE.BUFFER_ANALYZE_PATTERN, errorMessage);
                     return FUNC_RESULT.MAJOR_ERROR;
                 }
                 // Validate all pattern items before starting the analysis.
@@ -602,12 +601,10 @@ namespace GSM.Core.Source.Device
                     if (patternItem == null || (patternItem.Action == null && patternItem.Status == null))
                     {
                         errorMessage = patternItem == null ? $"Pattern.Items[{index}] = NULL" : $"Pattern.Items[{index}] -> Action = NULL && Status = NULL";
-                        this.ErrorSet(ERROR_CODE.BUFFER_ANALYZE_PATTERN, errorMessage);
+                        this._errorManager.ErrorSet(ERROR_CODE.BUFFER_ANALYZE_PATTERN, errorMessage);
                         return FUNC_RESULT.MAJOR_ERROR;
                     }
                 }
-                // No buffer data is available for analysis.
-                if (this._runtimeBuffer.BufferDataGroup == null) return FUNC_RESULT.FAIL;
                 return FUNC_RESULT.SUCCESS;
             }
             /// <summary>
@@ -620,10 +617,10 @@ namespace GSM.Core.Source.Device
             /// FAIL if the record does not match;
             /// MAJOR_ERROR if the input or pattern definition is invalid.
             /// </returns>
-            internal FUNC_RESULT BufferAnalyzeMatchPatternItem(BufferData BufferData, BufferPatternItem PatternItem)
+            internal FUNC_RESULT BufferAnalyzeMatchPatternItem(BufferDataItem bufferDataItem, BufferPatternItem PatternItem)
             {
-                if (PatternItem.Action.HasValue && BufferData.Action != PatternItem.Action.Value) return FUNC_RESULT.FAIL;
-                if (PatternItem.Status.HasValue && BufferData.Status != PatternItem.Status.Value) return FUNC_RESULT.FAIL;
+                if (PatternItem.Action.HasValue && bufferDataItem.Action != PatternItem.Action.Value) return FUNC_RESULT.FAIL;
+                if (PatternItem.Status.HasValue && bufferDataItem.Status != PatternItem.Status.Value) return FUNC_RESULT.FAIL;
                 return FUNC_RESULT.SUCCESS;
             }
             //End : Buffer Analyze

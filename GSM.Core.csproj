@@ -246,6 +246,8 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Source\Common\CommonDefinitions.cs" />
     <Compile Include="Source\Device\Buffer\BufferTypes.cs" />
+    <Compile Include="Source\Device\Buffer\StringAnalyzer\StringAnalyzer.cs" />
+    <Compile Include="Source\Device\Buffer\StringAnalyzer\StringAnalyzerTypes.cs" />
     <Compile Include="Source\Device\DeviceDefinitions.cs" />
     <Compile Include="Source\DeviceManager\DeviceManager.cs" />
     <Compile Include="Source\Device\Device.cs" />
