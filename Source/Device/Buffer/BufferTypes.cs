@@ -12,20 +12,26 @@ namespace GSM.Core.Source.Device
     {
         internal partial class Buffer
         {
+            internal sealed class RuntimeBuffer
+            {
+                public readonly List<RuntimeBufferData> Data = new List<RuntimeBufferData>();
+                public readonly RuntimeBufferOperation Operation = new RuntimeBufferOperation();
+                public readonly RuntimeBufferOutput Output = new RuntimeBufferOutput();
+            }
             internal sealed class RuntimeBufferData
             {
                 public string RawMessage = CommonDefinitions.STRING_INVALID;
                 public int RawMessageLen = CommonDefinitions.NUMBER_INVALID;
                 public DateTime ReceivedTime = DateTime.MinValue;
                 public BUFFER_ANALYSIS_STATUS AnalysisStatus = BUFFER_ANALYSIS_STATUS.PENDING;
-                public List<BufferDataItem> Items = new List<BufferDataItem>();
+                public readonly List<BufferDataItem> Items = new List<BufferDataItem>();
             }
             internal sealed class BufferDataItem
             {
                 public BUFFER_ACTION Action = BUFFER_ACTION.UNKNOWN;
                 public BUFFER_ACTION_STATUS Status = BUFFER_ACTION_STATUS.UNKNOWN;
                 public string Message = CommonDefinitions.STRING_INVALID;
-                public List<string> Detail = new List<string>();
+                public readonly List<string> Detail = new List<string>();
             }
             internal enum BUFFER_ANALYSIS_STATUS
             {
@@ -59,14 +65,8 @@ namespace GSM.Core.Source.Device
                 public List<string> NewInboxSlots = new List<string>();
             }
 
-            internal sealed class RuntimeBuffer
-            {
-                public readonly RuntimeBufferData Data = new RuntimeBufferData();
-                public readonly RuntimeBufferOperation Operation = new RuntimeBufferOperation();
-                public readonly RuntimeBufferOutput Output = new RuntimeBufferOutput();
-            }
 
-            internal RuntimeBuffer _runtimeBuffer = new RuntimeBuffer();
+            internal readonly RuntimeBuffer _runtimeBuffer = new RuntimeBuffer();
 
 
 
