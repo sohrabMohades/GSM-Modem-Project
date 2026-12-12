@@ -57,7 +57,8 @@ namespace GSM.Core.Source.Device
             /// <summary>
             /// Converts the GSM power state to a Boolean output.
             /// </summary>
-            internal static bool XXXOutput(GSM_POWER_TYPE value) => value == GSM_POWER_TYPE.ON;
+            internal static bool XXXOutput(GSM_POWER_STATUS value) => value == GSM_POWER_STATUS.ON;
+            internal static GSM_POWER_STATUS PowerType(FUNC_RESULT FuncResult, bool ResultBool) { if (FuncResult == FUNC_RESULT.SUCCESS && ResultBool) return GSM_POWER_STATUS.ON; else return GSM_POWER_STATUS.OFF; }
             #endregion
         }
     }

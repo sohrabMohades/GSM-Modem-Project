@@ -503,7 +503,7 @@ namespace GSM.Core.Source.Device
             public string IMEI = CommonDefinitions.STRING_INVALID;
             public string SoftwareVersion = CommonDefinitions.STRING_INVALID;
             public string HardwareModel = CommonDefinitions.STRING_INVALID;
-            public GSM_POWER_TYPE GsmPower = GSM_POWER_TYPE.UNKNOWN;
+            public GSM_POWER_STATUS GsmPower = GSM_POWER_STATUS.UNKNOWN;
             public GSM_STATUS GsmIsConnect = GSM_STATUS.UNKNOWN;
             public string GsmDateTime = CommonDefinitions.STRING_INVALID;
         }
