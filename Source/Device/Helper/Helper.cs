@@ -38,7 +38,7 @@ namespace GSM.Core.Source.Device
             /// <summary>
             /// Determines the final execution result and validates the output value.
             /// </summary>
-            internal static FUNC_RESULT XXXExecuteReturn<T>(bool DoubleCheck, FUNC_RESULT Result1, FUNC_RESULT Result2, ref T InputValue1, T InputValue2, T InvalidValue)
+            internal static FUNC_RESULT ExecuteReturn<T>(bool DoubleCheck, FUNC_RESULT Result1, FUNC_RESULT Result2, ref T InputValue1, T InputValue2, T InvalidValue)
             {
                 if (Result1 == FUNC_RESULT.MAJOR_ERROR || Result2 == FUNC_RESULT.MAJOR_ERROR) { InputValue1 = InvalidValue; return FUNC_RESULT.MAJOR_ERROR; }
                 if (!DoubleCheck) { if (Result1 != FUNC_RESULT.SUCCESS) InputValue1 = InvalidValue; return Result1; }

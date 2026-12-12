@@ -384,7 +384,7 @@ namespace GSM.Core.Source.Device
         public int DeviceIndex
         {
             get => this._runtime.Properties.USBInterface.DeviceIndex;
-            set { if (this.DeviceIndexRangeCheck(value)) this._runtime.Properties.USBInterface.DeviceIndex = value; }
+            set { if (this._usbInterface.DeviceIndexRangeCheck(value) && value != DEVICE_INDEX_MAX) this._runtime.Properties.USBInterface.DeviceIndex = value; }
         }
         public int DeviceNumber { get => this._runtime.Properties.USBInterface.DeviceNumber; }
         //End : identity
@@ -463,6 +463,7 @@ namespace GSM.Core.Source.Device
                 {
                     this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, this._dllWrapper);
                     this._buffer = new Buffer(this._logger, this._errorManager, this._dllWrapper, this._configuration.Buffer);
+                    this._usbInterface = new USBInterface(this._logger, this._errorManager, this._dllWrapper, this._runtime.Properties.USBInterface, this._configuration.Execution, this._configuration.Buffer);
                 }
                 this.ConstructorStatusSet(result);
             }

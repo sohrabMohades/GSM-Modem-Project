@@ -263,6 +263,7 @@
     <Compile Include="Source\Device\ErrorManager\ErrorManager.cs" />
     <Compile Include="Source\Device\Helper\Helper.cs" />
     <Compile Include="Source\Device\Logging\Logger.cs" />
+    <Compile Include="Source\Device\USBInterface\USBInterface.cs" />
     <Compile Include="Source\DllWrapper\DllWrapper.cs" />
     <Compile Include="Source\DllWrapper\DllWrapperDelegates.cs" />
     <Compile Include="Source\DllWrapper\DllWrapperLoader.cs" />

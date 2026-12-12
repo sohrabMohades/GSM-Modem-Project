@@ -671,7 +671,7 @@ namespace GSM.Core.Source.Device
         internal readonly ErrorTracer _errorTracer;
         internal readonly Buffer _buffer;
         internal readonly ErrorManager _errorManager;
-
+        internal readonly USBInterface _usbInterface;
 
 
 

@@ -1,10 +1,6 @@
 ﻿using GSM.Core.Source.Common;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static GSM.Core.Source.Device.Device;
 
 namespace GSM.Core.Source.Device
 {

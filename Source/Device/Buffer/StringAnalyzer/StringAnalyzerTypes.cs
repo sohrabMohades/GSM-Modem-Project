@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Text.RegularExpressions;
-using static GSM.Core.Source.Device.Device;
 
 namespace GSM.Core.Source.Device
 {
