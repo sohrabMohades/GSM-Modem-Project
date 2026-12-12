@@ -1,7 +1,9 @@
 ﻿using GSM.Core.Source.Common;
+using GSM.Core.Source.DllWrapper;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
+using static GSM.Core.Source.Device.Device;
 
 namespace GSM.Core.Source.Device
 {
@@ -457,7 +459,11 @@ namespace GSM.Core.Source.Device
                 this._lifecycle._dllFileName = DllFileName;
                 this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, null);
                 this._errorManager.ErrorReset();
-                if (result = this.DllLoad()) this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, this._dllWrapper);
+                if (result = this.DllLoad())
+                {
+                    this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, this._dllWrapper);
+                    this._buffer = new Buffer(this._logger, this._errorManager, this._dllWrapper, this._configuration.Buffer);
+                }
                 this.ConstructorStatusSet(result);
             }
             finally { this._logger.FuncEnd(Helper.FuncResult(result)); }

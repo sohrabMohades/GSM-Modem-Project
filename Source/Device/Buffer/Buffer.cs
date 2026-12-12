@@ -15,7 +15,8 @@ namespace GSM.Core.Source.Device
             private readonly Logger _logger;
             private readonly ManshoorGsmDllWrapper _dllWrapper;
             private readonly ErrorManager _errorManager;
-            Buffer(Logger logger, ErrorManager errorManager, ManshoorGsmDllWrapper dllWrapper) { this._dllWrapper = dllWrapper; this._logger = logger; this._errorManager = errorManager; }
+            private readonly ConfigurationBuffer _configurationBuffer;
+            internal Buffer(Logger logger, ErrorManager errorManager, ManshoorGsmDllWrapper dllWrapper, ConfigurationBuffer configurationBuffer) { this._dllWrapper = dllWrapper; this._logger = logger; this._errorManager = errorManager; this._configurationBuffer = configurationBuffer; }
             //Buffer Clear
             /// <summary>
             /// Clears the modem buffer and resets the corresponding runtime buffer state.
@@ -387,7 +388,7 @@ namespace GSM.Core.Source.Device
             /// <param name="Result">The result of the preceding operation.</param>
             /// <param name="ApplyOperationDelay">Specifies whether to apply the buffer update delay.</param>
             /// <returns>The result of the raw buffer retrieval and clearing operation.</returns>
-            internal FUNC_RESULT BufferUpdateRawList(FUNC_RESULT Result, bool ApplyOperationDelay)
+            private FUNC_RESULT BufferUpdateRawList(FUNC_RESULT Result, bool ApplyOperationDelay)
             {
                 if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT result = FUNC_RESULT.SUCCESS, resultClear = FUNC_RESULT.UNKNOWN;
@@ -407,7 +408,7 @@ namespace GSM.Core.Source.Device
             /// <param name="Result">The result of the preceding operation.</param>
             /// <param name="BufferLastIndex">The last buffer index to read.</param>
             /// <returns>SUCCESS if at least one message is retrieved; otherwise, the corresponding failure result.</returns>
-            internal FUNC_RESULT BufferUpdateRawListFill(FUNC_RESULT Result)
+            private FUNC_RESULT BufferUpdateRawListFill(FUNC_RESULT Result)
             {
                 if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT resultTemp = FUNC_RESULT.UNKNOWN, result = FUNC_RESULT.FAIL;
@@ -438,7 +439,7 @@ namespace GSM.Core.Source.Device
             /// </summary>
             /// <param name="Result">The result of the preceding operation.</param>
             /// <returns>SUCCESS if at least one raw message is analyzed successfully; otherwise, FAIL.</returns>
-            internal FUNC_RESULT BufferUpdateDataList(FUNC_RESULT Result)
+            private FUNC_RESULT BufferUpdateDataList(FUNC_RESULT Result)
             {
                 if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
@@ -459,6 +460,10 @@ namespace GSM.Core.Source.Device
             }
             //End : Buffer Update
 
+            //---------------------------------------------------------------
+            //Old code -> need reflection
+            //---------------------------------------------------------------
+
             //Buffer Analyze
             /// <summary>
             /// Gets the valid response patterns used to identify a modem
@@ -470,14 +475,14 @@ namespace GSM.Core.Source.Device
             private List<BufferPattern> GetBufferAnalyzePatterns(BUFFER_UPDATE_TYPE BufferUpdateType)
             {
                 if (BufferUpdateType == BUFFER_UPDATE_TYPE.MODEM_READY || BufferUpdateType == BUFFER_UPDATE_TYPE.MODEM_STARTUP_READY) return new List<BufferPattern>
-            {
-                new BufferPattern 
-                // Pattern 1: The modem directly reports that it is ready.
-                { Mode = BUFFER_PATTERN_MODE.STRICT, Items = new List<BufferPatternItem> { new BufferPatternItem { Action = BUFFER_ACTION.MODEM_READY, Status = null } }  },
-                // Pattern 2: The modem reports startup first and readiness afterward.
-                new BufferPattern
-                { Mode = BUFFER_PATTERN_MODE.STRICT, Items = new List<BufferPatternItem> { new BufferPatternItem { Action = BUFFER_ACTION.MODEM_STARTUP, Status = null } } }
-            };
+                {
+                    new BufferPattern 
+                    // Pattern 1: The modem directly reports that it is ready.
+                    { Mode = BUFFER_PATTERN_MODE.STRICT, Items = new List<BufferPatternItem> { new BufferPatternItem { Action = BUFFER_ACTION.MODEM_READY, Status = null } }  },
+                    // Pattern 2: The modem reports startup first and readiness afterward.
+                    new BufferPattern
+                    { Mode = BUFFER_PATTERN_MODE.STRICT, Items = new List<BufferPatternItem> { new BufferPatternItem { Action = BUFFER_ACTION.MODEM_STARTUP, Status = null } } }
+                };
                 return null;
             }
             /// <summary>
@@ -666,8 +671,8 @@ namespace GSM.Core.Source.Device
             internal FUNC_RESULT BufferCheckTimeout(FUNC_RESULT Result, BUFFER_UPDATE_TYPE BufferUpdateType, long TimeoutMs)
             {
                 if (Result == FUNC_RESULT.SUCCESS || Result == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.UNKNOWN;
-                if (TimeoutMs > this._configuration.Buffer.TimeoutMaxMsBuffer)
-                { this._logger.LogWarning($"Timeout MAX = {this._configuration.Buffer.TimeoutMaxMsBuffer} , Timeout = {TimeoutMs} , BufferType -> {BufferUpdateType}"); return FUNC_RESULT.FAIL; }
+                if (TimeoutMs > this._configurationBuffer.TimeoutMaxMsBuffer)
+                { this._logger.LogWarning($"Timeout MAX = {this._configurationBuffer.TimeoutMaxMsBuffer} , Timeout = {TimeoutMs} , BufferType -> {BufferUpdateType}"); return FUNC_RESULT.FAIL; }
                 int timeoutLimit;
                 if (!BufferCheckTimeoutMap.TryGetValue(BufferUpdateType, out timeoutLimit)) return FUNC_RESULT.UNKNOWN;
                 if (TimeoutMs <= timeoutLimit) return FUNC_RESULT.SUCCESS;
@@ -686,6 +691,11 @@ namespace GSM.Core.Source.Device
                 return true;
             }
             //End :Buffer Check
+
+            //---------------------------------------------------------------
+            //End : Old code -> need reflection
+            //---------------------------------------------------------------
+
         }
     }
 }
