@@ -10,7 +10,7 @@ namespace GSM.Core.Source.Common
     {
         public enum SIM_STATUS
         {
-            UNKHOWN = 0,
+            UNKNOWN = 0,
             IDENTITY_ERROR = 1,
             PIN_PUK_ERROR = 2,
             READY = 3,

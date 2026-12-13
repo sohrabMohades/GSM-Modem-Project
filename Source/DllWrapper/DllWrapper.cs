@@ -199,7 +199,7 @@ namespace GSM.Core.Source.DllWrapper
                 case 5:
                     simStatus = CommonDefinitions.SIM_STATUS.PIN_PUK_ERROR; return false;
                 default:
-                    simStatus = CommonDefinitions.SIM_STATUS.UNKHOWN; return false;
+                    simStatus = CommonDefinitions.SIM_STATUS.UNKNOWN; return false;
             }
         }
         /*

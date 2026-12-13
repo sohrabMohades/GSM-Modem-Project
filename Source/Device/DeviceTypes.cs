@@ -504,12 +504,12 @@ namespace GSM.Core.Source.Device
             public string SoftwareVersion = CommonDefinitions.STRING_INVALID;
             public string HardwareModel = CommonDefinitions.STRING_INVALID;
             public GSM_POWER_STATUS GsmPower = GSM_POWER_STATUS.UNKNOWN;
-            public GSM_STATUS GsmIsConnect = GSM_STATUS.UNKNOWN;
+            public GSM_CONNECTION_STATUS GsmConnectionTest = GSM_CONNECTION_STATUS.UNKNOWN;
             public string GsmDateTime = CommonDefinitions.STRING_INVALID;
         }
         internal sealed class RuntimePropertiesSIM
         {
-            public CommonDefinitions.SIM_STATUS SIMStatus = CommonDefinitions.SIM_STATUS.UNKHOWN;
+            public CommonDefinitions.SIM_STATUS SIMStatus = CommonDefinitions.SIM_STATUS.UNKNOWN;
             public string SIMID = CommonDefinitions.STRING_INVALID;
             public string NationalMobileID = CommonDefinitions.STRING_INVALID;
             public string MobileNumber = CommonDefinitions.STRING_INVALID;

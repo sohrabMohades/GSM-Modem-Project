@@ -391,7 +391,7 @@ namespace GSM.Core.Source.Device
         //property
         public string IMEI { get => this._runtime.Properties.Hardware.IMEI; }
         public bool GsmPower { get => this._runtime.Properties.Hardware.GsmPower == GSM_POWER_STATUS.ON ? true : false; }
-        public GSM_STATUS GsmStatus { get => this._runtime.Properties.Hardware.GsmIsConnect; }
+        public bool GsmConnectionTest { get => this._runtime.Properties.Hardware.GsmConnectionTest == GSM_CONNECTION_STATUS.ON ? true : false; }
         public string SoftwareModel { get => this._runtime.Properties.Hardware.SoftwareVersion; }
         public string HardwareModel { get => this._runtime.Properties.Hardware.HardwareModel; }
         public string GSMDateTime { get => this._runtime.Properties.Hardware.GsmDateTime; }

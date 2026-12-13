@@ -146,6 +146,12 @@ namespace GSM.Core.Source.Device
             NOT_READY = 2,      //Startup + AT
             READY = 3,          //Startup + Ready or only Ready
         }
+        internal enum GSM_CONNECTION_STATUS
+        {
+            UNKNOWN = -1,
+            OFF = 0,
+            ON = 1,
+        }
         internal enum GSM_POWER_STATUS
         {
             UNKNOWN = -1,

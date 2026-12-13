@@ -74,7 +74,7 @@ return this.XXXExecuteReturn(this._runtimeConfig.PowerONDoubleCheck,  // ✓ ت�
 **موقعیت:** خط 231
 
 ```csharp
-if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult1 == FUNC_RESULT.MAJOR_ERROR) 
+if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult2 == FUNC_RESULT.MAJOR_ERROR) 
 	return FUNC_RESULT.MAJOR_ERROR;
 ```
 
@@ -97,7 +97,7 @@ if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult2 == FUNC_RESULT.MAJOR_E
 **موقعیت:** خط 269
 
 ```csharp
-if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult1 == FUNC_RESULT.MAJOR_ERROR) 
+if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult2 == FUNC_RESULT.MAJOR_ERROR) 
 	return FUNC_RESULT.MAJOR_ERROR;
 ```
 
