@@ -74,12 +74,13 @@ namespace GSM.Core.Source.Device
         {
             SUCCEED = 0,
             MINOR_ERROR = 1,
-            POWER_OFF_AND_RESTART = 2,
-            SIM_NOT_READY = 3,
-            DEVICE_NOT_SELECT = 4,
-            DEVICE_NUMBER_CHANGED = 5,
-            UNKNOWN_ERROR = 5,
-            UNKNOWN = 5
+            NEED_POWER_ON = 2,
+            MAYBE_POWER_ON_SOLVE = 3,
+            SIM_NOT_READY = 4,
+            DEVICE_NOT_SELECT = 5,
+            DEVICE_NUMBER_CHANGED = 6,
+            UNKNOWN_ERROR = 7,
+            UNKNOWN = 8
         }
         internal enum FUNC_RESULT
         {
@@ -150,7 +151,8 @@ namespace GSM.Core.Source.Device
         {
             UNKNOWN = -1,
             OFF = 0,
-            ON = 1,
+            STARTUP = 1,
+            ON = 2,
         }
         internal enum GSM_POWER_STATUS
         {
