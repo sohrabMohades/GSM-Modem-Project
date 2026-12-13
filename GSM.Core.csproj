@@ -248,7 +248,10 @@
     <Compile Include="Source\Device\Components\Buffer\BufferTypes.cs" />
     <Compile Include="Source\Device\Components\Buffer\StringAnalyzer\StringAnalyzer.cs" />
     <Compile Include="Source\Device\Components\Buffer\StringAnalyzer\StringAnalyzerTypes.cs" />
+    <Compile Include="Source\Device\Components\Execution.cs" />
+    <Compile Include="Source\Device\Components\Lifecycle.cs" />
     <Compile Include="Source\Device\Components\Maintenance.cs" />
+    <Compile Include="Source\Device\Components\StateManager.cs" />
     <Compile Include="Source\Device\DeviceDefinitions.cs" />
     <Compile Include="Source\DeviceManager\DeviceManager.cs" />
     <Compile Include="Source\Device\Device.cs" />
@@ -256,7 +259,6 @@
     <Compile Include="Source\Device\DeviceCommonOperations.cs" />
     <Compile Include="Source\Device\DeviceControllers.cs" />
     <Compile Include="Source\Device\DeviceGetOperations.cs" />
-    <Compile Include="Source\Device\DeviceRuntime.cs" />
     <Compile Include="Source\Device\DeviceSendOperations.cs" />
     <Compile Include="Source\Device\DeviceTypes.cs" />
     <Compile Include="Source\Device\ErrorManager\ErrorManager.cs" />
