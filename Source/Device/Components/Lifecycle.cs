@@ -13,6 +13,7 @@ namespace GSM.Core.Source.Device
             private readonly DeviceLifecycle _deviceLifecycle;
             internal Lifecycle(DllWrapper.ManshoorGsmDllWrapper dllWrapper, ErrorManager errorManager, Logger logger, RuntimeStateDevice runtimeStateDevice, DeviceLifecycle deviceLifecycle)
             { this._dllWrapper = dllWrapper; this._errorManager = errorManager; this._logger = logger; this._runtimeStateDevice = runtimeStateDevice; this._deviceLifecycle = deviceLifecycle; }
+            
             internal bool DllLoadCheck()
             {
                 bool result = false;

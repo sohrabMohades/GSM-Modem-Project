@@ -10,7 +10,6 @@ namespace GSM.Core.Source.Device
         /// </summary>
         internal static class Helper
         {
-            #region Value Helpers
             /// <summary>
             /// Returns the success or failure value based on the function result.
             /// </summary>
@@ -32,9 +31,7 @@ namespace GSM.Core.Source.Device
             /// <param name="InputValue2">The second output value.</param>
             /// <param name="InvalidValue">The value assigned when validation fails.</param>
             /// <returns>The final execution result.</returns>
-            #endregion
 
-            #region Execution Helpers
             /// <summary>
             /// Determines the final execution result and validates the output value.
             /// </summary>
@@ -59,7 +56,6 @@ namespace GSM.Core.Source.Device
             /// </summary>
             internal static bool XXXOutput(GSM_POWER_STATUS value) => value == GSM_POWER_STATUS.ON;
             internal static GSM_POWER_STATUS PowerType(FUNC_RESULT FuncResult, bool ResultBool) { if (FuncResult == FUNC_RESULT.SUCCESS && ResultBool) return GSM_POWER_STATUS.ON; else return GSM_POWER_STATUS.OFF; }
-            #endregion
         }
     }
 }

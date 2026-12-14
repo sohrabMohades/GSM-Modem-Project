@@ -61,21 +61,20 @@ namespace GSM.Core.Source.Device
             /// </returns>
             internal FUNC_RESULT GSMPowerGet(ref GSM_POWER_STATUS Result, bool InternalValueSet = true)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMPowerGet), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.GSMPowerGetExecute(FUNC_RESULT.SUCCESS, !this._deviceConfiguration.Buffer.BufferCheck ? (int)TRY_COUNT.POWER : (int)TRY_COUNT.BUFFER_CHECK, (int)OPERATION_DELAY_MS.SHORT, ref Result);
+                    result = this.GSMPowerGetExecute(!this._deviceConfiguration.Buffer.BufferCheck ? (int)TRY_COUNT.POWER : (int)TRY_COUNT.BUFFER_CHECK, (int)OPERATION_DELAY_MS.SHORT, ref Result);
                     Result = Helper.SetValue(result, Result, GSM_POWER_STATUS.OFF);
                     this._runtimeProperties.Hardware.GsmPower = Helper.SetInternalValue(result, InternalValueSet, Result, GSM_POWER_STATUS.OFF, this._runtimeProperties.Hardware.GsmPower);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { Power = Result }); }
             }
-            private FUNC_RESULT GSMPowerGetExecute(FUNC_RESULT Result, int loopCount, int Delay, ref GSM_POWER_STATUS ResultPower)
+            private FUNC_RESULT GSMPowerGetExecute(int loopCount, int Delay, ref GSM_POWER_STATUS ResultPower)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMPowerGetExecute), FUNC_TYPE.UNCLASSIFIED);
@@ -87,7 +86,7 @@ namespace GSM.Core.Source.Device
             {
                 FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
                 GSM_POWER_STATUS resultPower = GSM_POWER_STATUS.UNKNOWN; ResultPower = GSM_POWER_STATUS.UNKNOWN;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMPowerGetExecuteNormal), FUNC_TYPE.UNCLASSIFIED);
@@ -117,21 +116,20 @@ namespace GSM.Core.Source.Device
             {
                 bool result = false;
                 GSM_POWER_STATUS gsmPower = GSM_POWER_STATUS.UNKNOWN;
-                FUNC_RESULT funcResult = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT funcResult = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMPowerGetBase), FUNC_TYPE.UNCLASSIFIED);
-                    funcResult = this.GSMPowerGetBaseDll(FUNC_RESULT.SUCCESS, ref result);
+                    funcResult = this.GSMPowerGetBaseDll(ref result);
                     funcResult = this.GSMPowerGetBaseCheck(funcResult, result, ref gsmPower);
                     ResultPower = Helper.SetValue(funcResult, gsmPower, GSM_POWER_STATUS.FAIL);
                     return funcResult;
                 }
                 finally { this._logger.FuncEnd(funcResult, new { }); }
             }
-            private FUNC_RESULT GSMPowerGetBaseDll(FUNC_RESULT FuncResult, ref bool Result)
+            private FUNC_RESULT GSMPowerGetBaseDll(ref bool Result)
             {
-                if (FuncResult != FUNC_RESULT.SUCCESS) return FuncResult;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMPowerGetBaseDll), FUNC_TYPE.UNCLASSIFIED);
@@ -169,26 +167,25 @@ namespace GSM.Core.Source.Device
             /// </returns>
             internal FUNC_RESULT GSMPowerSet(bool PowerSet = true, bool PowerCheck = true, bool InternalValueSet = true)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMPowerSet), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.GSMPowerSetExecute(FUNC_RESULT.SUCCESS, PowerSet, (int)TRY_COUNT.BUFFER_CHECK, (int)OPERATION_DELAY_MS.SHORT);
+                    result = this.GSMPowerSetExecute(PowerSet, (int)TRY_COUNT.BUFFER_CHECK, (int)OPERATION_DELAY_MS.SHORT);
                     GSM_POWER_STATUS resultBool = Helper.PowerType(result, PowerSet);
-                    if (PowerCheck && !this._deviceConfiguration.Buffer.BufferCheck)
+                    if (result == FUNC_RESULT.SUCCESS && PowerCheck && !this._deviceConfiguration.Buffer.BufferCheck)
                     {
                         if (PowerSet) Thread.Sleep((int)OPERATION_DELAY_MS.AFTER_DEVICE_POWER_ON);
-                        result = this.GSMPowerGetExecute(result, (int)TRY_COUNT.POWER, (int)OPERATION_DELAY_MS.SHORT, ref resultBool);
+                        result = this.GSMPowerGetExecute((int)TRY_COUNT.POWER, (int)OPERATION_DELAY_MS.SHORT, ref resultBool);
                     }
                     this._runtimeProperties.Hardware.GsmPower = Helper.SetInternalValue(result, InternalValueSet, resultBool, GSM_POWER_STATUS.OFF, this._runtimeProperties.Hardware.GsmPower);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { Power = PowerSet }); }
             }
-            private FUNC_RESULT GSMPowerSetExecute(FUNC_RESULT Result, bool Power, int loopCount, int Delay)
+            private FUNC_RESULT GSMPowerSetExecute(bool Power, int loopCount, int Delay)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMPowerSetExecute), FUNC_TYPE.UNCLASSIFIED);
@@ -198,7 +195,7 @@ namespace GSM.Core.Source.Device
             }
             private FUNC_RESULT GSMPowerSetExecuteNormal(bool Power, int Delay)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMPowerSetExecuteNormal), FUNC_TYPE.UNCLASSIFIED);
@@ -209,18 +206,17 @@ namespace GSM.Core.Source.Device
             }
             private FUNC_RESULT GSMPowerSetBase(bool Power)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMPowerSetBase), FUNC_TYPE.UNCLASSIFIED);
-                    return result = this.GSMPowerSetBaseDll(FUNC_RESULT.SUCCESS, Power);
+                    return result = this.GSMPowerSetBaseDll(Power);
                 }
                 finally { this._logger.FuncEnd(result); }
             }
-            private FUNC_RESULT GSMPowerSetBaseDll(FUNC_RESULT Result, bool Power)
+            private FUNC_RESULT GSMPowerSetBaseDll(bool Power)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMPowerSetBaseDll), FUNC_TYPE.UNCLASSIFIED);
@@ -267,23 +263,22 @@ namespace GSM.Core.Source.Device
             /// </remarks>
             internal FUNC_RESULT GSMConnectionTest(ref GSM_CONNECTION_STATUS Result, bool InternalValueSet = true)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMConnectionTest), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.GSMConnectionTestExecute(FUNC_RESULT.SUCCESS, (int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.SHORT, ref Result);
+                    result = this.GSMConnectionTestExecute((int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.SHORT, ref Result);
                     Result = Helper.SetValue(result, Result, GSM_CONNECTION_STATUS.OFF);
                     this._runtimeProperties.Hardware.GsmConnectionTest = Helper.SetInternalValue(result, InternalValueSet, Result, GSM_CONNECTION_STATUS.OFF, this._runtimeProperties.Hardware.GsmConnectionTest);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { GSMStatus = Result }); }
             }
-            private FUNC_RESULT GSMConnectionTestExecute(FUNC_RESULT Result, int loopCount, int Delay, ref GSM_CONNECTION_STATUS ResultGsmStatus)
+            private FUNC_RESULT GSMConnectionTestExecute(int loopCount, int Delay, ref GSM_CONNECTION_STATUS ResultGsmStatus)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
                 GSM_CONNECTION_STATUS resultGsmStatus = GSM_CONNECTION_STATUS.UNKNOWN; ResultGsmStatus = GSM_CONNECTION_STATUS.UNKNOWN;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMConnectionTestExecute), FUNC_TYPE.UNCLASSIFIED);
@@ -302,21 +297,20 @@ namespace GSM.Core.Source.Device
             private FUNC_RESULT GSMConnectionTestBase(ref GSM_CONNECTION_STATUS ResultGsmStatus)
             {
                 bool result = false;
-                FUNC_RESULT funcResult = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT funcResult = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMConnectionTestBase), FUNC_TYPE.UNCLASSIFIED);
-                    funcResult = this.GSMConnectionTestBaseDll(FUNC_RESULT.SUCCESS, ref result);
+                    funcResult = this.GSMConnectionTestBaseDll(ref result);
                     funcResult = this.GSMConnectionTestBaseCheck(funcResult, result, ref ResultGsmStatus);
                     ResultGsmStatus = Helper.SetValue(funcResult, ResultGsmStatus, GSM_CONNECTION_STATUS.OFF);
                     return funcResult;
                 }
                 finally { this._logger.FuncEnd(funcResult, new { GSMStatus = ResultGsmStatus }); }
             }
-            private FUNC_RESULT GSMConnectionTestBaseDll(FUNC_RESULT FuncResult, ref bool Result)
+            private FUNC_RESULT GSMConnectionTestBaseDll(ref bool Result)
             {
-                if (FuncResult != FUNC_RESULT.SUCCESS) return FuncResult;
-                FUNC_RESULT funcResult = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT funcResult = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMConnectionTestBaseDll), FUNC_TYPE.UNCLASSIFIED);
@@ -361,21 +355,20 @@ namespace GSM.Core.Source.Device
             /// </returns>
             internal FUNC_RESULT IMEI(ref string IMEI, bool InternalValueSet = true)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.IMEI), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.IMEIExecute(FUNC_RESULT.SUCCESS, (int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_LONG, ref IMEI);
+                    result = this.IMEIExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_LONG, ref IMEI);
                     IMEI = Helper.SetValue(result, IMEI, CommonDefinitions.STRING_INVALID);
                     this._runtimeProperties.Hardware.IMEI = Helper.SetInternalValue(result, InternalValueSet, IMEI, CommonDefinitions.STRING_INVALID, this._runtimeProperties.Hardware.IMEI);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { IMEI = IMEI }); }
             }
-            private FUNC_RESULT IMEIExecute(FUNC_RESULT Result, int loopCount, int Delay, ref string IMEI)
+            private FUNC_RESULT IMEIExecute(int loopCount, int Delay, ref string IMEI)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
                 string imei = CommonDefinitions.STRING_INVALID;
                 int resultCount = (int)FAIL_LIMIT.NUM_ERROR;
@@ -396,21 +389,20 @@ namespace GSM.Core.Source.Device
             }
             private FUNC_RESULT IMEIBase(ref string IMEI)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.IMEIBase), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.IMEIBaseDll(FUNC_RESULT.SUCCESS, ref IMEI);
+                    result = this.IMEIBaseDll(ref IMEI);
                     result = this.IMEIBaseCheck(result, IMEI);
                     IMEI = Helper.SetValue(result, IMEI, CommonDefinitions.STRING_INVALID);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { IMEI = IMEI }); }
             }
-            private FUNC_RESULT IMEIBaseDll(FUNC_RESULT Result, ref string IMEI)
+            private FUNC_RESULT IMEIBaseDll(ref string IMEI)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.IMEIBaseDll), FUNC_TYPE.UNCLASSIFIED);
@@ -456,24 +448,23 @@ namespace GSM.Core.Source.Device
             /// </returns>
             internal FUNC_RESULT SoftwareVersion(ref string SoftwareVersion, bool InternalValueSet = true)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SoftwareVersion), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.SoftwareVersionExecute(FUNC_RESULT.SUCCESS, (int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.SHORT, ref SoftwareVersion);
+                    result = this.SoftwareVersionExecute((int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.SHORT, ref SoftwareVersion);
                     SoftwareVersion = Helper.SetValue(result, SoftwareVersion, CommonDefinitions.STRING_INVALID);
                     this._runtimeProperties.Hardware.SoftwareVersion = Helper.SetInternalValue(result, InternalValueSet, SoftwareVersion, CommonDefinitions.STRING_INVALID, this._runtimeProperties.Hardware.SoftwareVersion);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { SoftwareVersion = SoftwareVersion }); }
             }
-            private FUNC_RESULT SoftwareVersionExecute(FUNC_RESULT Result, int loopCount, int Delay, ref string SoftwareVersion)
+            private FUNC_RESULT SoftwareVersionExecute(int loopCount, int Delay, ref string SoftwareVersion)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
                 string softwareVersion = CommonDefinitions.STRING_INVALID;
                 int resultCount = (int)FAIL_LIMIT.NUM_ERROR;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SoftwareVersionExecute), FUNC_TYPE.UNCLASSIFIED);
@@ -491,20 +482,19 @@ namespace GSM.Core.Source.Device
             }
             private FUNC_RESULT SoftwareVersionBase(ref string SoftwareVersion)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SoftwareVersionBase), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.SoftwareVersionBaseDll(FUNC_RESULT.SUCCESS, ref SoftwareVersion);
+                    result = this.SoftwareVersionBaseDll(ref SoftwareVersion);
                     SoftwareVersion = Helper.SetValue(result, SoftwareVersion, CommonDefinitions.STRING_INVALID);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { SoftwareVersion = SoftwareVersion }); }
             }
-            private FUNC_RESULT SoftwareVersionBaseDll(FUNC_RESULT Result, ref string SoftwareVersion)
+            private FUNC_RESULT SoftwareVersionBaseDll(ref string SoftwareVersion)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SoftwareVersionBaseDll), FUNC_TYPE.UNCLASSIFIED);
@@ -544,24 +534,23 @@ namespace GSM.Core.Source.Device
             /// </returns>
             internal FUNC_RESULT HardwareModel(ref string HardwareModel, bool InternalValueSet = true)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.HardwareModel), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.HardwareModelExecute(FUNC_RESULT.SUCCESS, (int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.SHORT, ref HardwareModel);
+                    result = this.HardwareModelExecute((int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.SHORT, ref HardwareModel);
                     HardwareModel = Helper.SetValue(result, HardwareModel, CommonDefinitions.STRING_INVALID);
                     this._runtimeProperties.Hardware.HardwareModel = Helper.SetInternalValue(result, InternalValueSet, HardwareModel, CommonDefinitions.STRING_INVALID, this._runtimeProperties.Hardware.HardwareModel);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { HardwareModel = HardwareModel }); }
             }
-            private FUNC_RESULT HardwareModelExecute(FUNC_RESULT Result, int loopCount, int Delay, ref string HardwareModel)
+            private FUNC_RESULT HardwareModelExecute(int loopCount, int Delay, ref string HardwareModel)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
                 string hardwareModel = CommonDefinitions.STRING_INVALID;
                 int resultCount = (int)FAIL_LIMIT.NUM_ERROR;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.HardwareModelExecute), FUNC_TYPE.UNCLASSIFIED);
@@ -579,20 +568,19 @@ namespace GSM.Core.Source.Device
             }
             private FUNC_RESULT HardwareModelBase(ref string HardwareModel)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.HardwareModelBase), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.HardwareModelBaseDll(FUNC_RESULT.SUCCESS, ref HardwareModel);
+                    result = this.HardwareModelBaseDll(ref HardwareModel);
                     HardwareModel = Helper.SetValue(result, HardwareModel, CommonDefinitions.STRING_INVALID);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { HardwareModel = HardwareModel }); }
             }
-            private FUNC_RESULT HardwareModelBaseDll(FUNC_RESULT Result, ref string HardwareModel)
+            private FUNC_RESULT HardwareModelBaseDll(ref string HardwareModel)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.HardwareModelBaseDll), FUNC_TYPE.UNCLASSIFIED);
@@ -633,24 +621,23 @@ namespace GSM.Core.Source.Device
             /// </returns>
             internal FUNC_RESULT GSMDateTimeGet(ref string GSMDateTime, bool InternalValueSet = true)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMDateTimeGet), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.GSMDateTimeGetExecute(FUNC_RESULT.SUCCESS, (int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref GSMDateTime);
+                    result = this.GSMDateTimeGetExecute((int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref GSMDateTime);
                     GSMDateTime = Helper.SetValue(result, GSMDateTime, CommonDefinitions.STRING_INVALID);
                     this._runtimeProperties.Hardware.GsmDateTime = Helper.SetInternalValue(result, InternalValueSet, GSMDateTime, CommonDefinitions.STRING_INVALID, this._runtimeProperties.Hardware.GsmDateTime);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { GSMDateTime = GSMDateTime }); }
             }
-            private FUNC_RESULT GSMDateTimeGetExecute(FUNC_RESULT Result, int loopCount, int Delay, ref string DateTime)
+            private FUNC_RESULT GSMDateTimeGetExecute(int loopCount, int Delay, ref string DateTime)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
                 string dateTime = CommonDefinitions.STRING_INVALID;
                 int resultCount = (int)FAIL_LIMIT.NUM_ERROR;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMDateTimeGetExecute), FUNC_TYPE.UNCLASSIFIED);
@@ -669,20 +656,19 @@ namespace GSM.Core.Source.Device
             }
             private FUNC_RESULT GSMDateTimeGetBase(ref string GSMDateTime)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMDateTimeGetBase), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.GSMDateTimeGetBaseDll(result, ref GSMDateTime);
+                    result = this.GSMDateTimeGetBaseDll(ref GSMDateTime);
                     GSMDateTime = Helper.SetValue(result, GSMDateTime, CommonDefinitions.STRING_INVALID);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { GSMDateTime = GSMDateTime }); }
             }
-            private FUNC_RESULT GSMDateTimeGetBaseDll(FUNC_RESULT Result, ref string GSMDateTime)
+            private FUNC_RESULT GSMDateTimeGetBaseDll(ref string GSMDateTime)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMDateTimeGetBaseDll), FUNC_TYPE.UNCLASSIFIED);
@@ -719,25 +705,24 @@ namespace GSM.Core.Source.Device
             /// </returns>
             internal FUNC_RESULT GSMDateTimeSet(int GSM_Year, int GSM_Month, int GSM_Day, int GSM_Hour, int GSM_Minute, int GSM_Second, bool CheckDateTime = true, bool InternalValueSet = true)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMDateTimeSet), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.GSMDateTimeSetExecute(FUNC_RESULT.SUCCESS, GSM_Year, GSM_Month, GSM_Day, GSM_Hour, GSM_Minute, GSM_Second, (int)OPERATION_DELAY_MS.NORMAL_SHORT);
-                    if (CheckDateTime)
+                    result = this.GSMDateTimeSetExecute(GSM_Year, GSM_Month, GSM_Day, GSM_Hour, GSM_Minute, GSM_Second, (int)OPERATION_DELAY_MS.NORMAL_SHORT);
+                    if (result == FUNC_RESULT.SUCCESS && CheckDateTime)
                     {
                         string dateTime = CommonDefinitions.STRING_INVALID;
-                        result = this.GSMDateTimeGetExecute(result, (int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref dateTime);
+                        result = this.GSMDateTimeGetExecute((int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref dateTime);
                         this._runtimeProperties.Hardware.GsmDateTime = Helper.SetInternalValue(result, InternalValueSet, dateTime, CommonDefinitions.STRING_INVALID, this._runtimeProperties.Hardware.GsmDateTime);
                     }
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { Year = GSM_Year, Month = GSM_Month, Day = GSM_Day, Hour = GSM_Hour, Minute = GSM_Minute, Second = GSM_Second }); }
             }
-            private FUNC_RESULT GSMDateTimeSetExecute(FUNC_RESULT Result, int GSM_Year, int GSM_Month, int GSM_Day, int GSM_Hour, int GSM_Minute, int GSM_Second, int Delay)
+            private FUNC_RESULT GSMDateTimeSetExecute(int GSM_Year, int GSM_Month, int GSM_Day, int GSM_Hour, int GSM_Minute, int GSM_Second, int Delay)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMDateTimeSetExecute), FUNC_TYPE.UNCLASSIFIED);
@@ -748,19 +733,18 @@ namespace GSM.Core.Source.Device
             }
             private FUNC_RESULT GSMDateTimeSetBase(int GSM_Year, int GSM_Month, int GSM_Day, int GSM_Hour, int GSM_Minute, int GSM_Second)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMDateTimeSetBase), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.GSMDateTimeSetBaseInputCheck(FUNC_RESULT.SUCCESS, GSM_Year, GSM_Month, GSM_Day, GSM_Hour, GSM_Minute, GSM_Second);
+                    result = this.GSMDateTimeSetBaseInputCheck(GSM_Year, GSM_Month, GSM_Day, GSM_Hour, GSM_Minute, GSM_Second);
                     result = this.GSMDateTimeSetBaseDll(result, GSM_Year, GSM_Month, GSM_Day, GSM_Hour, GSM_Minute, GSM_Second);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { Year = GSM_Year, Month = GSM_Month, Day = GSM_Day, Hour = GSM_Hour, Minute = GSM_Minute, Second = GSM_Second }); }
             }
-            private FUNC_RESULT GSMDateTimeSetBaseInputCheck(FUNC_RESULT Result, int GSM_Year, int GSM_Month, int GSM_Day, int GSM_Hour, int GSM_Minute, int GSM_Second)
+            private FUNC_RESULT GSMDateTimeSetBaseInputCheck(int GSM_Year, int GSM_Month, int GSM_Day, int GSM_Hour, int GSM_Minute, int GSM_Second)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
                 if (DateTimeCheck(GSM_Year, GSM_Month, GSM_Day, GSM_Hour, GSM_Minute, GSM_Second)) return FUNC_RESULT.SUCCESS;
                 this._errorManager.ErrorSet(ERROR_CODE.INVALID_INPUT, $"Year = {GSM_Year} , Month = {GSM_Month} , Day = {GSM_Day} , Hour = {GSM_Hour} , Min = {GSM_Minute} , Sec = {GSM_Second}");
                 return FUNC_RESULT.FAIL;
@@ -768,7 +752,7 @@ namespace GSM.Core.Source.Device
             private FUNC_RESULT GSMDateTimeSetBaseDll(FUNC_RESULT Result, int GSM_Year, int GSM_Month, int GSM_Day, int GSM_Hour, int GSM_Minute, int GSM_Second)
             {
                 if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMDateTimeSetBaseDll), FUNC_TYPE.UNCLASSIFIED);
@@ -821,24 +805,23 @@ namespace GSM.Core.Source.Device
             /// </returns>
             internal FUNC_RESULT SimID(ref string SimID, bool InternalValueSet = true)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SimID), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.SimIDExecute(FUNC_RESULT.SUCCESS, (int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref SimID);
+                    result = this.SimIDExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref SimID);
                     SimID = Helper.SetValue(result, SimID, CommonDefinitions.STRING_INVALID);
                     this._runtimeProperties.SIM.SIMID = Helper.SetInternalValue(result, InternalValueSet, SimID, CommonDefinitions.STRING_INVALID, this._runtimeProperties.SIM.SIMID);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { SimID = SimID }); }
             }
-            private FUNC_RESULT SimIDExecute(FUNC_RESULT Result, int loopCount, int Delay, ref string SimID)
+            private FUNC_RESULT SimIDExecute(int loopCount, int Delay, ref string SimID)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
                 string simID = CommonDefinitions.STRING_INVALID;
                 int resultCount = (int)FAIL_LIMIT.NUM_ERROR;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SimIDExecute), FUNC_TYPE.UNCLASSIFIED);
@@ -856,21 +839,20 @@ namespace GSM.Core.Source.Device
             }
             private FUNC_RESULT SimIDBase(ref string SimID)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SimIDBase), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.SimIDBaseDll(FUNC_RESULT.SUCCESS, ref SimID);
+                    result = this.SimIDBaseDll(ref SimID);
                     result = this.SimIDBaseCheck(result, SimID);
                     SimID = Helper.SetValue(result, SimID, CommonDefinitions.STRING_INVALID);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { SimID = SimID }); }
             }
-            private FUNC_RESULT SimIDBaseDll(FUNC_RESULT Result, ref string SimID)
+            private FUNC_RESULT SimIDBaseDll(ref string SimID)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SimIDBaseDll), FUNC_TYPE.UNCLASSIFIED);
@@ -918,24 +900,23 @@ namespace GSM.Core.Source.Device
             /// </returns>
             internal FUNC_RESULT NationalMobileID(ref string NationalMobileID, bool InternalValueSet = true)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.NationalMobileID), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.NationalMobileIDExecute(FUNC_RESULT.SUCCESS, (int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.SHORT, ref NationalMobileID);
+                    result = this.NationalMobileIDExecute((int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.SHORT, ref NationalMobileID);
                     NationalMobileID = Helper.SetValue(result, NationalMobileID, CommonDefinitions.STRING_INVALID);
                     this._runtimeProperties.SIM.NationalMobileID = Helper.SetInternalValue(result, InternalValueSet, NationalMobileID, CommonDefinitions.STRING_INVALID, this._runtimeProperties.SIM.NationalMobileID);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { NationalMobileID = NationalMobileID }); }
             }
-            private FUNC_RESULT NationalMobileIDExecute(FUNC_RESULT Result, int loopCount, int Delay, ref string NationalMobileID)
+            private FUNC_RESULT NationalMobileIDExecute(int loopCount, int Delay, ref string NationalMobileID)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
                 string nationalMobileID = CommonDefinitions.STRING_INVALID;
                 int resultCount = (int)FAIL_LIMIT.NUM_ERROR;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.NationalMobileIDExecute), FUNC_TYPE.UNCLASSIFIED);
@@ -953,21 +934,20 @@ namespace GSM.Core.Source.Device
             }
             private FUNC_RESULT NationalMobileIDBase(ref string NationalMobileID)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.NationalMobileIDBase), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.NationalMobileIDBaseDll(FUNC_RESULT.SUCCESS, ref NationalMobileID);
+                    result = this.NationalMobileIDBaseDll(ref NationalMobileID);
                     result = this.NationalMobileIDBaseCheck(result, NationalMobileID);
                     NationalMobileID = Helper.SetValue(result, NationalMobileID, CommonDefinitions.STRING_INVALID);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { NationalMobileID = NationalMobileID }); }
             }
-            private FUNC_RESULT NationalMobileIDBaseDll(FUNC_RESULT Result, ref string NationalMobileID)
+            private FUNC_RESULT NationalMobileIDBaseDll(ref string NationalMobileID)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.NationalMobileIDBaseDll), FUNC_TYPE.UNCLASSIFIED);
@@ -1014,24 +994,23 @@ namespace GSM.Core.Source.Device
             /// </returns>
             internal FUNC_RESULT SimStatus(ref CommonDefinitions.SIM_STATUS SimStatus, bool InternalValueSet = true)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SimStatus), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.SimStatusExecute(FUNC_RESULT.SUCCESS, (int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref SimStatus);
+                    result = this.SimStatusExecute((int)TRY_COUNT.FAST, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref SimStatus);
                     SimStatus = Helper.SetValue(result, SimStatus, CommonDefinitions.SIM_STATUS.IDENTITY_ERROR);
                     this._runtimeProperties.SIM.SIMStatus = Helper.SetInternalValue(result, InternalValueSet, SimStatus, CommonDefinitions.SIM_STATUS.IDENTITY_ERROR, this._runtimeProperties.SIM.SIMStatus);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { SimStatus = SimStatus }); }
             }
-            private FUNC_RESULT SimStatusExecute(FUNC_RESULT Result, int loopCount, int Delay, ref CommonDefinitions.SIM_STATUS SimStatus)
+            private FUNC_RESULT SimStatusExecute(int loopCount, int Delay, ref CommonDefinitions.SIM_STATUS SimStatus)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
                 CommonDefinitions.SIM_STATUS simStatus = CommonDefinitions.SIM_STATUS.UNKNOWN;
                 int resultCount = (int)FAIL_LIMIT.NUM_ERROR;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SimStatusExecute), FUNC_TYPE.UNCLASSIFIED);
@@ -1041,7 +1020,7 @@ namespace GSM.Core.Source.Device
                         if (funcResult1 != FUNC_RESULT.SUCCESS) { funcResult1 = this.SimStatusBase(ref SimStatus); if (funcResult1 != FUNC_RESULT.SUCCESS && --resultCount <= 0) break; }
                         else if (this._deviceConfiguration.Execution.EnableDoubleReadValidation) funcResult2 = this.SimStatusBase(ref simStatus);
                         else break;
-                        if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult2 == FUNC_RESULT.MAJOR_ERROR) return FUNC_RESULT.MAJOR_ERROR;
+                        if (funcResult1 == FUNC_RESULT.MAJOR_ERROR || funcResult2 == FUNC_RESULT.MAJOR_ERROR) return result = FUNC_RESULT.MAJOR_ERROR;
                     }
                     return Helper.ExecuteReturn(this._deviceConfiguration.Execution.EnableDoubleReadValidation, funcResult1, funcResult2, ref SimStatus, simStatus, CommonDefinitions.SIM_STATUS.IDENTITY_ERROR);
                 }
@@ -1049,21 +1028,20 @@ namespace GSM.Core.Source.Device
             }
             private FUNC_RESULT SimStatusBase(ref CommonDefinitions.SIM_STATUS SimStatus)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SimStatusBase), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.SimStatusBaseDll(FUNC_RESULT.SUCCESS, ref SimStatus);
+                    result = this.SimStatusBaseDll(ref SimStatus);
                     result = this.SimStatusBaseCheck(result, SimStatus);
                     SimStatus = Helper.SetValue(result, SimStatus, CommonDefinitions.SIM_STATUS.IDENTITY_ERROR);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { SimStatus = SimStatus }); }
             }
-            private FUNC_RESULT SimStatusBaseDll(FUNC_RESULT Result, ref CommonDefinitions.SIM_STATUS SimStatus)
+            private FUNC_RESULT SimStatusBaseDll(ref CommonDefinitions.SIM_STATUS SimStatus)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SimStatusBaseDll), FUNC_TYPE.UNCLASSIFIED);
@@ -1117,20 +1095,19 @@ namespace GSM.Core.Source.Device
             /// </returns>
             internal FUNC_RESULT Signal(ref int Signal, bool InternalValueSet = true)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.Signal), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.SignalExecute(FUNC_RESULT.SUCCESS, (int)TRY_COUNT.NETWORK_DATA, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref Signal);
+                    result = this.SignalExecute((int)TRY_COUNT.NETWORK_DATA, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref Signal);
                     Signal = Helper.SetValue(result, Signal, CommonDefinitions.NUMBER_INVALID);
                     this._runtimeProperties.Network.ModemSignal = Helper.SetInternalValue(result, InternalValueSet, Signal, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.Network.ModemSignal);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { Signal = Signal }); }
             }
-            private FUNC_RESULT SignalExecute(FUNC_RESULT Result, int loopCount, int Delay, ref int Signal)
+            private FUNC_RESULT SignalExecute(int loopCount, int Delay, ref int Signal)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
@@ -1147,21 +1124,20 @@ namespace GSM.Core.Source.Device
             }
             private FUNC_RESULT SignalBase(ref int Signal)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SignalBase), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.SignalBaseDll(FUNC_RESULT.SUCCESS, ref Signal);
+                    result = this.SignalBaseDll(ref Signal);
                     result = SignalBaseCheck(result, Signal);
                     Signal = Helper.SetValue(result, Signal, CommonDefinitions.NUMBER_INVALID);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { Signal = Signal }); }
             }
-            private FUNC_RESULT SignalBaseDll(FUNC_RESULT Result, ref int Signal)
+            private FUNC_RESULT SignalBaseDll(ref int Signal)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SignalBaseDll), FUNC_TYPE.UNCLASSIFIED);
@@ -1210,24 +1186,23 @@ namespace GSM.Core.Source.Device
             /// </returns>
             internal FUNC_RESULT SMSCenterGet(ref string SMSCenter, bool InternalValueSet = true)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SMSCenterGet), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.SMSCenterGetExecute(FUNC_RESULT.SUCCESS, (int)TRY_COUNT.NETWORK_DATA, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref SMSCenter);
+                    result = this.SMSCenterGetExecute((int)TRY_COUNT.NETWORK_DATA, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref SMSCenter);
                     SMSCenter = Helper.SetValue(result, SMSCenter, CommonDefinitions.STRING_INVALID);
                     this._runtimeProperties.Network.SMSCenter = Helper.SetInternalValue(result, InternalValueSet, SMSCenter, CommonDefinitions.STRING_INVALID, this._runtimeProperties.Network.SMSCenter);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { SMSCenter = SMSCenter }); }
             }
-            private FUNC_RESULT SMSCenterGetExecute(FUNC_RESULT Result, int loopCount, int Delay, ref string SmsCenter)
+            private FUNC_RESULT SMSCenterGetExecute(int loopCount, int Delay, ref string SmsCenter)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
                 string smsCenter = CommonDefinitions.STRING_INVALID;
                 int resultCount = (int)FAIL_LIMIT.NUM_ERROR;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SMSCenterGetExecute), FUNC_TYPE.UNCLASSIFIED);
@@ -1245,20 +1220,19 @@ namespace GSM.Core.Source.Device
             }
             private FUNC_RESULT SMSCenterGetBase(ref string SMSCenter)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SMSCenterGetBase), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.SMSCenterGetBaseDll(FUNC_RESULT.SUCCESS, ref SMSCenter);
+                    result = this.SMSCenterGetBaseDll(ref SMSCenter);
                     SMSCenter = Helper.SetValue(result, SMSCenter, CommonDefinitions.STRING_INVALID);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { SMSCenter = SMSCenter }); }
             }
-            private FUNC_RESULT SMSCenterGetBaseDll(FUNC_RESULT Result, ref string SMSCenter)
+            private FUNC_RESULT SMSCenterGetBaseDll(ref string SMSCenter)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SMSCenterGetBaseDll), FUNC_TYPE.UNCLASSIFIED);
@@ -1291,15 +1265,15 @@ namespace GSM.Core.Source.Device
             /// </returns>
             internal FUNC_RESULT SMSCenterSet(string SMSCenter, bool SMSCenterCheck = true, bool InternalValueSet = true)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SMSCenterSet), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.SMSCenterSetExecute(FUNC_RESULT.SUCCESS, SMSCenter, (int)OPERATION_DELAY_MS.NORMAL_SHORT);
-                    if (SMSCenterCheck)
+                    result = this.SMSCenterSetExecute(SMSCenter, (int)OPERATION_DELAY_MS.NORMAL_SHORT);
+                    if (result == FUNC_RESULT.SUCCESS && SMSCenterCheck)
                     {
                         string smsCenter = CommonDefinitions.STRING_INVALID;
-                        result = this.SMSCenterGetExecute(result, (int)TRY_COUNT.NETWORK_DATA, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref smsCenter);
+                        result = this.SMSCenterGetExecute((int)TRY_COUNT.NETWORK_DATA, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref smsCenter);
                         if (SMSCenter != smsCenter) result = FUNC_RESULT.MAJOR_ERROR;
                     }
                     this._runtimeProperties.Network.SMSCenter = Helper.SetInternalValue(result, InternalValueSet, SMSCenter, CommonDefinitions.STRING_INVALID, this._runtimeProperties.Network.SMSCenter);
@@ -1307,10 +1281,9 @@ namespace GSM.Core.Source.Device
                 }
                 finally { this._logger.FuncEnd(result, new { SMSCenter = SMSCenter }); }
             }
-            private FUNC_RESULT SMSCenterSetExecute(FUNC_RESULT Result, string SMSCenter, int Delay)
+            private FUNC_RESULT SMSCenterSetExecute(string SMSCenter, int Delay)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SMSCenterSetExecute), FUNC_TYPE.UNCLASSIFIED);
@@ -1321,18 +1294,17 @@ namespace GSM.Core.Source.Device
             }
             private FUNC_RESULT SMSCenterSetBase(string SMSCenter)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SMSCenterSetBase), FUNC_TYPE.UNCLASSIFIED);
-                    return result = this.SMSCenterSetBaseDll(FUNC_RESULT.SUCCESS, SMSCenter);
+                    return result = this.SMSCenterSetBaseDll(SMSCenter);
                 }
                 finally { this._logger.FuncEnd(result); }
             }
-            private FUNC_RESULT SMSCenterSetBaseDll(FUNC_RESULT Result, string SMSCenter)
+            private FUNC_RESULT SMSCenterSetBaseDll(string SMSCenter)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SMSCenterSetBaseDll), FUNC_TYPE.UNCLASSIFIED);
@@ -1373,23 +1345,22 @@ namespace GSM.Core.Source.Device
             /// </returns>
             internal FUNC_RESULT NetworkNameGet(ref string NetworkName, bool InternalValueSet = true)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.NetworkNameGet), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.NetworkNameGetExecute(FUNC_RESULT.SUCCESS, (int)TRY_COUNT.NETWORK_DATA, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref NetworkName);
+                    result = this.NetworkNameGetExecute((int)TRY_COUNT.NETWORK_DATA, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref NetworkName);
                     NetworkName = Helper.SetValue(result, NetworkName, CommonDefinitions.STRING_INVALID);
                     this._runtimeProperties.Network.NetworkName = Helper.SetInternalValue(result, InternalValueSet, NetworkName, CommonDefinitions.STRING_INVALID, this._runtimeProperties.Network.NetworkName);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result); }
             }
-            private FUNC_RESULT NetworkNameGetExecute(FUNC_RESULT Result, int loopCount, int Delay, ref string NetworkName)
+            private FUNC_RESULT NetworkNameGetExecute(int loopCount, int Delay, ref string NetworkName)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
                 string networkName = CommonDefinitions.STRING_INVALID;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.NetworkNameGetExecute), FUNC_TYPE.UNCLASSIFIED);
@@ -1407,20 +1378,19 @@ namespace GSM.Core.Source.Device
             }
             private FUNC_RESULT NetworkNameGetBase(ref string NetworkName)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.NetworkNameGetBase), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.NetworkNameGetBaseDll(FUNC_RESULT.SUCCESS, ref NetworkName);
+                    result = this.NetworkNameGetBaseDll(ref NetworkName);
                     NetworkName = Helper.SetValue(result, NetworkName, CommonDefinitions.STRING_INVALID);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { NetworkName = NetworkName }); }
             }
-            private FUNC_RESULT NetworkNameGetBaseDll(FUNC_RESULT Result, ref string NetworkName)
+            private FUNC_RESULT NetworkNameGetBaseDll(ref string NetworkName)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.NetworkNameGetBaseDll), FUNC_TYPE.UNCLASSIFIED);
@@ -1452,24 +1422,23 @@ namespace GSM.Core.Source.Device
             internal FUNC_RESULT NetworkAutoSelect(bool NetworkCheck = true, bool InternalValueSet = true)
             {
                 string networkName = CommonDefinitions.STRING_INVALID;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.NetworkAutoSelect), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.NetworkAutoSelectExecute(FUNC_RESULT.SUCCESS, (int)OPERATION_DELAY_MS.NORMAL_SHORT);
-                    if (NetworkCheck)
+                    result = this.NetworkAutoSelectExecute((int)OPERATION_DELAY_MS.NORMAL_SHORT);
+                    if (result == FUNC_RESULT.SUCCESS && NetworkCheck)
                     {
-                        result = this.NetworkNameGetExecute(result, (int)TRY_COUNT.NETWORK_DATA, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref networkName);
+                        result = this.NetworkNameGetExecute((int)TRY_COUNT.NETWORK_DATA, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref networkName);
                         this._runtimeProperties.Network.NetworkName = Helper.SetInternalValue(result, InternalValueSet, networkName, CommonDefinitions.STRING_INVALID, this._runtimeProperties.Network.NetworkName);
                     }
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { networkName = networkName }); }
             }
-            private FUNC_RESULT NetworkAutoSelectExecute(FUNC_RESULT Result, int Delay)
+            private FUNC_RESULT NetworkAutoSelectExecute(int Delay)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.NetworkAutoSelectExecute), FUNC_TYPE.UNCLASSIFIED);
@@ -1480,18 +1449,17 @@ namespace GSM.Core.Source.Device
             }
             private FUNC_RESULT NetworkAutoSelectBase()
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.NetworkAutoSelectBase), FUNC_TYPE.UNCLASSIFIED);
-                    return result = this.NetworkAutoSelectBaseDll(FUNC_RESULT.SUCCESS);
+                    return result = this.NetworkAutoSelectBaseDll();
                 }
                 finally { this._logger.FuncEnd(result); }
             }
-            private FUNC_RESULT NetworkAutoSelectBaseDll(FUNC_RESULT Result)
+            private FUNC_RESULT NetworkAutoSelectBaseDll()
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.NetworkAutoSelectBaseDll), FUNC_TYPE.UNCLASSIFIED);

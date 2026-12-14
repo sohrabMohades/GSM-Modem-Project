@@ -54,15 +54,14 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.CharModeSet), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.CharModeSetExecute(FUNC_RESULT.SUCCESS, CharMode, (int)OPERATION_DELAY_MS.NORMAL_SHORT);
+                    result = this.CharModeSetExecute(CharMode, (int)OPERATION_DELAY_MS.NORMAL_SHORT);
                     this._configurationCommunication.SmsCharMode = Helper.SetInternalValue(result, InternalValueSet, CharMode, CommonDefinitions.SMS_CHAR_MODE.UNKHOWN, this._configurationCommunication.SmsCharMode);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { CharMode = CharMode }); }
             }
-            private FUNC_RESULT CharModeSetExecute(FUNC_RESULT Result, CommonDefinitions.SMS_CHAR_MODE CharMode, int Delay)
+            private FUNC_RESULT CharModeSetExecute(CommonDefinitions.SMS_CHAR_MODE CharMode, int Delay)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
@@ -78,15 +77,14 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.CharModeSetBase), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.CharModeSetBaseInputCheck(FUNC_RESULT.SUCCESS, CharMode);
+                    result = this.CharModeSetBaseInputCheck(CharMode);
                     result = this.CharModeSetBaseDll(result, CharMode);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { CharMode = CharMode }); }
             }
-            private FUNC_RESULT CharModeSetBaseInputCheck(FUNC_RESULT Result, CommonDefinitions.SMS_CHAR_MODE CharMode)
+            private FUNC_RESULT CharModeSetBaseInputCheck(CommonDefinitions.SMS_CHAR_MODE CharMode)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
                 if (CharMode == CommonDefinitions.SMS_CHAR_MODE.UNKHOWN)
                 { this._errorManager.ErrorSet(ERROR_CODE.INVALID_INPUT, "CharMode = " + CharMode.ToString()); return FUNC_RESULT.MAJOR_ERROR; }
                 return FUNC_RESULT.SUCCESS;
@@ -112,15 +110,14 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.SmsTypeSet), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.SmsTypeSetExecute(FUNC_RESULT.SUCCESS, SmsType, (int)OPERATION_DELAY_MS.NORMAL_SHORT);
+                    result = this.SmsTypeSetExecute(SmsType, (int)OPERATION_DELAY_MS.NORMAL_SHORT);
                     this._configurationCommunication.SmsType = Helper.SetInternalValue(result, InternalValueSet, SmsType, CommonDefinitions.SMS_TYPE.UNKHOWN, this._configurationCommunication.SmsType);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { SmsType = SmsType }); }
             }
-            private FUNC_RESULT SmsTypeSetExecute(FUNC_RESULT Result, CommonDefinitions.SMS_TYPE SmsType, int Delay)
+            private FUNC_RESULT SmsTypeSetExecute(CommonDefinitions.SMS_TYPE SmsType, int Delay)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
@@ -136,14 +133,13 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.SmsTypeSetBase), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.SmsTypeSetBaseInputCheck(FUNC_RESULT.SUCCESS, SmsType);
+                    result = this.SmsTypeSetBaseInputCheck(SmsType);
                     return result = this.SmsTypeSetBaseDll(result, SmsType);
                 }
                 finally { this._logger.FuncEnd(result, new { SmsType = SmsType }); }
             }
-            private FUNC_RESULT SmsTypeSetBaseInputCheck(FUNC_RESULT Result, CommonDefinitions.SMS_TYPE SmsType)
+            private FUNC_RESULT SmsTypeSetBaseInputCheck(CommonDefinitions.SMS_TYPE SmsType)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
                 if (SmsType == CommonDefinitions.SMS_TYPE.UNKHOWN)
                 { this._errorManager.ErrorSet(ERROR_CODE.INVALID_INPUT, "SmsType = " + SmsType.ToString()); return FUNC_RESULT.MAJOR_ERROR; }
                 return FUNC_RESULT.SUCCESS;
