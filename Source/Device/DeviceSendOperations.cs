@@ -56,40 +56,6 @@ namespace GSM.Core.Source.Device
         }
         //End : SMS Send
 
-        //AT Command Send
-        private FUNC_RESULT ATCommandSendWorkflow(string ATCommand, ref string ATCommandResult)
-        {
-            return this.ATCommandSendExecute(FUNC_RESULT.SUCCESS, ATCommand, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref ATCommandResult);
-        }
-        private FUNC_RESULT ATCommandSendExecute(FUNC_RESULT Result, string ATCommand, int Delay, ref string ATCommandResult)
-        {
-            if (Result != FUNC_RESULT.SUCCESS) return Result;
-            Thread.Sleep(Delay);
-            return this.ATCommandSendBase(ATCommand, ref ATCommandResult);
-        }
-        private FUNC_RESULT ATCommandSendBase(string ATCommand, ref string ATCommandResult)
-        {
-            FUNC_RESULT result = FUNC_RESULT.SUCCESS;
-            int resultLen = 0;
-            result = this.ATCommandSendBaseDll(result, ATCommand, ref ATCommandResult, ref resultLen);
-            result = this.ATCommandSendBaseCheck(result, ATCommandResult, resultLen);
-            this.XXXBaseSetValue(result, ATCommandResult, null, ref ATCommandResult);
-            return result;
-        }
-        private FUNC_RESULT ATCommandSendBaseDll(FUNC_RESULT Result, string ATCommand, ref string ATCommandResult, ref int ResultLen)
-        {
-            if (Result != FUNC_RESULT.SUCCESS) return Result;
-            this._dllWrapper.ATCommandSend(ATCommand, ref ResultLen, out ATCommandResult);
-            return this.DllWrapperHasError(FUNC_RESULT.SUCCESS);
-        }
-        private FUNC_RESULT ATCommandSendBaseCheck(FUNC_RESULT Result, string ATCommandResult, int ResultLen)
-        {
-            if (Result != FUNC_RESULT.SUCCESS) return Result;
-            if (string.IsNullOrWhiteSpace(ATCommandResult) || ResultLen <= 0) return FUNC_RESULT.FAIL;
-            else return FUNC_RESULT.SUCCESS;
-        }
-        //End : AT Command Send
-
 
         //Helper Functions
         private FUNC_RESULT SmsSendDataInitial(ref SmsSendData smsSendData, string PhoneNumber, string SmsText)

@@ -338,6 +338,8 @@ namespace GSM.Core.Source.Device
             public readonly RuntimeStateSIM SIM = new RuntimeStateSIM();
             // Evaluated mobile Network condition.
             public readonly RuntimeStateNetwork Network = new RuntimeStateNetwork();
+            // Evaluated AT Command result.
+            public readonly RuntimeATCommand ATCommand = new RuntimeATCommand();
         }
         internal sealed class RuntimeStateDevice
         {
@@ -365,6 +367,11 @@ namespace GSM.Core.Source.Device
         internal sealed class RuntimeStateNetwork
         {
             // Final evaluated state of the mobile Network.
+        }
+        internal sealed class RuntimeATCommand
+        {
+            public string Result = CommonDefinitions.STRING_INVALID;
+            public int ResultLen = CommonDefinitions.NUMBER_INVALID;
         }
 
         // ============================================================================
