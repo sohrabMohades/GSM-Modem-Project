@@ -17,7 +17,7 @@ namespace GSM.Core.Source.Device
             private readonly ErrorManager _errorManager;
             private readonly ConfigurationBuffer _configurationBuffer;
             internal Buffer(Logger logger, ErrorManager errorManager, ManshoorGsmDllWrapper dllWrapper, ConfigurationBuffer configurationBuffer) { this._dllWrapper = dllWrapper; this._logger = logger; this._errorManager = errorManager; this._configurationBuffer = configurationBuffer; }
-            //Buffer Clear
+
             /// <summary>
             /// Clears the modem buffer and resets the corresponding runtime buffer state.
             /// </summary>
@@ -34,11 +34,11 @@ namespace GSM.Core.Source.Device
             internal FUNC_RESULT BufferClear(bool ApplyOperationDelay) => this.BufferClear(ApplyOperationDelay, true); //internalValueSet = true
             internal FUNC_RESULT BufferClear(bool ApplyOperationDelay, bool InternalValueSet)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.BufferClear), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.BufferClearExecute(result, ApplyOperationDelay ? (int)OPERATION_DELAY_MS.BUFFER_UPDATE : (int)OPERATION_DELAY_MS.NO_DELAY);
+                    result = this.BufferClearExecute(ApplyOperationDelay ? (int)OPERATION_DELAY_MS.BUFFER_UPDATE : (int)OPERATION_DELAY_MS.NO_DELAY);
                     this.BufferClearSetValue(InternalValueSet);
                     return result;
                 }
@@ -50,10 +50,9 @@ namespace GSM.Core.Source.Device
             /// <param name="Result">The result of the previous operation.</param>
             /// <param name="Delay">The delay in milliseconds before execution.</param>
             /// <returns>The result of the buffer clear operation.</returns>
-            private FUNC_RESULT BufferClearExecute(FUNC_RESULT Result, int Delay)
+            private FUNC_RESULT BufferClearExecute(int Delay)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.BufferClearExecute), FUNC_TYPE.UNCLASSIFIED);
@@ -76,11 +75,11 @@ namespace GSM.Core.Source.Device
             /// <returns>The result of the buffer clear operation.</returns>
             private FUNC_RESULT BufferClearBase()
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.BufferClearBase), FUNC_TYPE.UNCLASSIFIED);
-                    return result = this.BufferClearBaseDll(result);
+                    return result = this.BufferClearBaseDll();
                 }
                 finally { this._logger.FuncEnd(result); }
             }
@@ -89,10 +88,9 @@ namespace GSM.Core.Source.Device
             /// </summary>
             /// <param name="Result">The result of the previous operation.</param>
             /// <returns>The DLL operation result.</returns>
-            private FUNC_RESULT BufferClearBaseDll(FUNC_RESULT Result)
+            private FUNC_RESULT BufferClearBaseDll()
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.BufferClearBaseDll), FUNC_TYPE.UNCLASSIFIED);
@@ -101,9 +99,6 @@ namespace GSM.Core.Source.Device
                 }
                 finally { this._logger.FuncEnd(result); }
             }
-            //End : Buffer Clear
-
-            //Buffer new Index read
 
             /// <summary>
             /// Reads the latest modem buffer index and updates the runtime buffer state.
@@ -123,11 +118,11 @@ namespace GSM.Core.Source.Device
             internal FUNC_RESULT LastBufferIndexGet(bool LastIndexNotEqual, bool ApplyOperationDelay) { int lastIndex = 0; return this.LastBufferIndexGet(ref lastIndex, LastIndexNotEqual, ApplyOperationDelay, true); }//internalValueSet = true;
             internal FUNC_RESULT LastBufferIndexGet(ref int LastIndex, bool LastIndexNotEqual, bool ApplyOperationDelay, bool InternalValueSet)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.LastBufferIndexGet), FUNC_TYPE.UNCLASSIFIED, this._runtimeBuffer.Operation.BufferLastIndex);
-                    result = this.LastBufferIndexGetExecute(result, ApplyOperationDelay ? (int)OPERATION_DELAY_MS.BUFFER_UPDATE : (int)OPERATION_DELAY_MS.NO_DELAY, ref LastIndex);
+                    result = this.LastBufferIndexGetExecute(ApplyOperationDelay ? (int)OPERATION_DELAY_MS.BUFFER_UPDATE : (int)OPERATION_DELAY_MS.NO_DELAY, ref LastIndex);
                     result = this.LastBufferIndexGetCheck(result, this._runtimeBuffer.Operation.BufferLastIndex, LastIndex, LastIndexNotEqual);
                     LastIndex = Helper.SetValue(result, LastIndex, CommonDefinitions.NUMBER_INVALID);
                     this._runtimeBuffer.Operation.BufferNewData = Helper.SetInternalValue(result, InternalValueSet, (LastIndex != this._runtimeBuffer.Operation.BufferLastIndex), false, this._runtimeBuffer.Operation.BufferNewData);
@@ -144,10 +139,9 @@ namespace GSM.Core.Source.Device
             /// <param name="Delay">The delay in milliseconds before execution.</param>
             /// <param name="BufferLastIndex">Receives the latest buffer index.</param>
             /// <returns>The result of the retrieval operation.</returns>
-            private FUNC_RESULT LastBufferIndexGetExecute(FUNC_RESULT Result, int Delay, ref int BufferLastIndex)
+            private FUNC_RESULT LastBufferIndexGetExecute(int Delay, ref int BufferLastIndex)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.LastBufferIndexGetExecute), FUNC_TYPE.UNCLASSIFIED, this._runtimeBuffer.Operation.BufferLastIndex);
@@ -177,12 +171,12 @@ namespace GSM.Core.Source.Device
             /// <returns>The result of the retrieval and validation operation.</returns>
             private FUNC_RESULT LastBufferIndexGetBase(ref int BufferLastIndex)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 int bufferLastIndex = CommonDefinitions.NUMBER_INVALID;
                 try
                 {
                     this._logger.FuncStart(nameof(this.LastBufferIndexGetBase), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.LastBufferIndexGetBaseDll(result, ref bufferLastIndex);
+                    result = this.LastBufferIndexGetBaseDll(ref bufferLastIndex);
                     result = this.LastBufferIndexGetBaseCheck(result, ref bufferLastIndex);
                     BufferLastIndex = Helper.SetValue(result, bufferLastIndex, CommonDefinitions.NUMBER_INVALID);
                     return result;
@@ -195,10 +189,9 @@ namespace GSM.Core.Source.Device
             /// <param name="Result">The result of the previous operation.</param>
             /// <param name="BufferLastIndex">Receives the index returned by the DLL.</param>
             /// <returns>The DLL operation result.</returns>
-            private FUNC_RESULT LastBufferIndexGetBaseDll(FUNC_RESULT Result, ref int BufferLastIndex)
+            private FUNC_RESULT LastBufferIndexGetBaseDll(ref int BufferLastIndex)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.LastBufferIndexGetBaseDll), FUNC_TYPE.UNCLASSIFIED);
@@ -220,9 +213,6 @@ namespace GSM.Core.Source.Device
                 if (BufferLastIndex > CommonDefinitions.NUMBER_INVALID) return FUNC_RESULT.SUCCESS;
                 else { this._errorManager.ErrorSet(ERROR_CODE.BUFFER_LAST_INDEX_GET, "BufferLastIndex = " + BufferLastIndex + " -> Invalid"); return FUNC_RESULT.FAIL; }
             }
-            //End : Buffer new Index read
-
-            //Buffer new Index read
 
             /// <summary>
             /// Validates and normalizes the buffer index returned by the DLL.
@@ -234,11 +224,11 @@ namespace GSM.Core.Source.Device
             internal FUNC_RESULT BufferMessageGet(int BufferLastIndex, bool ApplyOperationDelay) { int bufferMessageLen = 0; string bufferMessage = ""; return this.BufferMessageGet(BufferLastIndex, ref bufferMessage, ref bufferMessageLen, ApplyOperationDelay, true); }//bool internalValueSet = true
             internal FUNC_RESULT BufferMessageGet(int BufferLastIndex, ref string BufferMessage, ref int BufferMessageLen, bool ApplyOperationDelay, bool InternalValueSet)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.BufferMessageGet), FUNC_TYPE.UNCLASSIFIED, BufferLastIndex);
-                    result = this.BufferMessageGetExecute(result, ApplyOperationDelay ? (int)OPERATION_DELAY_MS.BUFFER_UPDATE : (int)OPERATION_DELAY_MS.NO_DELAY, BufferLastIndex, ref BufferMessage, ref BufferMessageLen);
+                    result = this.BufferMessageGetExecute(ApplyOperationDelay ? (int)OPERATION_DELAY_MS.BUFFER_UPDATE : (int)OPERATION_DELAY_MS.NO_DELAY, BufferLastIndex, ref BufferMessage, ref BufferMessageLen);
                     BufferMessage = Helper.SetValue(result, BufferMessage, CommonDefinitions.STRING_INVALID);
                     this._runtimeBuffer.Operation.BufferMessage = Helper.SetInternalValue(result, InternalValueSet, BufferMessage, CommonDefinitions.STRING_INVALID, this._runtimeBuffer.Operation.BufferMessage);
                     BufferMessageLen = Helper.SetValue(result, BufferMessageLen, CommonDefinitions.NUMBER_INVALID);
@@ -257,10 +247,9 @@ namespace GSM.Core.Source.Device
             /// <param name="BufferMessage">Receives the retrieved message.</param>
             /// <param name="BufferMessageLen">Receives the retrieved message length.</param>
             /// <returns>The result of the retrieval operation.</returns>
-            private FUNC_RESULT BufferMessageGetExecute(FUNC_RESULT Result, int Delay, int BufferLastIndex, ref string BufferMessage, ref int BufferMessageLen)
+            private FUNC_RESULT BufferMessageGetExecute(int Delay, int BufferLastIndex, ref string BufferMessage, ref int BufferMessageLen)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.BufferMessageGetExecute), FUNC_TYPE.UNCLASSIFIED, BufferLastIndex);
@@ -278,11 +267,11 @@ namespace GSM.Core.Source.Device
             /// <returns>The result of the retrieval operation.</returns>
             private FUNC_RESULT BufferMessageGetBase(int BufferLastIndex, ref string BufferMessage, ref int BufferMessageLen)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.BufferMessageGetBase), FUNC_TYPE.UNCLASSIFIED, BufferLastIndex);
-                    result = this.BufferMessageGetBaseCheck(result, BufferLastIndex);
+                    result = this.BufferMessageGetBaseCheck(BufferLastIndex);
                     result = this.BufferMessageGetBaseDll(result, BufferLastIndex, ref BufferMessage, ref BufferMessageLen);
                     BufferMessage = Helper.SetValue(result, BufferMessage, CommonDefinitions.STRING_INVALID);
                     BufferMessageLen = Helper.SetValue(result, BufferMessageLen, CommonDefinitions.NUMBER_INVALID);
@@ -296,12 +285,11 @@ namespace GSM.Core.Source.Device
             /// <param name="Result">The result of the previous operation.</param>
             /// <param name="BufferLastIndex">The buffer index to validate.</param>
             /// <returns>SUCCESS if the index is valid; otherwise, the corresponding failure result.</returns>
-            private FUNC_RESULT BufferMessageGetBaseCheck(FUNC_RESULT Result, int BufferLastIndex)
+            private FUNC_RESULT BufferMessageGetBaseCheck(int BufferLastIndex)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                else if (BufferLastIndex < BUFFER_LAST_INDEX_MIN || BufferLastIndex > BUFFER_LAST_INDEX_MAX)
+                if (BufferLastIndex < BUFFER_LAST_INDEX_MIN || BufferLastIndex > BUFFER_LAST_INDEX_MAX)
                 { this._errorManager.ErrorSet(ERROR_CODE.INVALID_INPUT, "BufferLastIndex = " + BufferLastIndex + " -> Invalid"); return FUNC_RESULT.MAJOR_ERROR; }
-                else return FUNC_RESULT.SUCCESS;
+                return FUNC_RESULT.SUCCESS;
             }
             /// <summary>
             /// Reads a message from the modem buffer through the DLL.
@@ -314,7 +302,7 @@ namespace GSM.Core.Source.Device
             private FUNC_RESULT BufferMessageGetBaseDll(FUNC_RESULT Result, int BufferLastIndex, ref string BufferMessage, ref int BufferMessageLen)
             {
                 if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.BufferMessageGetBaseDll), FUNC_TYPE.UNCLASSIFIED, BufferLastIndex);
@@ -323,10 +311,7 @@ namespace GSM.Core.Source.Device
                 }
                 finally { this._logger.FuncEnd(result); }
             }
-            //End : Buffer new Index read
 
-            //Buffer Update
-           
             /// <summary>
             /// Updates the modem buffer by retrieving raw messages and analyzing them.
             /// </summary>
@@ -335,12 +320,12 @@ namespace GSM.Core.Source.Device
             /// <returns>The result of the buffer update operation.</returns>
             internal FUNC_RESULT BufferUpdate(bool ApplyOperationDelay, bool ClearBufferExtra)
             {
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.BufferUpdate), FUNC_TYPE.UNCLASSIFIED);
-                    this.BufferDataRemoveUnnecessary(result, ClearBufferExtra);
-                    result = this.BufferUpdateRawList(result, ApplyOperationDelay);
+                    this.BufferDataRemoveUnnecessary(ClearBufferExtra);
+                    result = this.BufferUpdateRawList(FUNC_RESULT.SUCCESS, ApplyOperationDelay);
                     return result = this.BufferUpdateDataList(result);
                 }
                 finally { this._logger.FuncEnd(result); }
@@ -350,9 +335,9 @@ namespace GSM.Core.Source.Device
             /// </summary>
             /// <param name="Result">The result of the preceding operation.</param>
             /// <param name="ClearBufferExtra">Specifies whether extra buffer records should be removed.</param>
-            private void BufferDataRemoveUnnecessary(FUNC_RESULT Result, bool ClearBufferExtra)
+            private void BufferDataRemoveUnnecessary(bool ClearBufferExtra)
             {
-                if (Result != FUNC_RESULT.SUCCESS || !ClearBufferExtra) return;
+                if (!ClearBufferExtra) return;
                 List<BufferDataItem> removedItems = new List<BufferDataItem>();
                 bool IsPreservedAction(BUFFER_ACTION action)
                 {
@@ -391,7 +376,7 @@ namespace GSM.Core.Source.Device
             private FUNC_RESULT BufferUpdateRawList(FUNC_RESULT Result, bool ApplyOperationDelay)
             {
                 if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT result = FUNC_RESULT.SUCCESS, resultClear = FUNC_RESULT.UNKNOWN;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN, resultClear = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.BufferUpdateRawList), FUNC_TYPE.UNCLASSIFIED);
@@ -458,13 +443,11 @@ namespace GSM.Core.Source.Device
                 }
                 finally { this._logger.FuncEnd(result); }
             }
-            //End : Buffer Update
+
 
             //---------------------------------------------------------------
             //Old code -> need reflection
             //---------------------------------------------------------------
-
-            //Buffer Analyze
             /// <summary>
             /// Gets the valid response patterns used to identify a modem
             /// that has completed its startup and is ready for operation.
@@ -690,8 +673,6 @@ namespace GSM.Core.Source.Device
                 if (ResultTimeout == FUNC_RESULT.FAIL) { Result = FUNC_RESULT.FAIL; return false; }
                 return true;
             }
-            //End :Buffer Check
-
             //---------------------------------------------------------------
             //End : Old code -> need reflection
             //---------------------------------------------------------------
