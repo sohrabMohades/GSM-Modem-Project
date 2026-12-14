@@ -136,16 +136,16 @@
       <HintPath>packages\MSTest.TestFramework.4.5.3\lib\net462\MSTest.TestFramework.Extensions.dll</HintPath>
     </Reference>
     <Reference Include="OpenTelemetry, Version=1.0.0.0, Culture=neutral, PublicKeyToken=7bd6737fe5b67e3c, processorArchitecture=MSIL">
-      <HintPath>packages\OpenTelemetry.1.21.0\lib\net462\OpenTelemetry.dll</HintPath>
+      <HintPath>packages\OpenTelemetry.1.22.0\lib\net462\OpenTelemetry.dll</HintPath>
     </Reference>
     <Reference Include="OpenTelemetry.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=7bd6737fe5b67e3c, processorArchitecture=MSIL">
-      <HintPath>packages\OpenTelemetry.Api.1.21.0\lib\net462\OpenTelemetry.Api.dll</HintPath>
+      <HintPath>packages\OpenTelemetry.Api.1.22.0\lib\net462\OpenTelemetry.Api.dll</HintPath>
     </Reference>
     <Reference Include="OpenTelemetry.Api.ProviderBuilderExtensions, Version=1.0.0.0, Culture=neutral, PublicKeyToken=7bd6737fe5b67e3c, processorArchitecture=MSIL">
-      <HintPath>packages\OpenTelemetry.Api.ProviderBuilderExtensions.1.21.0\lib\net462\OpenTelemetry.Api.ProviderBuilderExtensions.dll</HintPath>
+      <HintPath>packages\OpenTelemetry.Api.ProviderBuilderExtensions.1.22.0\lib\net462\OpenTelemetry.Api.ProviderBuilderExtensions.dll</HintPath>
     </Reference>
     <Reference Include="OpenTelemetry.Extensions.Hosting, Version=1.0.0.0, Culture=neutral, PublicKeyToken=7bd6737fe5b67e3c, processorArchitecture=MSIL">
-      <HintPath>packages\OpenTelemetry.Extensions.Hosting.1.21.0\lib\net462\OpenTelemetry.Extensions.Hosting.dll</HintPath>
+      <HintPath>packages\OpenTelemetry.Extensions.Hosting.1.22.0\lib\net462\OpenTelemetry.Extensions.Hosting.dll</HintPath>
     </Reference>
     <Reference Include="OpenTelemetry.PersistentStorage.Abstractions, Version=1.3.0.1659, Culture=neutral, PublicKeyToken=7bd6737fe5b67e3c, processorArchitecture=MSIL">
       <HintPath>packages\OpenTelemetry.PersistentStorage.Abstractions.1.3.0\lib\net462\OpenTelemetry.PersistentStorage.Abstractions.dll</HintPath>
@@ -253,15 +253,14 @@
     <Compile Include="Source\Device\Components\Execution.cs" />
     <Compile Include="Source\Device\Components\Lifecycle.cs" />
     <Compile Include="Source\Device\Components\Maintenance.cs" />
-    <Compile Include="Source\Device\Components\SMSSend.cs" />
+    <Compile Include="Source\Device\Components\SMSSend\SMSSend.cs" />
+    <Compile Include="Source\Device\Components\SMSSend\SMSSendTypes.cs" />
     <Compile Include="Source\Device\Components\StateManager.cs" />
     <Compile Include="Source\Device\DeviceDefinitions.cs" />
     <Compile Include="Source\DeviceManager\DeviceManager.cs" />
     <Compile Include="Source\Device\Device.cs" />
     <Compile Include="Source\Device\Components\Buffer\Buffer.cs" />
     <Compile Include="Source\Device\DeviceControllers.cs" />
-    <Compile Include="Source\Device\DeviceGetOperations.cs" />
-    <Compile Include="Source\Device\DeviceSendOperations.cs" />
     <Compile Include="Source\Device\DeviceTypes.cs" />
     <Compile Include="Source\Device\ErrorManager\ErrorManager.cs" />
     <Compile Include="Source\Device\Components\Helper.cs" />

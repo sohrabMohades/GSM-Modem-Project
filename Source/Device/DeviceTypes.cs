@@ -690,21 +690,7 @@ namespace GSM.Core.Source.Device
 
 
 
-        //Event definition
-        //Send SMS Data group
-        private class SmsSendData
-        {
-            public string PhoneNumber;
-            public string SmsText;
-            public bool DeliveryReport;
-            public int SendInterval;
-            public int RetryTimes;
-            public CommonDefinitions.SMS_VALIDITY SmsValidity;
-            public int SmsReference;
-            public string SmsCenter;
-        }
-        //End : Send SMS Data group
-
+        //Need reflector
         private delegate void DeviceOperationCompletedEventHandler(Device sender, DEVICE_OPERATION operation, FUNC_RESULT result);
         private event DeviceOperationCompletedEventHandler DeviceOperationCompleted;
         private void OnOperationCompleted(DEVICE_OPERATION operation, FUNC_RESULT result)
