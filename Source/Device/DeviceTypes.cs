@@ -663,16 +663,19 @@ namespace GSM.Core.Source.Device
         // ============================================================================
         internal readonly DeviceRuntime _runtime = new DeviceRuntime();
         internal readonly DeviceConfiguration _configuration = new DeviceConfiguration();
-        internal readonly DeviceLifecycle _lifecycle = new DeviceLifecycle();
+        internal readonly DeviceLifecycle _deviceLifecycle = new DeviceLifecycle();
 
-        internal DllWrapper.ManshoorGsmDllWrapper _dllWrapper;
+        internal readonly DllWrapper.ManshoorGsmDllWrapper _dllWrapper;
 
+        internal readonly Lifecycle _lifecycle;
         internal readonly Logger _logger;
         internal readonly ErrorTracer _errorTracer;
         internal readonly Buffer _buffer;
         internal readonly ErrorManager _errorManager;
         internal readonly USBInterface _usbInterface;
-
+        internal readonly Properties _properties;
+        internal readonly Execution _execution;
+        internal readonly StateManager _stateManager;
 
 
 

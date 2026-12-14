@@ -91,18 +91,6 @@ namespace GSM.Core.Source.Device
         }
         internal enum FUNC_TYPE
         {
-            LOADER,                 //Device Loader layer functions
-            CONTROLLER,             //Device Controller layer functions
-            COMPLEX_WORKFLOW,       //Complex workflow layer functions
-            WORKFLOW,               //Standard workflow layer functions
-            COMPLEX_WORKFLOW_SUB,   //Complex workflow sub layers functions
-            WORKFLOW_SUB,           //Standard workflow sub layers functions
-            BASE,                   //Base layer functions
-            BASE_DLL_CALL,          //Base call Dll functions
-            BASE_SUB,               //Base sub layers functions
-            BUFFER_UPDATE,          //Buffer Update functions
-            BUFFER_ANALYZE,         //Buffer Analyze functions
-            BUFFER_CHECK,           //Buffer Check functions
             UNCLASSIFIED            //Unclassified functions
         }
         internal enum OPERATION_DELAY_MS

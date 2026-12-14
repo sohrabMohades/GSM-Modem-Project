@@ -13,10 +13,9 @@ namespace GSM.Core.Source.Device
             private readonly ManshoorGsmDllWrapper _dllWrapper;
             private readonly ErrorManager _errorManager;
             private readonly RuntimePropertiesUSBInterface _runtimeProperties;
-            private readonly ConfigurationExecution _configurationExecution;
-            private readonly ConfigurationBuffer _configurationBuffer;
-            internal USBInterface(Logger logger, ErrorManager errorManager, ManshoorGsmDllWrapper dllWrapper, RuntimePropertiesUSBInterface usbInterface, ConfigurationExecution configurationExecution, ConfigurationBuffer configurationBuffer) 
-            { this._dllWrapper = dllWrapper; this._logger = logger; this._errorManager = errorManager; this._runtimeProperties = usbInterface; this._configurationExecution = configurationExecution; this._configurationBuffer = configurationBuffer; }
+            private readonly DeviceConfiguration _deviceConfiguration;
+            internal USBInterface(Logger logger, ErrorManager errorManager, ManshoorGsmDllWrapper dllWrapper, RuntimePropertiesUSBInterface usbInterface, DeviceConfiguration deviceConfiguration)
+            { this._dllWrapper = dllWrapper; this._logger = logger; this._errorManager = errorManager; this._runtimeProperties = usbInterface; this._deviceConfiguration = deviceConfiguration; }
 
             //Device Count
             /// <summary>
@@ -70,11 +69,11 @@ namespace GSM.Core.Source.Device
                         {
                             result1 = this.DeviceCountBase(ref DeviceCount); if (result1 != FUNC_RESULT.SUCCESS && --resultCount <= 0) break;
                         }
-                        else if (this._configurationExecution.EnableDoubleReadValidation) result2 = this.DeviceCountBase(ref deviceCount);
+                        else if (this._deviceConfiguration.Execution.EnableDoubleReadValidation) result2 = this.DeviceCountBase(ref deviceCount);
                         else break;
                         if (result1 == FUNC_RESULT.MAJOR_ERROR || result2 == FUNC_RESULT.MAJOR_ERROR) return result = FUNC_RESULT.MAJOR_ERROR;
                     }
-                    return result = Helper.ExecuteReturn(this._configurationExecution.EnableDoubleReadValidation, result1, result2, ref DeviceCount, deviceCount, CommonDefinitions.NUMBER_INVALID);
+                    return result = Helper.ExecuteReturn(this._deviceConfiguration.Execution.EnableDoubleReadValidation, result1, result2, ref DeviceCount, deviceCount, CommonDefinitions.NUMBER_INVALID);
                 }
                 finally { this._logger.FuncEnd(result, deviceCount); }
             }
@@ -287,7 +286,7 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.DeviceNumberGet), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.DeviceNumberGetExecute(result, !this._configurationBuffer.BufferCheck ? (int)TRY_COUNT.NORMAL : (int)TRY_COUNT.BUFFER_CHECK, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref DeviceNumber);
+                    result = this.DeviceNumberGetExecute(result, !this._deviceConfiguration.Buffer.BufferCheck ? (int)TRY_COUNT.NORMAL : (int)TRY_COUNT.BUFFER_CHECK, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref DeviceNumber);
                     DeviceNumber = Helper.SetValue(result, DeviceNumber, CommonDefinitions.NUMBER_INVALID);
                     this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, DeviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);
                     return result;
@@ -301,10 +300,10 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.DeviceNumberGetExecute), FUNC_TYPE.UNCLASSIFIED);
-                    if (!this._configurationBuffer.BufferCheck) return result = this.DeviceNumberGetExecuteNormal(loopCount, Delay, ref DeviceNumber);
+                    if (!this._deviceConfiguration.Buffer.BufferCheck) return result = this.DeviceNumberGetExecuteNormal(loopCount, Delay, ref DeviceNumber);
                     else return result = this.DeviceNumberGetExecuteBufferCheck(loopCount, Delay, ref DeviceNumber);
                 }
-                finally { this._logger.FuncEnd(result, new { DeviceNumber, this._configurationBuffer.BufferCheck }); }
+                finally { this._logger.FuncEnd(result, new { DeviceNumber, this._deviceConfiguration.Buffer.BufferCheck }); }
             }
             private FUNC_RESULT DeviceNumberGetExecuteNormal(int loopCount, int Delay, ref int DeviceNumber)
             {
@@ -317,11 +316,11 @@ namespace GSM.Core.Source.Device
                     {
                         Thread.Sleep(Delay);
                         if (result1 != FUNC_RESULT.SUCCESS) result1 = this.DeviceNumberGetBase(ref DeviceNumber);
-                        else if (this._configurationExecution.EnableDoubleReadValidation) result2 = this.DeviceNumberGetBase(ref deviceNumber);
+                        else if (this._deviceConfiguration.Execution.EnableDoubleReadValidation) result2 = this.DeviceNumberGetBase(ref deviceNumber);
                         else break;
                         if (result1 == FUNC_RESULT.MAJOR_ERROR || result2 == FUNC_RESULT.MAJOR_ERROR) return result = FUNC_RESULT.MAJOR_ERROR;
                     }
-                    return result = Helper.ExecuteReturn(this._configurationExecution.EnableDoubleReadValidation, result1, result2, ref DeviceNumber, deviceNumber, CommonDefinitions.NUMBER_INVALID);
+                    return result = Helper.ExecuteReturn(this._deviceConfiguration.Execution.EnableDoubleReadValidation, result1, result2, ref DeviceNumber, deviceNumber, CommonDefinitions.NUMBER_INVALID);
                 }
                 finally { this._logger.FuncEnd(result, new { DeviceNumber }); }
             }

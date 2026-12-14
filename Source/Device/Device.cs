@@ -376,7 +376,7 @@ namespace GSM.Core.Source.Device
         }
         public string DllFileName
         {
-            get => this._lifecycle._dllFileName;
+            get => this._deviceLifecycle._dllFileName;
         }
         //End : Variable
         //identity
@@ -451,144 +451,45 @@ namespace GSM.Core.Source.Device
         public Device(string DllFileName)
         {
             bool result = false;
+            //Main Variable Initialize
+            this._deviceLifecycle._dllFileName = DllFileName;
+            //Main Component Initialize
+            this._errorTracer = new ErrorTracer();
+            this._logger = new Logger();
+            this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, null);
+            this._lifecycle = new Lifecycle(this._dllWrapper, this._errorManager, this._logger, this._runtime.State.Device, this._deviceLifecycle);
             try
             {
-                this._errorTracer = new ErrorTracer();
-                this._logger = new Logger();
                 this._logger.FuncStart("Constructor", FUNC_TYPE.UNCLASSIFIED);
-                this._lifecycle._dllFileName = DllFileName;
-                this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, null);
                 this._errorManager.ErrorReset();
-                if (result = this.DllLoad())
+                //Load DLL
+                try
+                {
+                    this._dllWrapper = new DllWrapper.ManshoorGsmDllWrapper(this._deviceLifecycle._dllFileName);
+                    // Initialize Lifecycle with DLL Wrapper
+                    this._lifecycle = new Lifecycle(this._dllWrapper, this._errorManager, this._logger, this._runtime.State.Device, this._deviceLifecycle);
+                    result = this._lifecycle.DllLoadCheck();
+                }
+                catch (Exception ex)
+                {
+                    result = false;
+                    this._errorManager.ErrorSet(ERROR_CODE.DLL_WRAPPER, $"Device Constructor Error : {ex.Message}", ex);
+                }
+                // Initialize Components with DLL Wrapper
+                if (result)
                 {
                     this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, this._dllWrapper);
                     this._buffer = new Buffer(this._logger, this._errorManager, this._dllWrapper, this._configuration.Buffer);
-                    this._usbInterface = new USBInterface(this._logger, this._errorManager, this._dllWrapper, this._runtime.Properties.USBInterface, this._configuration.Execution, this._configuration.Buffer);
+                    this._usbInterface = new USBInterface(this._logger, this._errorManager, this._dllWrapper, this._runtime.Properties.USBInterface, this._configuration);
+                    this._properties = new Properties(this._logger, this._errorManager, this._dllWrapper, this._runtime.Properties, this._configuration);
+                    this._stateManager = new StateManager();
+                    this._execution = new Execution(this._runtime.Execution, this._runtime.State.Device, this._configuration.Execution);
                 }
-                this.ConstructorStatusSet(result);
+                this._lifecycle.ConstructorStatusSet(result);
             }
             finally { this._logger.FuncEnd(Helper.FuncResult(result)); }
         }
-        //End : constructor
-
         //Deconstructor
-        ~Device() { Dispose(false); }
-        public void Dispose() { Dispose(true); GC.SuppressFinalize(this); }
-        protected virtual void Dispose(bool disposing)
-        {
-            if (disposing && !this._lifecycle._disposed) { if (this._dllWrapper != null) this._dllWrapper.Dispose(); if (this._logger != null) this._logger.Dispose(); }
-            this._lifecycle._disposed = true;
-        }
-        //End : Deconstructor
-
-        //Constructor Helper
-        private bool DllLoad()
-        {
-            bool result = false;
-            try
-            {
-                this._logger.FuncStart(nameof(this.DllLoad), FUNC_TYPE.UNCLASSIFIED);
-                this._dllWrapper = new DllWrapper.ManshoorGsmDllWrapper(this._lifecycle._dllFileName);
-                return result = this.DllLoadCheck();
-            }
-            catch (Exception ex) { return result = this._errorManager.ErrorSet(ERROR_CODE.DLL_WRAPPER, $"Device Constructor Error : {ex.Message}", ex); }
-            finally { this._logger.FuncEnd(Helper.FuncResult(result)); }
-        }
-        private bool DllLoadCheck()
-        {
-            bool result = false;
-            try
-            {
-                this._logger.FuncStart(nameof(this.DllLoadCheck), FUNC_TYPE.UNCLASSIFIED);
-                if (this._dllWrapper.ErrorCode == DllWrapper.ERROR_CODE.NO_ERROR) return result = true;
-                else return result = this._errorManager.ErrorSet(ERROR_CODE.DLL_WRAPPER, $"DllWrapper ErrorCode = {this._dllWrapper.ErrorCode.ToString()} - ErrorMessage = {this._dllWrapper.ErrorMessage}");
-            }
-            catch (Exception ex) {return result = this._errorManager.ErrorSet(ERROR_CODE.DLL_WRAPPER, $"Device Constructor Error : {ex.Message}", ex); }
-            finally { this._logger.FuncEnd(Helper.FuncResult(result)); }
-        }
-        private void ConstructorStatusSet(bool Result)
-        {
-            if (Result) this._runtime.State.Device.Status = STATUS.BASIC_LEVEL;
-            else this._runtime.State.Device.Status = STATUS.INVALID;
-        }
-        //End : Constructor Helper
-
-        /*
-          //---------------- this function must reviewed and updated
-          internal FUNC_TYPE FuncType(string FuncName)
-          {
-              switch (FuncName)
-              {
-                  case "Constructor":
-                  case nameof(this.DllLoad):
-                  case nameof(this.DllLoadCheck):
-                      return FUNC_TYPE.LOADER;
-
-                  case nameof(Buffer.BufferClearWorkflow):
-                  case nameof(Buffer.BufferLastIndexGetWorkflow):
-                  case nameof(Buffer.BufferMessageGetWorkflow):
-                  case nameof(this.DeviceCountGetWorkflow):
-                  case nameof(this.DeviceSelectByIndexWorkflow):
-                  case nameof(this.DeviceSelectByDeviceNumberWorkflow):
-                  case nameof(this.DeviceNumberGetWorkflow):
-                  case nameof(this.DeviceNumberSetWorkflow):
-                      return FUNC_TYPE.WORKFLOW;
-
-                  case nameof(Buffer.BufferClearExecute):
-                  case nameof(Buffer.LastBufferIndexGetExecute):
-                  case nameof(Buffer.BufferMessageGetExecute):
-                  case nameof(this.DeviceCountGetExecute):
-                  case nameof(this.DeviceSelectByIndexExecute):
-                  case nameof(this.DeviceSelectByDeviceNumberExecute):
-                  case nameof(this.DeviceNumberGetExecute):
-                  case nameof(this.DeviceNumberGetExecuteNormal):
-                  case nameof(this.DeviceNumberGetExecuteBufferCheck):
-                  case nameof(this.DeviceNumberSetExecute):
-                      return FUNC_TYPE.WORKFLOW_SUB;
-
-                  case nameof(Buffer.BufferClearBase):
-                  case nameof(Buffer.BufferLastIndexGetBase):
-                  case nameof(Buffer.BufferMessageGetBase):
-                  case nameof(this.DeviceCountGetBase):
-                  case nameof(this.DeviceSelectByIndexBase):
-                  case nameof(this.DeviceSelectByDeviceNumberBase):
-                  case nameof(this.DeviceNumberGetBase):
-                  case nameof(this.DeviceNumberSetBase):
-                      return FUNC_TYPE.BASE;
-
-                  case nameof(Buffer.BufferClearBaseDll):
-                  case nameof(Buffer.BufferLastIndexGetBaseDll):
-                  case nameof(Buffer.BufferMessageGetBaseDll):
-                  case nameof(this.DeviceCountGetBaseDll):
-                  case nameof(this.DeviceSelectByIndexBaseDll):
-                  case nameof(this.DeviceSelectByDeviceNumberBaseDll):
-                  case nameof(this.DeviceNumberGetBaseDll):
-                  case nameof(this.DeviceNumberSetBaseDll):
-                      return FUNC_TYPE.BASE_DLL_CALL;
-
-                  case nameof(Buffer.BufferUpdate):
-                  case nameof(Buffer.BufferDataRemoveUnnecessary):
-                  case nameof(Buffer.BufferUpdateRawList):
-                  case nameof(Buffer.BufferUpdateRawListFill):
-                  case nameof(Buffer.BufferUpdateDataList):
-                      return FUNC_TYPE.BUFFER_UPDATE;
-
-                  case nameof(Buffer.BufferAnalyzeMatchPattern):
-                  case nameof(Buffer.BufferAnalyzeMatch):
-                      return FUNC_TYPE.BUFFER_ANALYZE;
-
-                  case nameof(Buffer.BufferCheck):
-                      return FUNC_TYPE.BUFFER_CHECK;
-
-                  case nameof(this.DeviceIdentityComplexWorkflow):
-                  case nameof(this.DeviceUnselectComplexWorkflow):
-                      return FUNC_TYPE.COMPLEX_WORKFLOW;
-
-                  default:
-                      return FUNC_TYPE.UNCLASSIFIED;
-              }
-          }
-          */
-
+        ~Device() { this._lifecycle.Dispose(); }
     }
 }
