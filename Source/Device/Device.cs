@@ -482,6 +482,7 @@ namespace GSM.Core.Source.Device
                     this._buffer = new Buffer(this._logger, this._errorManager, this._dllWrapper, this._configuration.Buffer);
                     this._usbInterface = new USBInterface(this._logger, this._errorManager, this._dllWrapper, this._runtime.Properties.USBInterface, this._configuration);
                     this._properties = new Properties(this._logger, this._errorManager, this._dllWrapper, this._runtime.Properties, this._configuration);
+                    this._maintenance = new Maintenance(this._logger, this._usbInterface, this._properties, this._runtime.Properties);
                     this._stateManager = new StateManager();
                     this._execution = new Execution(this._runtime.Execution, this._runtime.State.Device, this._configuration.Execution);
                 }

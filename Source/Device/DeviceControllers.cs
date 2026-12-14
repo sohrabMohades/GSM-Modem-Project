@@ -10,59 +10,57 @@ namespace GSM.Core.Source.Device
     public partial class Device : IDisposable
     {
         //Device Count
-        public bool DeviceCountGet()
-        {
-            int deviceCount = CommonDefinitions.NUMBER_INVALID;
-            return this.DeviceCountGet(ref deviceCount, true);
-        }
+        public bool DeviceCountGet() { int deviceCount = CommonDefinitions.NUMBER_INVALID; return this.DeviceCountGet(ref deviceCount); }
         public bool DeviceCountGet(ref int DeviceCount)
         {
-            return this.DeviceCountGet(ref DeviceCount, true);
-        }
-        public bool DeviceCountGet(ref int DeviceCount, bool InternalValueSet)
-        {
-            FUNC_RESULT funcResult = FUNC_RESULT.UNKNOWN;
-            if (!this.TrySetBusy()) return this.ErrorSet(ERROR_CODE.BUSY, nameof(this.DeviceCountGet));
+            FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
             try
             {
-                if (!this.InternalStatusCheck(STATUS.BASIC_LEVEL, nameof(this.DeviceCountGet))) return this.ErrorSet(ERROR_CODE.INTERNAL_STATUS, nameof(this.DeviceCountGet));
-                this.ErrorReset();
-                funcResult = this.DeviceCountGetWorkflow(ref DeviceCount, InternalValueSet);
-                ////////_runtimeFlags Updates
-                ////////_runtimeInfo Updates
-                this.InternalStatusUpdate();
-                return this.FuncResult(funcResult);
+                this._logger.FuncStart(nameof(this.DeviceCountGet), FUNC_TYPE.UNCLASSIFIED);
+                if (!this._execution.TrySetBusy()) return this._errorManager.ErrorSet(ERROR_CODE.BUSY, nameof(this.DeviceCountGet));
+                //------------Status Check
+                this._errorManager.ErrorReset();
+                result = this._usbInterface.DeviceCount(ref DeviceCount, InternalValueSet: true);
+                //------------Flags and Info Updates
+                //------------Status Updates
+                return Helper.FuncResult(result);
             }
             finally
             {
-                this.DeviceBusyDeactive();
-                //this.OnOperationCompleted(DEVICE_OPERATION.UNKNOWN, funcResult);
+                this._logger.FuncEnd(result, DeviceCount);
+                this._execution.BusyDeactivate();
+                //------------OperationCompleted Event
             }
         }
-        //End : Device Count
 
         //Device Identity
+        public bool DeviceIdentity(int DeviceIndex)
+        {
+            int DeviceNumber = CommonDefinitions.NUMBER_INVALID;
+            string IMEI = CommonDefinitions.STRING_INVALID;
+            return this.DeviceIdentity(DeviceIndex, ref DeviceNumber, ref IMEI);
+        }
         public bool DeviceIdentity(int DeviceIndex, ref int DeviceNumber, ref string IMEI)
         {
-            FUNC_RESULT funcResult = FUNC_RESULT.UNKNOWN;
-            if (!this.TrySetBusy()) return this.ErrorSet(ERROR_CODE.BUSY, nameof(this.DeviceIdentity));
+            FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
             try
             {
-                if (!this.InternalStatusCheck(STATUS.BASIC_LEVEL, nameof(this.DeviceIdentity))) return this.ErrorSet(ERROR_CODE.INTERNAL_STATUS, nameof(this.DeviceIdentity));
-                this.ErrorReset();
-                funcResult = this.DeviceIdentityComplexWorkflow(DeviceIndex, ref DeviceNumber, ref IMEI);
-                ////////_runtimeFlags Updates
-                ////////_runtimeInfo Updates
-                this.InternalStatusUpdate();
-                return this.FuncResult(funcResult);
+                this._logger.FuncStart(nameof(this.DeviceCountGet), FUNC_TYPE.UNCLASSIFIED);
+                if (!this._execution.TrySetBusy()) return this._errorManager.ErrorSet(ERROR_CODE.BUSY, nameof(this.DeviceCountGet));
+                //------------Status Check
+                this._errorManager.ErrorReset();
+                result = this._maintenance.DeviceIdentity(DeviceIndex, ref DeviceNumber, ref IMEI);
+                //------------Flags and Info Updates
+                //------------Status Updates
+                return Helper.FuncResult(result);
             }
             finally
             {
-                this.DeviceBusyDeactive();
-                //this.OnOperationCompleted(DEVICE_OPERATION.UNKNOWN, funcResult);
+                this._logger.FuncEnd(result, new { DeviceIndex = DeviceIndex, DeviceNumber = DeviceNumber, IMEI = IMEI });
+                this._execution.BusyDeactivate();
+                //------------OperationCompleted Event
             }
         }
-        //Device Identity
 
         //Device Number Change
         public bool DeviceNumberChange(int DeviceNumberNew)

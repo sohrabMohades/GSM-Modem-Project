@@ -683,6 +683,7 @@ namespace GSM.Core.Source.Device
         internal readonly Properties _properties;
         internal readonly Execution _execution;
         internal readonly StateManager _stateManager;
+        internal readonly Maintenance _maintenance;
 
 
 
