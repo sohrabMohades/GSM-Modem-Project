@@ -13,13 +13,12 @@ namespace GSM.Core.Source.Device
             /// <summary>
             /// Returns the success or failure value based on the function result.
             /// </summary>
-            internal static T SetValue<T>(FUNC_RESULT result, T SuccessValue, T FailValue) => result == FUNC_RESULT.SUCCESS ? SuccessValue : FailValue;
+            internal static T SetValue<T>(FUNC_RESULT Result, T SuccessValue, T FailValue) => Result == FUNC_RESULT.SUCCESS ? SuccessValue : FailValue;
             /// <summary>
             /// Returns the appropriate internal value based on the function result
             /// and the internal value update condition.
             /// </summary>
-            internal static T SetInternalValue<T>(FUNC_RESULT result, bool InternalValueSet, T successValue, T failValue, T LastInternalValue) => 
-                InternalValueSet ? (result == FUNC_RESULT.SUCCESS ? successValue : failValue) : LastInternalValue;
+            internal static T SetInternalValue<T>(FUNC_RESULT Result, bool InternalValueSet, T successValue, T failValue, T LastInternalValue) =>  InternalValueSet ? (Result == FUNC_RESULT.SUCCESS ? successValue : failValue) : LastInternalValue;
             /// <summary>
             /// Determines the final execution result and validates the output value.
             /// </summary>

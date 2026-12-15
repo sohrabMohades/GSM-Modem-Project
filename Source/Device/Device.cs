@@ -457,6 +457,7 @@ namespace GSM.Core.Source.Device
             this._errorTracer = new ErrorTracer();
             this._logger = new Logger();
             this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, null, this._errorTracer);
+            this._lifecycle = new Lifecycle(null, this._errorManager, this._logger, this._runtime.State.Device, this._deviceLifecycle);
             try
             {
                 this._logger.FuncStart("Constructor", FUNC_TYPE.UNCLASSIFIED);
