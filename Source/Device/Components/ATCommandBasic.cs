@@ -13,9 +13,9 @@ namespace GSM.Core.Source.Device
             private readonly ManshoorGsmDllWrapper _dllWrapper;
             private readonly ErrorManager _errorManager;
             private readonly RuntimeATCommand _runtimeATCommand = new RuntimeATCommand();
-            private readonly ConfigurationCommunication _configurationCommunication;
-            internal ATCommandBasic(Logger logger, ManshoorGsmDllWrapper dllWrapper, ErrorManager errorManager, RuntimeATCommand runtimeATCommand, ConfigurationCommunication configurationCommunication)
-            { this._logger = logger; this._dllWrapper = dllWrapper; this._errorManager = errorManager; this._runtimeATCommand = runtimeATCommand; this._configurationCommunication = configurationCommunication; }
+            private readonly ConfigurationATCommandBasic _configurationATCommandBasic;
+            internal ATCommandBasic(Logger logger, ManshoorGsmDllWrapper dllWrapper, ErrorManager errorManager, RuntimeATCommand runtimeATCommand, ConfigurationATCommandBasic configurationATCommandBasic)
+            { this._logger = logger; this._dllWrapper = dllWrapper; this._errorManager = errorManager; this._runtimeATCommand = runtimeATCommand; this._configurationATCommandBasic = configurationATCommandBasic; }
 
             //AT Command Delay Set
             internal FUNC_RESULT ATCommandDelay(int ATCommandDelay, bool InternalValueSet = true)
@@ -25,7 +25,7 @@ namespace GSM.Core.Source.Device
                 {
                     this._logger.FuncStart(nameof(this.ATCommandDelay), FUNC_TYPE.UNCLASSIFIED);
                     result = this.ATCommandDelayExecute(ATCommandDelay, (int)OPERATION_DELAY_MS.NORMAL_SHORT);
-                    this._configurationCommunication.AtCommandDelay = Helper.SetInternalValue(result, InternalValueSet, ATCommandDelay, CommonDefinitions.NUMBER_INVALID, this._configurationCommunication.AtCommandDelay);
+                    this._configurationATCommandBasic.AtCommandDelay = Helper.SetInternalValue(result, InternalValueSet, ATCommandDelay, CommonDefinitions.NUMBER_INVALID, this._configurationATCommandBasic.AtCommandDelay);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { ATCommandDelay = ATCommandDelay }); }

@@ -433,7 +433,7 @@ namespace GSM.Core.Source.Device
         }
         //End : Send SMS data
         //Send Operations
-        public int ATCommandDelay { get => this._configuration.Communication.AtCommandDelay; }
+        public int ATCommandDelay { get => this._configuration.ATCommandBasic.AtCommandDelay; }
         //End : Send Operations
         //Get Operations
         public bool NewInboxAlarm { get => this._configuration.Inbox.NewInboxAlarm; }
@@ -486,7 +486,7 @@ namespace GSM.Core.Source.Device
                     this._execution = new Execution(this._runtime.Execution, this._runtime.State.Device, this._configuration.Execution);
                     this._communicationConfiguration = new CommunicationConfiguration(this._logger, this._dllWrapper, this._errorManager, this._configuration.Communication);
                     this._smsSend = new SMSSend(this._logger, this._dllWrapper, this._errorManager, this._communicationConfiguration, this._configuration.SMS, this._runtime.Properties.Network);
-                    this._aTCommandBasic = new ATCommandBasic(this._logger, this._dllWrapper, this._errorManager, this._runtime.State.ATCommand, this._configuration.Communication);
+                    this._aTCommandBasic = new ATCommandBasic(this._logger, this._dllWrapper, this._errorManager, this._runtime.State.ATCommand, this._configuration.ATCommandBasic);
                 }
                 this._lifecycle.ConstructorStatusSet(result);
             }

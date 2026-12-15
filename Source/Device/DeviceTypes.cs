@@ -1,6 +1,5 @@
 ﻿using GSM.Core.Source.Common;
 using System;
-using System.Collections.Generic;
 
 namespace GSM.Core.Source.Device
 {
@@ -142,14 +141,11 @@ namespace GSM.Core.Source.Device
         │   │   │
         │   │   ├── SIM
         │   │   │   SIM card information and properties.
+        │   │   │   Examples: MobileNumber, RemainBalance.
         │   │   │
         │   │   ├── Network
         │   │   │   Mobile network information.
-        │   │   │   Example: Signal.
-        │   │   │
-        │   │   ├── Operator
-        │   │   │   Operator-related data obtained from the modem or network.
-        │   │   │   Examples: NetworkName, MobileNumber, SimBalance.
+        │   │   │   Examples: ModemSignal, NetworkName, SMSCenter.
         │   │   │
         │   │   └── Inbox
         │   │       Inbox-related data obtained from the modem.
@@ -230,8 +226,11 @@ namespace GSM.Core.Source.Device
         ================================================================================
 
         1. Runtime Ownership
-           Runtime is owned and maintained by Device.
-           Other components must use Device methods to update its data.
+           Runtime is created and owned by Device.
+           Device controls the lifetime of Runtime.
+           Components may update only the Runtime groups explicitly
+           provided to them through their constructors.
+           Components must not access the entire Device to update Runtime.
 
         2. Properties vs. Flags
            Properties store factual data obtained from the modem or hardware.
@@ -348,8 +347,6 @@ namespace GSM.Core.Source.Device
         }
         internal sealed class RuntimeStateGSM
         {
-            public bool ModemStartup = false;
-            public bool ModemReady = false;
         }
         internal sealed class RuntimeStateError
         {
@@ -399,8 +396,9 @@ namespace GSM.Core.Source.Device
         }
         internal sealed class RuntimeFlagsGSM
         {
-            // Modem indicators extracted from Buffer data.
-            // Examples: ModemStartup, ModemReady, ModemATE.
+            // Modem indicators detected from modem responses or Buffer data.
+            public bool ModemStartup = false;
+            public bool ModemReady = false;
         }
         internal sealed class RuntimeFlagsRefresh
         {
@@ -592,6 +590,8 @@ namespace GSM.Core.Source.Device
             public readonly ConfigurationAutomation Automation = new ConfigurationAutomation();
             // Modem communication settings.
             public readonly ConfigurationCommunication Communication = new ConfigurationCommunication();
+            // Basic AT Command settings.
+            public readonly ConfigurationATCommandBasic ATCommandBasic = new ConfigurationATCommandBasic();
             // SMS sending settings.
             public readonly ConfigurationSMS SMS = new ConfigurationSMS();
             // Inbox-related settings.
@@ -632,9 +632,12 @@ namespace GSM.Core.Source.Device
         }
         internal sealed class ConfigurationCommunication
         {
-            public int AtCommandDelay = AT_COMMAND_DELAY_INVALID;
             public CommonDefinitions.SMS_TYPE SmsType = CommonDefinitions.SMS_TYPE.UNKHOWN;
             public CommonDefinitions.SMS_CHAR_MODE SmsCharMode = CommonDefinitions.SMS_CHAR_MODE.UNKHOWN;
+        }
+        internal sealed class ConfigurationATCommandBasic
+        {
+            public int AtCommandDelay = AT_COMMAND_DELAY_INVALID;
         }
         internal sealed class ConfigurationSMS
         {
