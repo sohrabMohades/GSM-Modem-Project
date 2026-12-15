@@ -32,7 +32,7 @@ namespace GSM.Core.Source.Device
             internal void Dispose()
             {
                 if (this._deviceLifecycle._disposed) return;
-                this._dllWrapper.Dispose();
+                if (this._dllWrapper != null) this._dllWrapper.Dispose();
                 this._logger.Dispose();
                 this._deviceLifecycle._disposed = true;
             }

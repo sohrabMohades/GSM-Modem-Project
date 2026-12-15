@@ -457,7 +457,6 @@ namespace GSM.Core.Source.Device
             this._errorTracer = new ErrorTracer();
             this._logger = new Logger();
             this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, null);
-            this._lifecycle = new Lifecycle(this._dllWrapper, this._errorManager, this._logger, this._runtime.State.Device, this._deviceLifecycle);
             try
             {
                 this._logger.FuncStart("Constructor", FUNC_TYPE.UNCLASSIFIED);
@@ -494,7 +493,6 @@ namespace GSM.Core.Source.Device
             finally { this._logger.FuncEnd(Helper.FuncResult(result)); }
         }
         //Deconstructor
-        ~Device() { this._lifecycle.Dispose(); }
         public void Dispose() { this._lifecycle.Dispose(); }
     }
 }
