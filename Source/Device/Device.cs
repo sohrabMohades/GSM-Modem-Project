@@ -495,5 +495,6 @@ namespace GSM.Core.Source.Device
         }
         //Deconstructor
         ~Device() { this._lifecycle.Dispose(); }
+        public void Dispose() { this._lifecycle.Dispose(); }
     }
 }

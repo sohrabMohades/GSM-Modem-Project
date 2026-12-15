@@ -34,14 +34,14 @@ namespace GSM.Core.Tests.IntegrationTests
         [TestMethod]
         public void FuncStart_ShouldPushContext()
         {
-            this._logger.FuncStart("TestFunction", GsmDevice.FUNC_TYPE.WORKFLOW, new { Input = "TestInput" });
+            this._logger.FuncStart("TestFunction", GsmDevice.FUNC_TYPE.UNCLASSIFIED, new { Input = "TestInput" });
             Assert.AreEqual(1, this.GetFuncStackCount());
         }
 
         [TestMethod]
         public void FuncEnd_ShouldPopContext()
         {
-            this._logger.FuncStart("TestFunction", GsmDevice.FUNC_TYPE.WORKFLOW);
+            this._logger.FuncStart("TestFunction", GsmDevice.FUNC_TYPE.UNCLASSIFIED);
             this._logger.FuncEnd(GsmDevice.FUNC_RESULT.SUCCESS);
             Assert.AreEqual(0, this.GetFuncStackCount());
         }
@@ -50,17 +50,17 @@ namespace GSM.Core.Tests.IntegrationTests
         public void NestedFunctions_ShouldMaintainStack()
         {
             // Start Root Function
-            this._logger.FuncStart("RootFunction", GsmDevice.FUNC_TYPE.WORKFLOW);
+            this._logger.FuncStart("RootFunction", GsmDevice.FUNC_TYPE.UNCLASSIFIED);
             Assert.AreEqual(1, this.GetFuncStackCount());
             // Record an error inside Root Function
             this._logger.LogError(this._errorTracer, this.GetValidErrorCode(), "Root error");
             // Start Child Function
-            this._logger.FuncStart("ChildFunction", GsmDevice.FUNC_TYPE.COMPLEX_WORKFLOW);
+            this._logger.FuncStart("ChildFunction", GsmDevice.FUNC_TYPE.UNCLASSIFIED);
             Assert.AreEqual(2, this.GetFuncStackCount());
             // Record an error inside Child Function
             this._logger.LogError(this._errorTracer, this.GetValidErrorCode(), "Child error");
             // Start Nested Function
-            this._logger.FuncStart("NestedFunction", GsmDevice.FUNC_TYPE.WORKFLOW_SUB);
+            this._logger.FuncStart("NestedFunction", GsmDevice.FUNC_TYPE.UNCLASSIFIED);
             Assert.AreEqual(3, this.GetFuncStackCount());
             // End Nested Function
             this._logger.FuncEnd(GsmDevice.FUNC_RESULT.SUCCESS);
@@ -86,7 +86,7 @@ namespace GSM.Core.Tests.IntegrationTests
         /*
         public void NestedFunctions_ShouldMaintainStack()
         {
-            this._logger.FuncStart("RootFunction", GsmDevice.FUNC_TYPE.WORKFLOW);
+            this._logger.FuncStart("RootFunction", GsmDevice.FUNC_TYPE.UNCLASSIFIED);
             Assert.AreEqual(1, this.GetFuncStackCount());
 
             this._logger.FuncStart("ChildFunction", GsmDevice.FUNC_TYPE.COMPLEX_WORKFLOW);
@@ -110,7 +110,7 @@ namespace GSM.Core.Tests.IntegrationTests
         public void FuncEnd_WithOutputParameters_ShouldPopContext()
         {
             object outputParameters = new { Result = "OK", Count = 10 };
-            this._logger.FuncStart("TestFunction", GsmDevice.FUNC_TYPE.WORKFLOW, new { Input = "InputValue" });
+            this._logger.FuncStart("TestFunction", GsmDevice.FUNC_TYPE.UNCLASSIFIED, new { Input = "InputValue" });
             this._logger.FuncEnd(GsmDevice.FUNC_RESULT.SUCCESS, outputParameters);
             Assert.AreEqual(0, this.GetFuncStackCount());
         }
@@ -121,7 +121,7 @@ namespace GSM.Core.Tests.IntegrationTests
         [TestMethod]
         public void LogError_WithoutErrorTracer_ShouldNotThrow()
         {
-            this._logger.FuncStart("ErrorTest", GsmDevice.FUNC_TYPE.WORKFLOW);
+            this._logger.FuncStart("ErrorTest", GsmDevice.FUNC_TYPE.UNCLASSIFIED);
             this._logger.LogError(this.GetValidErrorCode(), "Test error message");
             this._logger.FuncEnd(GsmDevice.FUNC_RESULT.MAJOR_ERROR);
         }
@@ -132,7 +132,7 @@ namespace GSM.Core.Tests.IntegrationTests
             string functionName = "ErrorTest";
             GsmDevice.ERROR_CODE errorCode = this.GetValidErrorCode();
             string errorMessage = "Test error message";
-            this._logger.FuncStart(functionName, GsmDevice.FUNC_TYPE.WORKFLOW);
+            this._logger.FuncStart(functionName, GsmDevice.FUNC_TYPE.UNCLASSIFIED);
             this._logger.LogError(this._errorTracer, errorCode, errorMessage);
             List<GsmDevice.ErrorTracer.ErrorRecord> history = this._errorTracer.GetHistory();
             Assert.AreEqual(1, history.Count);
@@ -140,7 +140,7 @@ namespace GSM.Core.Tests.IntegrationTests
             Assert.AreEqual(errorCode, record.ErrorCode);
             Assert.AreEqual(errorMessage, record.ErrorMessage);
             Assert.AreEqual(functionName, record.FunctionName);
-            Assert.AreEqual(GsmDevice.FUNC_TYPE.WORKFLOW, record.FunctionType);
+            Assert.AreEqual(GsmDevice.FUNC_TYPE.UNCLASSIFIED, record.FunctionType);
             Assert.IsFalse(string.IsNullOrWhiteSpace(record.FuncId));
             Assert.IsNull(record.ParentFuncId);
             this._logger.FuncEnd(GsmDevice.FUNC_RESULT.MAJOR_ERROR);
@@ -148,7 +148,7 @@ namespace GSM.Core.Tests.IntegrationTests
         /*
         public void LogError_WithErrorTracer_ShouldRecordError()
         {
-            this._logger.FuncStart("ErrorTest", GsmDevice.FUNC_TYPE.WORKFLOW);
+            this._logger.FuncStart("ErrorTest", GsmDevice.FUNC_TYPE.UNCLASSIFIED);
             this._logger.LogError(this._errorTracer, this.GetValidErrorCode(), "Test error message");
             Assert.AreEqual(1, this._errorTracer.Count);
             this._logger.FuncEnd(GsmDevice.FUNC_RESULT.MAJOR_ERROR);
@@ -159,7 +159,7 @@ namespace GSM.Core.Tests.IntegrationTests
         [TestMethod]
         public void LogError_WithNoErrorCode_ShouldNotRecordError()
         {
-            this._logger.FuncStart("ErrorTest", GsmDevice.FUNC_TYPE.WORKFLOW);
+            this._logger.FuncStart("ErrorTest", GsmDevice.FUNC_TYPE.UNCLASSIFIED);
             this._logger.LogError(this._errorTracer, GsmDevice.ERROR_CODE.NO_ERROR, "This should not be recorded");
             Assert.AreEqual(0, this._errorTracer.Count);
             this._logger.FuncEnd(GsmDevice.FUNC_RESULT.SUCCESS);
@@ -170,7 +170,7 @@ namespace GSM.Core.Tests.IntegrationTests
         public void LogError_WithException_ShouldRecordException()
         {
             Exception exception = new InvalidOperationException("Test exception");
-            this._logger.FuncStart("ExceptionTest", GsmDevice.FUNC_TYPE.WORKFLOW);
+            this._logger.FuncStart("ExceptionTest", GsmDevice.FUNC_TYPE.UNCLASSIFIED);
             this._logger.LogError(this._errorTracer, this.GetValidErrorCode(), "Exception test", exception);
             var history = this._errorTracer.GetHistory();
             Assert.AreEqual(1, history.Count);
@@ -184,7 +184,7 @@ namespace GSM.Core.Tests.IntegrationTests
         [TestMethod]
         public void LogWarning_WithErrorCode_ShouldNotRecordInErrorTracer()
         {
-            this._logger.FuncStart("WarningTest", GsmDevice.FUNC_TYPE.WORKFLOW);
+            this._logger.FuncStart("WarningTest", GsmDevice.FUNC_TYPE.UNCLASSIFIED);
             this._logger.LogWarning(this.GetValidErrorCode(), "Test warning");
             Assert.AreEqual(0, this._errorTracer.Count);
             this._logger.FuncEnd(GsmDevice.FUNC_RESULT.SUCCESS);
@@ -193,7 +193,7 @@ namespace GSM.Core.Tests.IntegrationTests
         [TestMethod]
         public void LogWarning_WithNoErrorCode_ShouldNotThrow()
         {
-            this._logger.FuncStart("WarningTest", GsmDevice.FUNC_TYPE.WORKFLOW);
+            this._logger.FuncStart("WarningTest", GsmDevice.FUNC_TYPE.UNCLASSIFIED);
             this._logger.LogWarning(GsmDevice.ERROR_CODE.NO_ERROR, "This warning should not be logged");
             this._logger.FuncEnd(GsmDevice.FUNC_RESULT.SUCCESS);
         }
@@ -201,7 +201,7 @@ namespace GSM.Core.Tests.IntegrationTests
         [TestMethod]
         public void LogWarning_WithMessage_ShouldNotThrow()
         {
-            this._logger.FuncStart("WarningTest", GsmDevice.FUNC_TYPE.WORKFLOW);
+            this._logger.FuncStart("WarningTest", GsmDevice.FUNC_TYPE.UNCLASSIFIED);
             this._logger.LogWarning("General warning message");
             this._logger.FuncEnd(GsmDevice.FUNC_RESULT.SUCCESS);
         }
@@ -279,9 +279,9 @@ namespace GSM.Core.Tests.IntegrationTests
         public void GetErrorsByFunctionName_ShouldReturnMatchingRecords()
         {
             GsmDevice.ERROR_CODE errorCode = this.GetValidErrorCode(1);
-            this._errorTracer.RecordError(errorCode, "Test message", "FUNC-001", null, "SendSms", GsmDevice.FUNC_TYPE.WORKFLOW, null);
+            this._errorTracer.RecordError(errorCode, "Test message", "FUNC-001", null, "SendSms", GsmDevice.FUNC_TYPE.UNCLASSIFIED, null);
             errorCode = this.GetValidErrorCode(2);
-            this._errorTracer.RecordError(errorCode, "Test message", "FUNC-002", null, "ReadSms", GsmDevice.FUNC_TYPE.WORKFLOW, null);
+            this._errorTracer.RecordError(errorCode, "Test message", "FUNC-002", null, "ReadSms", GsmDevice.FUNC_TYPE.UNCLASSIFIED, null);
             Assert.AreEqual(1, this._errorTracer.GetErrorsByFunctionName("SendSms").Count);
         }
 
@@ -297,7 +297,7 @@ namespace GSM.Core.Tests.IntegrationTests
         {
             GsmDevice.ERROR_CODE errorCode = this.GetValidErrorCode(1);
             for (int i = 1; i <= 1005; i++)
-                this._errorTracer.RecordError(errorCode, $"Test error message {i}", Guid.NewGuid().ToString("N"), null, "TestFunction", GsmDevice.FUNC_TYPE.WORKFLOW, null);
+                this._errorTracer.RecordError(errorCode, $"Test error message {i}", Guid.NewGuid().ToString("N"), null, "TestFunction", GsmDevice.FUNC_TYPE.UNCLASSIFIED, null);
             List<GsmDevice.ErrorTracer.ErrorRecord> history = this._errorTracer.GetHistory();
             Assert.AreEqual(1000, history.Count);
             // The first five records must have been removed.
@@ -330,7 +330,7 @@ namespace GSM.Core.Tests.IntegrationTests
         private void RecordTestError(int ErrorCountReject, GsmDevice.ERROR_CODE errorCode = GsmDevice.ERROR_CODE.NO_ERROR)
         {
             if (errorCode == GsmDevice.ERROR_CODE.NO_ERROR) errorCode = this.GetValidErrorCode(ErrorCountReject);
-            this._errorTracer.RecordError(errorCode, $"Test error message {ErrorCountReject}", Guid.NewGuid().ToString("N"), null, "TestFunction", GsmDevice.FUNC_TYPE.WORKFLOW, null);
+            this._errorTracer.RecordError(errorCode, $"Test error message {ErrorCountReject}", Guid.NewGuid().ToString("N"), null, "TestFunction", GsmDevice.FUNC_TYPE.UNCLASSIFIED, null);
         }
 
         private GsmDevice.ERROR_CODE GetValidErrorCode(int ErrorCountReject)
@@ -437,7 +437,7 @@ namespace GSM.Core.Tests.IntegrationTests
             for (int i = 0; i < count; i++)
             {
                 errorCode = this.GetValidErrorCode(i + 1);
-                this._errorTracer.RecordError(errorCode, $"Test error {i}", Guid.NewGuid().ToString("N"), null, "TestFunction", GsmDevice.FUNC_TYPE.WORKFLOW, null);
+                this._errorTracer.RecordError(errorCode, $"Test error {i}", Guid.NewGuid().ToString("N"), null, "TestFunction", GsmDevice.FUNC_TYPE.UNCLASSIFIED, null);
             }
         }
         private GsmDevice.ERROR_CODE GetValidErrorCode(int ErrorCountReject)
@@ -462,7 +462,7 @@ namespace GSM.Core.Tests.IntegrationTests
         public void Dispose_WithActiveFunc_ShouldNotCompleteFuncAutomatically()
         {
             GsmDevice.Logger logger = new GsmDevice.Logger();
-            logger.FuncStart("ActiveFunction", GsmDevice.FUNC_TYPE.WORKFLOW);
+            logger.FuncStart("ActiveFunction", GsmDevice.FUNC_TYPE.UNCLASSIFIED);
             logger.Dispose();
             // The active Func must not be automatically completed or popped.
             Assert.AreEqual(1, this.GetFuncStackCount(logger));
