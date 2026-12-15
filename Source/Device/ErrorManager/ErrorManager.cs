@@ -10,7 +10,7 @@ namespace GSM.Core.Source.Device
         /// <summary>
         /// Manages Device runtime errors and DLL Wrapper errors.
         /// </summary>
-        internal class ErrorManager
+        internal sealed class ErrorManager
         {
             private readonly RuntimeStateError _error;
             private readonly Logger _logger;
@@ -23,7 +23,8 @@ namespace GSM.Core.Source.Device
             /// <param name="dllWrapper">DLL Wrapper instance; can be null during initialization.</param>
             internal ErrorManager(RuntimeStateError error, Logger logger, ManshoorGsmDllWrapper dllWrapper) { this._error = error; this._logger = logger; this._dllWrapper = dllWrapper; }
             /// <summary>
-            /// Resets the current Device error state.
+            /// Clears the current Device runtime error code and message.
+            /// Does not reset the DLL Wrapper error state.
             /// </summary>
             internal void ErrorReset() { this._error.ErrorCode = ERROR_CODE.NO_ERROR; this._error.ErrorMessage = string.Empty; }
             /// <summary>
