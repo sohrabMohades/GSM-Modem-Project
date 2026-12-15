@@ -684,6 +684,9 @@ namespace GSM.Core.Source.Device
         internal readonly Execution _execution;
         internal readonly StateManager _stateManager;
         internal readonly Maintenance _maintenance;
+        internal readonly SMSSend _smsSend;
+        internal readonly ATCommandBasic _aTCommandBasic;
+        internal readonly CommunicationConfiguration _communicationConfiguration;
 
 
 

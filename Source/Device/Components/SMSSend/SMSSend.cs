@@ -4,77 +4,96 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using static GSM.Core.Source.Device.Device;
 
 namespace GSM.Core.Source.Device
 {
     public partial class Device : IDisposable
     {
-        internal sealed partial class SMSSendTypes
+        internal sealed partial class SMSSend
         {
             private readonly Logger _logger;
             private readonly ManshoorGsmDllWrapper _dllWrapper;
             private readonly ErrorManager _errorManager;
+            private readonly CommunicationConfiguration _communicationConfiguration;
             private readonly ConfigurationSMS _configurationSMS;
             private readonly RuntimePropertiesNetwork _runtimeNetwork;
-            internal SMSSendTypes(Logger logger, ManshoorGsmDllWrapper dllWrapper, ErrorManager errorManager, ConfigurationSMS configurationSMS, RuntimePropertiesNetwork runtimeNetwork)
-            { this._logger = logger; this._dllWrapper = dllWrapper; this._errorManager = errorManager; this._configurationSMS = configurationSMS; this._runtimeNetwork = runtimeNetwork; }
+            internal SMSSend(Logger logger, ManshoorGsmDllWrapper dllWrapper, ErrorManager errorManager, CommunicationConfiguration communicationConfiguration, ConfigurationSMS configurationSMS, RuntimePropertiesNetwork runtimeNetwork)
+            { this._logger = logger; this._dllWrapper = dllWrapper; this._errorManager = errorManager;this._communicationConfiguration = communicationConfiguration; this._configurationSMS = configurationSMS; this._runtimeNetwork = runtimeNetwork; }
 
             //SMS Send
-            internal FUNC_RESULT SMSSend(SmsSendData smsSendData, ref List<string> SMSReference)
+            internal FUNC_RESULT Send(string PhoneNumber, string SmsText, ref List<string> SMSReference)
+            {
+                SmsSendData smsSendData = new SmsSendData();
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
+                try
+                {
+                    this._logger.FuncStart(nameof(this.Send), FUNC_TYPE.UNCLASSIFIED);
+                    //----------------- ADD -> execute char mode and pdu mode  from confige
+                    result = this._communicationConfiguration.ConfigurationSet();
+                    if (result == FUNC_RESULT.SUCCESS) result = this.DataInitial(ref smsSendData, PhoneNumber, SmsText);
+                    if (result == FUNC_RESULT.SUCCESS) result = this.Send(smsSendData, ref SMSReference);
+                    return result;
+                }
+                finally { this._logger.FuncEnd(result, new { PhoneNumber = PhoneNumber, SmsText = SmsText, SMSReference = SMSReference }); }
+            }
+
+            //SMS Send
+            private FUNC_RESULT Send(SmsSendData smsSendData, ref List<string> SMSReference)
             {
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
-                    this._logger.FuncStart(nameof(this.SMSSend), FUNC_TYPE.UNCLASSIFIED);
-                    return result = this.SMSSendExecute(smsSendData, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref SMSReference);
+                    this._logger.FuncStart(nameof(this.Send), FUNC_TYPE.UNCLASSIFIED);
+                    return result = this.SendExecute(smsSendData, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref SMSReference);
                 }
                 finally { this._logger.FuncEnd(result, new { smsSendData = smsSendData, SMSReference = SMSReference }); }
             }
-            private FUNC_RESULT SMSSendExecute(SmsSendData smsSendData, int Delay, ref List<string> SMSReference)
+            private FUNC_RESULT SendExecute(SmsSendData smsSendData, int Delay, ref List<string> SMSReference)
             {
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
-                    this._logger.FuncStart(nameof(this.SMSSendExecute), FUNC_TYPE.UNCLASSIFIED);
+                    this._logger.FuncStart(nameof(this.SendExecute), FUNC_TYPE.UNCLASSIFIED);
                     Thread.Sleep(Delay);
-                    return result = this.SMSSendBase(smsSendData, ref SMSReference);
+                    return result = this.SendBase(smsSendData, ref SMSReference);
                 }
                 finally { this._logger.FuncEnd(result, new { smsSendData = smsSendData, SMSReference = SMSReference }); }
             }
-            private FUNC_RESULT SMSSendBase(SmsSendData smsSendData, ref List<string> SMSReference)
+            private FUNC_RESULT SendBase(SmsSendData smsSendData, ref List<string> SMSReference)
             {
                 string smsSendResultRaw = string.Empty;
                 SMSReference = new List<string>();
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
-                    this._logger.FuncStart(nameof(this.SMSSendBase), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.SMSSendBaseDll(smsSendData, ref smsSendResultRaw);
-                    result = this.SMSSendBaseCheck(result, smsSendResultRaw, ref SMSReference);
+                    this._logger.FuncStart(nameof(this.SendBase), FUNC_TYPE.UNCLASSIFIED);
+                    result = this.SendBaseDll(smsSendData, ref smsSendResultRaw);
+                    result = this.SendBaseCheck(result, smsSendResultRaw, ref SMSReference);
                     SMSReference = Helper.SetValue(result, SMSReference, new List<string>());
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { smsSendData = smsSendData, SMSReference = SMSReference }); }
             }
-            private FUNC_RESULT SMSSendBaseDll(SmsSendData smsSendData, ref string ResultStr)
+            private FUNC_RESULT SendBaseDll(SmsSendData smsSendData, ref string ResultStr)
             {
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
-                    this._logger.FuncStart(nameof(this.SMSSendBaseDll), FUNC_TYPE.UNCLASSIFIED);
+                    this._logger.FuncStart(nameof(this.SendBaseDll), FUNC_TYPE.UNCLASSIFIED);
                     this._dllWrapper.SmsSend(out ResultStr, smsSendData.PhoneNumber, smsSendData.SmsText, smsSendData.DeliveryReport, smsSendData.SendInterval,
                                          smsSendData.RetryTimes, (int)smsSendData.SmsValidity, smsSendData.SmsReference, smsSendData.SmsCenter);
                     return result = this._errorManager.DllWrapperHasError(FUNC_RESULT.SUCCESS);
                 }
                 finally { this._logger.FuncEnd(result, new { smsSendData = smsSendData, ResultStr = ResultStr }); }
             }
-            private FUNC_RESULT SMSSendBaseCheck(FUNC_RESULT Result, string SmsSendResultRaw, ref List<string> SMSReference)
+            private FUNC_RESULT SendBaseCheck(FUNC_RESULT Result, string SmsSendResultRaw, ref List<string> SMSReference)
             {
                 if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT funcResult = FUNC_RESULT.UNKNOWN;
                 try
                 {
-                    this._logger.FuncStart(nameof(this.SMSSendBaseCheck), FUNC_TYPE.UNCLASSIFIED);
+                    this._logger.FuncStart(nameof(this.SendBaseCheck), FUNC_TYPE.UNCLASSIFIED);
                     var result = StringAnalyzer.ParseSmsSendResult(SmsSendResultRaw);
                     if (result.Result) { SMSReference = result.Data; return funcResult = FUNC_RESULT.SUCCESS; }
                     else if (result.ErrorCode != StringAnalyzer.ERROR_CODE.NO_ERROR)
@@ -85,22 +104,22 @@ namespace GSM.Core.Source.Device
             }
 
             //Helper Functions
-            private FUNC_RESULT SmsSendDataInitial(ref SmsSendData smsSendData, string PhoneNumber, string SmsText)
+            private FUNC_RESULT DataInitial(ref SmsSendData smsSendData, string PhoneNumber, string SmsText)
             {
                 string phoneNumber = CommonDefinitions.STRING_INVALID;
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
-                    this._logger.FuncStart(nameof(this.SmsSendDataInitial), FUNC_TYPE.UNCLASSIFIED);
-                    this.SmsSendDataDefault(ref smsSendData);
+                    this._logger.FuncStart(nameof(this.DataInitial), FUNC_TYPE.UNCLASSIFIED);
+                    this.DataDefault(ref smsSendData);
                     result = this.NormalizePhoneNumber(PhoneNumber, this._configurationSMS.CountryCode, ref phoneNumber);
                     result = this.SmsTextCheck(result, SmsText);
-                    this.SmsSendSetValue(result, ref smsSendData, phoneNumber, SmsText);
+                    this.DataSetValue(result, ref smsSendData, phoneNumber, SmsText);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { smsSendData = smsSendData, PhoneNumber = PhoneNumber , SmsText  = SmsText }); }
             }
-            private void SmsSendDataDefault(ref SmsSendData smsSendData)
+            private void DataDefault(ref SmsSendData smsSendData)
             {
                 smsSendData = new SmsSendData();
                 smsSendData.PhoneNumber = CommonDefinitions.STRING_INVALID;
@@ -156,7 +175,7 @@ namespace GSM.Core.Source.Device
                 else
                 { this._errorManager.ErrorSet(ERROR_CODE.SEND_SMS_INPUT, $"{nameof(this.SmsTextCheck)} - SMS Text = {SmsText} . INVALID"); return FUNC_RESULT.MAJOR_ERROR; }
             }
-            private void SmsSendSetValue(FUNC_RESULT Result, ref SmsSendData smsSendData, string PhoneNumber, string SmsText)
+            private void DataSetValue(FUNC_RESULT Result, ref SmsSendData smsSendData, string PhoneNumber, string SmsText)
             {
                 if (Result != FUNC_RESULT.SUCCESS) return;
                 smsSendData.PhoneNumber = PhoneNumber;

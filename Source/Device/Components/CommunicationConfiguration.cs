@@ -12,10 +12,9 @@ namespace GSM.Core.Source.Device
             private readonly Logger _logger;
             private readonly ManshoorGsmDllWrapper _dllWrapper;
             private readonly ErrorManager _errorManager;
-            private readonly RuntimeATCommand _runtimeATCommand = new RuntimeATCommand();
             private readonly ConfigurationCommunication _configurationCommunication;
-            internal CommunicationConfiguration(Logger logger, ManshoorGsmDllWrapper dllWrapper, ErrorManager errorManager, RuntimeATCommand runtimeATCommand, ConfigurationCommunication configurationCommunication)
-            { this._logger = logger; this._dllWrapper = dllWrapper; this._errorManager = errorManager; this._runtimeATCommand = runtimeATCommand; this._configurationCommunication = configurationCommunication; }
+            internal CommunicationConfiguration(Logger logger, ManshoorGsmDllWrapper dllWrapper, ErrorManager errorManager, ConfigurationCommunication configurationCommunication)
+            { this._logger = logger; this._dllWrapper = dllWrapper; this._errorManager = errorManager; this._configurationCommunication = configurationCommunication; }
 
             //Send Configuration Set
             internal FUNC_RESULT ConfigurationSet()

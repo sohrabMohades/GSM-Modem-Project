@@ -5,7 +5,7 @@ namespace GSM.Core.Source.Device
 {
     public partial class Device : IDisposable
     {
-        internal sealed partial class SMSSendTypes
+        internal sealed partial class SMSSend
         {
             internal class SmsSendData
             {

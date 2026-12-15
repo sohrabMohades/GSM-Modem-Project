@@ -62,99 +62,96 @@ namespace GSM.Core.Source.Device
             }
         }
 
+        //-------------------------Incomplete----------------------------------
         //Device Number Change
         public bool DeviceNumberChange(int DeviceNumberNew)
         {
-            FUNC_RESULT funcResult = FUNC_RESULT.UNKNOWN;
-            if (!this.TrySetBusy()) return this.ErrorSet(ERROR_CODE.BUSY, nameof(this.DeviceNumberChange));
+            FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
             try
             {
-                if (!this.InternalStatusCheck(STATUS.BASIC_LEVEL, nameof(this.DeviceNumberChange))) return this.ErrorSet(ERROR_CODE.INTERNAL_STATUS, nameof(this.DeviceNumberChange));
-                this.ErrorReset();
-                //funcResult = this.DeviceNumberChangeComplexWorkflow(DeviceIndex, DeviceNumberNew);
-                ////////_runtimeFlags Updates
-                ////////_runtimeInfo Updates
-                this.InternalStatusUpdate();
-                return this.FuncResult(funcResult);
+                this._logger.FuncStart(nameof(this.DeviceCountGet), FUNC_TYPE.UNCLASSIFIED);
+                if (!this._execution.TrySetBusy()) return this._errorManager.ErrorSet(ERROR_CODE.BUSY, nameof(this.DeviceCountGet));
+                //------------Status Check
+                this._errorManager.ErrorReset();
+                result = this._usbInterface.DeviceNumberSet(DeviceNumber);
+                //------------Flags and Info Updates
+                //------------Status Updates
+                return Helper.FuncResult(result);
             }
             finally
             {
-                this.DeviceBusyDeactive();
-                //this.OnOperationCompleted(DEVICE_OPERATION.UNKNOWN, funcResult);
+                this._logger.FuncEnd(result, new {DeviceNumber = DeviceNumber});
+                this._execution.BusyDeactivate();
+                //------------OperationCompleted Event
             }
         }
-        //End : Device Number Change
 
         //Device Index Unselect
         public bool DeviceUnselect()
         {
-            FUNC_RESULT funcResult = FUNC_RESULT.UNKNOWN;
-            if (!this.TrySetBusy()) return this.ErrorSet(ERROR_CODE.BUSY, nameof(this.DeviceUnselect));
+            FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
             try
             {
-                if (!this.InternalStatusCheck(STATUS.BASIC_LEVEL, nameof(this.DeviceUnselect))) return this.ErrorSet(ERROR_CODE.INTERNAL_STATUS, nameof(this.DeviceUnselect));
-                this.ErrorReset();
-                funcResult = this.DeviceUnselectComplexWorkflow();
-                ////////_runtimeFlags Updates
-                ////////_runtimeInfo Updates
-                this.InternalStatusUpdate();
-                return this.FuncResult(funcResult);
+                this._logger.FuncStart(nameof(this.DeviceCountGet), FUNC_TYPE.UNCLASSIFIED);
+                if (!this._execution.TrySetBusy()) return this._errorManager.ErrorSet(ERROR_CODE.BUSY, nameof(this.DeviceCountGet));
+                //------------Status Check
+                this._errorManager.ErrorReset();
+                result = this._usbInterface.DeviceUnselect();
+                //------------Flags and Info Updates
+                //------------Status Updates
+                return Helper.FuncResult(result);
             }
             finally
             {
-                this.DeviceBusyDeactive();
-                //this.OnOperationCompleted(DEVICE_OPERATION.UNKNOWN, funcResult);
+                this._logger.FuncEnd(result, new { DeviceNumber = DeviceNumber });
+                this._execution.BusyDeactivate();
+                //------------OperationCompleted Event
             }
         }
-        //End : Device Index Unselect
-        
+
         //Refresh
-        public bool DeviceRefresh()
+        public bool DeviceRefresh(bool PowerOnAllow = true)
         {
-            return this.DeviceRefresh(true);
-        }
-        public bool DeviceRefresh(bool PowerRestartAllow)
-        {
-            FUNC_RESULT funcResult = FUNC_RESULT.UNKNOWN;
-            if (!this.TrySetBusy()) return this.ErrorSet(ERROR_CODE.BUSY, nameof(this.DeviceRefresh));
+            FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
             try
             {
-                if (!this.InternalStatusCheck(STATUS.SINGLE_DEVICE, nameof(this.DeviceRefresh))) return this.ErrorSet(ERROR_CODE.INTERNAL_STATUS, nameof(this.DeviceRefresh));
-                funcResult = this.DeviceRefreshComplexWorkFlow(PowerRestartAllow);
-                ////////_runtimeFlags Updates
-                ////////_runtimeInfo Updates
-                this.InternalStatusUpdate();
-                return this.FuncResult(funcResult);
+                this._logger.FuncStart(nameof(this.DeviceCountGet), FUNC_TYPE.UNCLASSIFIED);
+                if (!this._execution.TrySetBusy()) return this._errorManager.ErrorSet(ERROR_CODE.BUSY, nameof(this.DeviceCountGet));
+                //------------Status Check
+                this._errorManager.ErrorReset();
+                result = this._maintenance.DeviceRefresh(PowerOnAllow);
+                //------------Flags and Info Updates
+                //------------Status Updates
+                return Helper.FuncResult(result);
             }
             finally
             {
-                this.DeviceBusyDeactive();
-                //this.OnOperationCompleted(DEVICE_OPERATION.UNKNOWN, funcResult);
+                this._logger.FuncEnd(result, new { DeviceNumber = DeviceNumber });
+                this._execution.BusyDeactivate();
+                //------------OperationCompleted Event
             }
         }
-        //End : Refresh
 
         //SMS Send
         public bool SmsSend(string PhoneNumber, string SmsText, ref List<string> SMSReference)
         {
-            FUNC_RESULT funcResult = FUNC_RESULT.UNKNOWN;
-            if (!this.TrySetBusy()) return this.ErrorSet(ERROR_CODE.BUSY, nameof(this.SmsSend));
+            FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
             try
             {
-                if (!this.InternalStatusCheck(STATUS.SINGLE_DEVICE, nameof(this.SmsSend))) return this.ErrorSet(ERROR_CODE.INTERNAL_STATUS, nameof(this.SmsSend));
-                SmsSendData smsSendData = null;
-                funcResult = this.SmsSendDataInitial(ref smsSendData, PhoneNumber, SmsText);
-                if (funcResult == FUNC_RESULT.SUCCESS) funcResult = this.SendConfigurationSetComplexWorkflow(CommonDefinitions.SMS_CHAR_MODE.UCS2, CommonDefinitions.SMS_TYPE.PERSIAN);
-                if (funcResult == FUNC_RESULT.SUCCESS) funcResult = this.SMSSendWorkflow(smsSendData, ref SMSReference);
-                ////////_runtimeFlags Updates
-                ////////_runtimeInfo Updates
-                this.InternalStatusUpdate();
-                return this.FuncResult(funcResult);
+                this._logger.FuncStart(nameof(this.DeviceCountGet), FUNC_TYPE.UNCLASSIFIED);
+                if (!this._execution.TrySetBusy()) return this._errorManager.ErrorSet(ERROR_CODE.BUSY, nameof(this.DeviceCountGet));
+                //------------Status Check
+                this._errorManager.ErrorReset();
+                result = this._smsSend.Send(PhoneNumber, SmsText, ref SMSReference);
+                //------------Flags and Info Updates
+                //------------Status Updates
+                return Helper.FuncResult(result);
             }
             finally
             {
-                this.DeviceBusyDeactive();
-                //this.OnOperationCompleted(DEVICE_OPERATION.UNKNOWN, funcResult);
+                this._logger.FuncEnd(result, new { DeviceNumber = DeviceNumber });
+                this._execution.BusyDeactivate();
+                //------------OperationCompleted Event
             }
         }
         //SMS Send
