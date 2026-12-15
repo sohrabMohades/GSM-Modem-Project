@@ -1,5 +1,6 @@
 ﻿using GSM.Core.Source.Common;
 using System;
+using System.Diagnostics;
 
 namespace GSM.Core.Source.Device
 {
@@ -470,7 +471,7 @@ namespace GSM.Core.Source.Device
         }
         internal sealed class RuntimeExecutionTimeout
         {
-            public DateTime TimeOutCounter = DateTime.MinValue;
+            public Stopwatch TimeoutTimer = new Stopwatch();
         }
 
         // ============================================================================

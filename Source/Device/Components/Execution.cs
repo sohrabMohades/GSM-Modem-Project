@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Threading;
+using System.Diagnostics;
 
 namespace GSM.Core.Source.Device
 {
@@ -27,16 +28,23 @@ namespace GSM.Core.Source.Device
             /// </summary>
             internal void BusyDeactivate() => Interlocked.Exchange(ref this._runtimeStateDevice.Busy, 0);
             /// <summary>
-            /// Starts the device operation timeout counter.
+            /// Starts or restarts the device operation timeout timer.
             /// </summary>
-            internal void TimeOutStart() => this._runtimeExecution.Timeout.TimeOutCounter = DateTime.Now;
+            internal void TimeOutStart() => this._runtimeExecution.Timeout.TimeoutTimer.Restart();
             /// <summary>
             /// Checks whether the configured operation timeout has elapsed.
+            /// Stops the timer when the timeout occurs.
             /// </summary>
             /// <returns>
             /// True if the timeout has elapsed; otherwise, false.
             /// </returns>
-            internal bool TimeOutCheck() => (DateTime.Now - this._runtimeExecution.Timeout.TimeOutCounter).TotalMilliseconds >= this._configurationExecution.TimeoutMaxMs;
+            internal bool TimeOutCheck()
+            {
+                if (!this._runtimeExecution.Timeout.TimeoutTimer.IsRunning) return true;
+                if (this._runtimeExecution.Timeout.TimeoutTimer.ElapsedMilliseconds < this._configurationExecution.TimeoutMaxMs) return false;
+                this._runtimeExecution.Timeout.TimeoutTimer.Stop();
+                return true;
+            }
         }
     }
 }
