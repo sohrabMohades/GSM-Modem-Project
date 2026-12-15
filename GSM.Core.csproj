@@ -293,6 +293,7 @@
   <ItemGroup>
     <None Include="app.config" />
     <None Include="appsettings.json" />
+    <None Include="Docs\Architecture\Device_Architecture_PendingReview.md" />
     <None Include="Docs\Architecture\GSM_Architecture_Skeleton_v1.0.docx" />
     <None Include="Docs\Architecture\GSM_Architecture_v1.1_FA.docx" />
     <None Include="Docs\Design\GSM_Design_v1.1_FA.docx" />

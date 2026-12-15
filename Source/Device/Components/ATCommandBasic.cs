@@ -12,7 +12,7 @@ namespace GSM.Core.Source.Device
             private readonly Logger _logger;
             private readonly ManshoorGsmDllWrapper _dllWrapper;
             private readonly ErrorManager _errorManager;
-            private readonly RuntimeATCommand _runtimeATCommand = new RuntimeATCommand();
+            private readonly RuntimeATCommand _runtimeATCommand;
             private readonly ConfigurationATCommandBasic _configurationATCommandBasic;
             internal ATCommandBasic(Logger logger, ManshoorGsmDllWrapper dllWrapper, ErrorManager errorManager, RuntimeATCommand runtimeATCommand, ConfigurationATCommandBasic configurationATCommandBasic)
             { this._logger = logger; this._dllWrapper = dllWrapper; this._errorManager = errorManager; this._runtimeATCommand = runtimeATCommand; this._configurationATCommandBasic = configurationATCommandBasic; }
