@@ -430,7 +430,7 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.DeviceUnselect), FUNC_TYPE.UNCLASSIFIED);
-                    return result = this.SelectByIndex(DEVICE_INDEX_MAX, CheckDeviceNumber: false, InternalValueSet: false);
+                    return result = this.SelectByIndex(DEVICE_INDEX_UNSELECT, CheckDeviceNumber: false, InternalValueSet: false);
                 }
                 finally { this._logger.FuncEnd(result, new { this._runtimeProperties.DeviceIndex }); }
             }

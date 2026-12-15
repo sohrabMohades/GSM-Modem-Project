@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using GSM.Core.Source.Common;
+﻿using GSM.Core.Source.Common;
 
 namespace GSM.Core.Source.Device
 {
@@ -15,52 +10,55 @@ namespace GSM.Core.Source.Device
         {
             UNKNOWN
         }
+        /// <summary>
+        /// Defines error codes reported by the Device component.
+        /// </summary>
         public enum ERROR_CODE
         {
-            NO_ERROR,
-            DLL_WRAPPER,            //any undef DllWrapper Layer
-            INVALID_INPUT,          //Invalid value for input parameters
-            DEVICE_COUNT,           //Device count error
-            DEVICE_INDEX,           //Device index invalid
-            DEVICE_NUMBER_GET,      //device number get has error
-            DEVICE_NUMBER_SET,      //device number set has error
-            IMEI,                   //IMEI get has error
-            SIM_STATUS,             //SIM status get has error
-            SIM_NUMBER,             //SIM Number get has error
-            SIM_ID,                 //SIM ID get has error
-            GSM_SIGNAL,             //GSM signal get has error
-            SOFTWARE_VERSION,       //software version get has error
-            HARDWARE_MODEL,         //device information get has error
-            GSM_DATE_TIME_GET,      //GSM date time get has error
-            GSM_DATE_TIME_SET,      //GSM date time set has error
-            NETWORK_NAME_GET,       //Network name get has error
-            NETWORK_NAME_SET,       //Network name auto select has error
-            SMS_CENTER_GET,         //SMS center get has error
-            SMS_CENTER_SET,         //SMS center set has error
-            NATIONAL_MOBILE_ID,     //National mobile ID get has error
-            SMS_TYPE_GET,           //SMS type get error
-            SMS_TYPE_SET,           //SMS type set error
-            CHAR_MODE_GET,          //Char mode get error
-            CHAR_MODE_SET,          //Char mode set error
-            AT_COMMAND_DELAY_SET,   //AT Command delay set error
-            INBOX_PROPERTY,         //Inbox total space get error
-            INBOX_ALARM_SET,        //Inbox alarm set error
-            SEND_SMS_COMMON,        //Send SMS common error
-            SEND_SMS_RESULT,        //Send SMS return invalid result string
-            SEND_SMS_INPUT,         //Send SMS invalid Input parameters
-            SEND_AT_COMMON,         //Send AT Command common error
-            READ_INBOX_COMMON,      //Read Inbox common error
-            DEVICE_SELECT_INDEX,    //Device Select By Index Error
-            DEVICE_SELECT_NUMBER,   //Device Select By Device Number Error
-            DEVICE_NUMBER,          //Device Number out of range or error
-            EXECUTE_TIMEOUT,        //Execute DLL function timeout
-            BUSY,                   //Device is Busy wait untill current work end
-            INTERNAL_STATUS,        //current Status NOT in correct Internal Status
-            GSM_STATUS,             //GSM Status fail
-            DEVICE_NUMBER_CHANGE_NOT_ALLOW,//Device Number not allow change
-            BUFFER_LAST_INDEX_GET,  //Buffer last index is invalid
-            BUFFER_ANALYZE_PATTERN, //Buffer Analyze pattern
-            UNKNOWN_ERROR           //Unknown error 
+            NO_ERROR,                       // No error has occurred.
+            DLL_WRAPPER,                    // An error occurred in the DLL Wrapper layer.
+            INVALID_INPUT,                  // An input parameter has an invalid or unsupported value.
+            DEVICE_COUNT,                   // Failed to retrieve or validate the connected Device count.
+            DEVICE_INDEX,                   // DeviceIndex is invalid or could not be processed.
+            DEVICE_NUMBER_GET,              // Failed to retrieve the selected DeviceNumber.
+            DEVICE_NUMBER_SET,              // Failed to change the DeviceNumber.
+            IMEI,                           // Failed to retrieve or validate the modem IMEI.
+            SIM_STATUS,                     // Failed to retrieve or validate the SIM status.
+            SIM_NUMBER,                     // Failed to retrieve the SIM mobile number.
+            SIM_ID,                         // Failed to retrieve or validate the SIM ID.
+            GSM_SIGNAL,                     // Failed to retrieve or validate the GSM signal level.
+            SOFTWARE_VERSION,               // Failed to retrieve or validate the modem software version.            
+            HARDWARE_MODEL,                 // Failed to retrieve or validate the modem hardware model.
+            GSM_DATE_TIME_GET,              // Failed to retrieve the modem date and time.
+            GSM_DATE_TIME_SET,              // Failed to set or verify the modem date and time.
+            NETWORK_NAME_GET,               // Failed to retrieve the current network name.
+            NETWORK_NAME_SET,               // Failed to select or verify the network automatically.
+            SMS_CENTER_GET,                 // Failed to retrieve the SMS Service Center number.
+            SMS_CENTER_SET,                 // Failed to set or verify the SMS Service Center number.
+            NATIONAL_MOBILE_ID,             // Failed to retrieve or validate the National Mobile ID.
+            SMS_TYPE_GET,                   // Failed to retrieve the SMS transmission type.
+            SMS_TYPE_SET,                   // Failed to set the SMS transmission type.
+            CHAR_MODE_GET,                  // Failed to retrieve the SMS character mode.
+            CHAR_MODE_SET,                  // Failed to set the SMS character mode.
+            AT_COMMAND_DELAY_SET,           // Failed to set the AT Command execution delay.
+            INBOX_PROPERTY,                 // Failed to retrieve the Inbox storage properties.
+            INBOX_ALARM_SET,                // Failed to configure the Inbox alarm.
+            SEND_SMS_COMMON,                // An error occurred during the SMS sending workflow.
+            SEND_SMS_RESULT,                // The SMS sending response could not be parsed or validated.
+            SEND_SMS_INPUT,                 // SMS input data is invalid.           
+            SEND_AT_COMMON,                 // An error occurred during the AT Command execution workflow.
+            READ_INBOX_COMMON,              // An error occurred during the Inbox reading workflow.
+            DEVICE_SELECT_INDEX,            // Failed to select a Device using its DeviceIndex.
+            DEVICE_SELECT_NUMBER,           // Failed to select a Device using its DeviceNumber.
+            DEVICE_NUMBER,                  // DeviceNumber is invalid or outside the supported range.
+            EXECUTE_TIMEOUT,                // A Device operation exceeded its allowed execution time.
+            BUSY,                           // The Device is busy executing another operation.
+            INTERNAL_STATUS,                // The current internal Device status does not allow the operation.
+            GSM_STATUS,                     // The modem GSM status does not meet the required condition.
+            DEVICE_NUMBER_CHANGE_NOT_ALLOW, // Changing DeviceNumber is not allowed in the current condition.
+            BUFFER_LAST_INDEX_GET,          // Failed to retrieve or validate the last Buffer index.
+            BUFFER_ANALYZE_PATTERN,         // The Buffer analysis pattern is invalid or could not be processed.
+            UNKNOWN_ERROR                   // An unspecified or unidentified error occurred.
         }
         //-----------------Incomplete
         internal enum STATUS
@@ -70,6 +68,10 @@ namespace GSM.Core.Source.Device
             SINGLE_DEVICE
         }
         //-----------------Incomplete
+        /// <summary>
+        /// Represents the result of a Device refresh operation.
+        /// Higher numeric values indicate higher result severity.
+        /// </summary>
         internal enum REFRESH_RESULT
         {
             SUCCEED = 0,
@@ -93,32 +95,41 @@ namespace GSM.Core.Source.Device
         {
             UNCLASSIFIED            //Unclassified functions
         }
+        /// <summary>
+        /// Defines delays in milliseconds between Device operations and state checks.
+        /// </summary>
         internal enum OPERATION_DELAY_MS
         {
-            NO_DELAY = 0,
-            BUFFER_UPDATE_CONTINUE = 0,
-            BUFFER_UPDATE = 300,
-            SHORT = 200,
-            NORMAL_SHORT = 400,
-            NORMAL_LONG = 600,
-            LONG = 1000,
-            AFTER_DEVICE_POWER_ON = 5000,
-            AFTER_DEVICE_NUM_CHANGE = 10000,
+            NO_DELAY = 0,                   // Executes without an additional delay.
+            BUFFER_UPDATE_CONTINUE = 0,     // Legacy alias of NO_DELAY; no active usage found.
+            BUFFER_UPDATE = 300,            // Delay between consecutive Buffer update operations.
+            SHORT = 200,                    // Short delay before an operation or retry.
+            NORMAL_SHORT = 400,             // Standard short delay for regular Device operations.
+            NORMAL_LONG = 600,              // Longer delay for operations requiring additional response time.
+            LONG = 1000,                    // Long delay before an operation or retry.
+            AFTER_DEVICE_POWER_ON = 5000,   // Waits after powering on the modem before checking its state.
+            AFTER_DEVICE_NUM_CHANGE = 10000,// Waits after changing DeviceNumber before reselecting and verifying the device.
         }
+        /// <summary>
+        /// Defines the maximum number of attempts used by Device operations.
+        /// </summary>
         internal enum TRY_COUNT
         {
-            IS_CONNECT = 2,
-            FAST = 3,
-            NORMAL = 5,
-            POWER = 10,
-            NETWORK_DATA = 30,
-            BUFFER_CHECK = 2,
-            BUFFER_COUNT_TRY = 3
+            IS_CONNECT = 2,       // Maximum attempts for checking modem connectivity; no active usage found.
+            FAST = 3,             // Small retry count for quick operations and basic property reads.
+            NORMAL = 5,           // Standard retry count for regular Device operations.
+            POWER = 10,           // Retry count for reading and verifying modem power state.
+            NETWORK_DATA = 30,    // Retry count for retrieving network-related properties that may need more time.
+            BUFFER_CHECK = 2,     // Retry count when Buffer-based validation is enabled.
+            BUFFER_COUNT_TRY = 3  // Retry count for reading an individual Buffer message.
         }
+        /// <summary>
+        /// Defines failure thresholds used to stop retry operations.
+        /// </summary>
         internal enum FAIL_LIMIT
         {
-            NUM_ERROR = 3,
-            DEVICE_NUM_ERROR = 2
+            NUM_ERROR = 3,         // Maximum consecutive failures allowed before stopping a retry sequence.
+            DEVICE_NUM_ERROR = 2  // Reserved failure threshold for DeviceNumber operations; no active usage found.
         }
         internal enum BOOL_TYPE
         {
@@ -142,13 +153,16 @@ namespace GSM.Core.Source.Device
             STARTUP = 1,
             ON = 2,
         }
+        /// <summary>
+        /// Represents the GSM power state.
+        /// </summary>
         internal enum GSM_POWER_STATUS
         {
             UNKNOWN = -1,
-            FAIL = 0,
-            OFF = 1,
-            STARTUP = 2,
-            ON = 3,
+            FAIL = 0,               // Power state operation failed.
+            OFF = 1,                // Modem is confirmed to be powered off, either by software (Power OFF) or hardware (Power DC).
+            STARTUP = 2,            // Modem is starting up.
+            ON = 3,                 // Modem is powered on.
         }
         internal enum BUFFER_TIME_OUT_MS
         {
@@ -170,7 +184,7 @@ namespace GSM.Core.Source.Device
             DEVICE_NUMBER_GET,          //Device Number Get response -> "(0010)OK(DeviceNumber)"
             GSM_CONNECTION,             //GSM Is Connect first response -> "(0012)OK"
             GSM_CONNECTION_ECHO,        //GSM buffer return values to send command -> "ATE0" => echo OFF, "ATE1" => echo ON
-            GSM_CONNECTION_AT_TEST,     //Modem AT connection is okey -> "AT"
+            GSM_CONNECTION_AT_TEST,     //Modem AT connection is okay -> "AT"
             POWER_GET,                  //Power status get and Modem Is Ready (same reaction and same response) -> "(000D)OK(0000)" / "(000D)OK(0001)" / "(000D)OK(0002)"
             POWER_SET,                  //Power ON and Power OFF -> "(000A)OK"
             PDU_MODE_SET,               //PDU Mode set -> "AT+CMGF=0" => 0 : UDU mode (Persian support) , "AT+CMGF=1" => 1 : Text Mode (NOT Persian support)
@@ -181,7 +195,7 @@ namespace GSM.Core.Source.Device
             GSM_SIGNAL_GET,             //"AT+CSQ" find in message -> GSM Signal request, response : +CSQ: 21,1
             GSM_SIGNAL_RESPONSE,        //"+CSQ:" find in message -> GSM Signal request, response : +CSQ: 21,1
             USSD_REQUEST,               //"AT+CUSD=" find in message -> sample : AT+CUSD=1,"*140*11#",15 (USSD request)
-            USSD_RESPONSE,              //"+CUSD:" find in message -> sample : +CUSD: 2, "...",72 (1 sample , there is some model respose)
+            USSD_RESPONSE,              //"+CUSD:" find in message -> sample : +CUSD: 2, "...",72 (1 sample , there is some model response)
             SMS_SEND_COMMAND,           //"AT+CMGS=" find in message -> sample : AT+CMGS=20
             SMS_SEND_RESPONSE,          //"+CMGS:" find in message -> sample : +CMGS: 144
             SMS_SEND_PROMPT,            //">" find in message -> in SMS Send
@@ -244,7 +258,7 @@ namespace GSM.Core.Source.Device
             INBOX_SMS_RECEIVED,
             INBOX_SMS_DELIVERY_REPORT,
             SMS_DELIVERY_REPORT,
-            UNKOWN
+            UNKNOWN
         }
         /// <summary>
         /// Defines the matching strictness used when analyzing a buffer pattern.
@@ -306,6 +320,7 @@ namespace GSM.Core.Source.Device
         private const int DEVICE_COUNT_MAX = 255;
         private const int DEVICE_INDEX_MIN = 0;
         private const int DEVICE_INDEX_MAX = 127;
+        private const int DEVICE_INDEX_UNSELECT = 127;
         private const int DEVICE_NUMBER_MIN = 0;
         private const int DEVICE_NUMBER_MAX = 96;
         private const int IMEI_LEN_MIN = 14;
