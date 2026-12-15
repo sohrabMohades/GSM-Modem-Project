@@ -456,7 +456,7 @@ namespace GSM.Core.Source.Device
             //Main Component Initialize
             this._errorTracer = new ErrorTracer();
             this._logger = new Logger();
-            this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, null);
+            this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, null, this._errorTracer);
             try
             {
                 this._logger.FuncStart("Constructor", FUNC_TYPE.UNCLASSIFIED);
@@ -477,7 +477,7 @@ namespace GSM.Core.Source.Device
                 // Initialize Components with DLL Wrapper
                 if (result)
                 {
-                    this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, this._dllWrapper);
+                    this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, this._dllWrapper, this._errorTracer);
                     this._buffer = new Buffer(this._logger, this._errorManager, this._dllWrapper, this._configuration.Buffer);
                     this._usbInterface = new USBInterface(this._logger, this._errorManager, this._dllWrapper, this._runtime.Properties.USBInterface, this._configuration);
                     this._properties = new Properties(this._logger, this._errorManager, this._dllWrapper, this._runtime.Properties, this._configuration);

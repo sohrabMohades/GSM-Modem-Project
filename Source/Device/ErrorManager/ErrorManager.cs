@@ -15,13 +15,15 @@ namespace GSM.Core.Source.Device
             private readonly RuntimeStateError _error;
             private readonly Logger _logger;
             private readonly ManshoorGsmDllWrapper _dllWrapper;
-            /// <summary>
+            private readonly ErrorTracer _errorTracer;
             /// Initializes a new instance of ErrorManager.
             /// </summary>
             /// <param name="error">Device runtime error state.</param>
             /// <param name="logger">Device logger instance.</param>
+            /// <param name="errorTracer">Device error history tracker.</param>
             /// <param name="dllWrapper">DLL Wrapper instance; can be null during initialization.</param>
-            internal ErrorManager(RuntimeStateError error, Logger logger, ManshoorGsmDllWrapper dllWrapper) { this._error = error; this._logger = logger; this._dllWrapper = dllWrapper; }
+            internal ErrorManager(RuntimeStateError error, Logger logger, ManshoorGsmDllWrapper dllWrapper, ErrorTracer errorTracer)
+            { this._error = error; this._logger = logger; this._dllWrapper = dllWrapper; this._errorTracer = errorTracer; }
             /// <summary>
             /// Clears the current Device runtime error code and message.
             /// Does not reset the DLL Wrapper error state.
@@ -53,7 +55,7 @@ namespace GSM.Core.Source.Device
                 return FUNC_RESULT.MAJOR_ERROR;
             }
             /// <summary>
-            /// Sets the Device runtime error and records it in the log.
+            /// Sets the Device runtime error and records it in the log and error history.
             /// </summary>
             /// <param name="ErrorCode">The error code.</param>
             /// <param name="ErrorMessage">The error description.</param>
@@ -62,11 +64,11 @@ namespace GSM.Core.Source.Device
             {
                 this._error.ErrorCode = ErrorCode;
                 this._error.ErrorMessage = ErrorMessage;
-                this._logger.LogError(this._error.ErrorCode, this._error.ErrorMessage, exception);
+                this._logger.LogError(this._errorTracer, this._error.ErrorCode, this._error.ErrorMessage, exception);
                 return false;
             }
             /// <summary>
-            /// Sets a DLL Wrapper error and records it in the log.
+            /// Sets a DLL Wrapper error and records it in the log and error history.
             /// </summary>
             /// <param name="error">The error description.</param>
             /// <param name="exception">The exception associated with the error, if any.</param>
@@ -74,7 +76,7 @@ namespace GSM.Core.Source.Device
             {
                 this._error.ErrorCode = ERROR_CODE.DLL_WRAPPER;
                 this._error.ErrorMessage = error;
-                this._logger.LogError(this._error.ErrorCode, this._error.ErrorMessage, exception);
+                this._logger.LogError(this._errorTracer, this._error.ErrorCode, this._error.ErrorMessage, exception);
             }
         }
     }

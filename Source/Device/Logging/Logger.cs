@@ -113,13 +113,12 @@ namespace GSM.Core.Source.Device
                     this.FuncResult = funcResult;
                     this.EndTime = endTime;
                     this.OutputParameters = Parameters;
-                    this.TimeDuration = this._stopwatch.Elapsed; ;
+                    this.TimeDuration = this._stopwatch.Elapsed;
                 }
             }
 
             // ================== Constructor & Dispose ==================
             /// <summary>
-            /// Initializes a new DeviceLogger with a unique LogId.
             /// Initializes a new DeviceLogger with a unique LogId.
             /// Creates and configures the Serilog logger.
             /// </summary>
@@ -154,9 +153,10 @@ namespace GSM.Core.Source.Device
                     //Construct success
                     this._constructor = true;
                 }
-                catch
+                catch (Exception ex)
                 {
                     this._constructor = false;
+                    Debug.WriteLine($"Logger initialization failed: {ex}");
                 }
             }
             /// <summary>
@@ -253,9 +253,12 @@ namespace GSM.Core.Source.Device
                 if (!this._constructor) return;
                 if (ErrorCode == ERROR_CODE.NO_ERROR) return;
                 FuncLogContext context = this.FuncContextPeek();
-                this._logger.Error(exception, "LogError | {ErrorCode} | {ErrorMessage} | {FuncId} | {ParentFuncId} | {FunctionName} | {FunctionType}",
-                                   ErrorCode, ErrorMessage, context.FuncId, context.ParentFuncId, context.FunctionName, context.FunctionType);
-                if (ErrorTracer != null) ErrorTracer.RecordError(ErrorCode, ErrorMessage, context.FuncId, context.ParentFuncId, context.FunctionName, context.FunctionType, exception);
+                string FuncId = context == null ? null : context.FuncId;
+                string ParentFuncId = context == null ? null : context.ParentFuncId;
+                string FunctionName = context == null ? null : context.FunctionName;
+                Device.FUNC_TYPE FunctionType = context == null ? Device.FUNC_TYPE.UNCLASSIFIED : context.FunctionType;
+                this._logger.Error(exception, "LogError | {ErrorCode} | {ErrorMessage} | {FuncId} | {ParentFuncId} | {FunctionName} | {FunctionType}", ErrorCode, ErrorMessage, FuncId, ParentFuncId, FunctionName, FunctionType);
+                if (ErrorTracer != null) ErrorTracer.RecordError(ErrorCode, ErrorMessage, FuncId, ParentFuncId, FunctionName, FunctionType, exception);
             }
 
             // ================== WARNING LOGGING ==================
@@ -305,7 +308,7 @@ namespace GSM.Core.Source.Device
                 this._logger.Information("LogStateChange | {OldState} | {NewState} | {Reason} | {FuncId} | {FunctionName}",
                                           oldState, newState, reason, context.FuncId, context.FunctionName);
             }
-            
+
             // ================== FLAG CHANGES ==================
             /// <summary>
             /// Logs a change in a device flag or control value.
@@ -527,7 +530,6 @@ namespace GSM.Core.Source.Device
         /// </summary>
         internal class ErrorTracer
         {
-            private bool _constructor = false;
             /// <summary>
             /// Stores recent error records in memory.
             /// </summary>
@@ -543,7 +545,7 @@ namespace GSM.Core.Source.Device
             /// <summary>
             /// Represents an error record stored in the error history.
             /// </summary>
-            
+
             public class ErrorRecord
             {
                 /// <summary>
@@ -584,7 +586,6 @@ namespace GSM.Core.Source.Device
             /// </summary>
             public List<ErrorRecord> GetHistory()
             {
-                if (!this._constructor) return null;
                 lock (this._historyLock) return this._errorHistory.ToList();
             }
             /// <summary>
@@ -593,7 +594,6 @@ namespace GSM.Core.Source.Device
             /// </summary>
             public void RecordError(Device.ERROR_CODE ErrorCode, string ErrorMessage, string FuncId, string ParentFuncId, string FunctionName, Device.FUNC_TYPE FunctionType, Exception exception = null)
             {
-                if (!this._constructor) return;
                 ErrorRecord record = new ErrorRecord
                 {
                     Timestamp = DateTime.UtcNow,
@@ -617,8 +617,6 @@ namespace GSM.Core.Source.Device
             /// </summary>
             public List<(Device.ERROR_CODE Code, int Count, DateTime FirstOccurrence, DateTime LastOccurrence, string LastMessage)> GetErrorPatterns()
             {
-                if (!this._constructor) return null;
-                if (Count < 0) throw new ArgumentOutOfRangeException(nameof(Count));
                 List<ErrorRecord> snapshot;
                 lock (this._historyLock) snapshot = this._errorHistory.ToList();
                 return snapshot.GroupBy(e => e.ErrorCode).Select(g => (Code: g.Key, Count: g.Count(), FirstOccurrence: g.Min(x => x.Timestamp), LastOccurrence: g.Max(x => x.Timestamp),
@@ -630,7 +628,6 @@ namespace GSM.Core.Source.Device
             /// <param name="count">Maximum number of records to return.</param>
             public List<ErrorRecord> GetRecentErrors(int Count = 20)
             {
-                if (!this._constructor) return null;
                 if (Count < 0) throw new ArgumentOutOfRangeException(nameof(Count));
                 List<ErrorRecord> snapshot;
                 lock (this._historyLock) snapshot = this._errorHistory.ToList();
@@ -641,7 +638,6 @@ namespace GSM.Core.Source.Device
             /// </summary>
             public List<ErrorRecord> GetErrorsByFunctionName(string FunctionName)
             {
-                if (!this._constructor) return null;
                 List<ErrorRecord> snapshot;
                 lock (this._historyLock) snapshot = this._errorHistory.ToList();
                 return snapshot.Where(e => e.FunctionName == FunctionName).OrderByDescending(e => e.Timestamp).ToList();
@@ -651,7 +647,6 @@ namespace GSM.Core.Source.Device
             /// </summary>
             public List<ErrorRecord> GetErrorsByCode(Device.ERROR_CODE ErrorCode)
             {
-                if (!this._constructor) return null;
                 List<ErrorRecord> snapshot;
                 lock (this._historyLock) snapshot = this._errorHistory.ToList();
                 return snapshot.Where(e => e.ErrorCode == ErrorCode).OrderByDescending(e => e.Timestamp).ToList();
@@ -661,7 +656,6 @@ namespace GSM.Core.Source.Device
             /// </summary>
             public List<ErrorRecord> GetErrorsLast24Hours()
             {
-                if (!this._constructor) return null;
                 DateTime twentyFourHoursAgo = DateTime.UtcNow.AddHours(-24);
                 List<ErrorRecord> snapshot;
                 lock (this._historyLock) snapshot = this._errorHistory.ToList();
@@ -670,22 +664,11 @@ namespace GSM.Core.Source.Device
             /// <summary>
             /// Returns the number of error records currently stored.
             /// </summary>
-            public int Count 
-            {
-                get 
-                {
-                    if (!this._constructor) return 0;
-                    lock (this._historyLock) return this._errorHistory.Count; 
-                }
-            }
+            public int Count { get { lock (this._historyLock) return this._errorHistory.Count; } }
             /// <summary>
             /// Clears all error records from the history.
             /// </summary>
-            public void Clear() 
-            {
-                if (!this._constructor) return;
-                lock (this._historyLock) this._errorHistory.Clear();
-            }
+            public void Clear() { lock (this._historyLock) this._errorHistory.Clear(); }
         }
     }
 }
