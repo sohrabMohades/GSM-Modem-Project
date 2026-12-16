@@ -10,34 +10,46 @@ namespace GSM.Core.Source.Device
         internal sealed class StateManager
         {
             private readonly RuntimeStateDevice _runtimeStateDevice;
+
+            // ================== Constructor ==========================
+            /// <summary>
+            /// Initializes the StateManager with the Device runtime state.
+            /// </summary>
+            /// <param name="RuntimeStateDevice">The runtime state owned by the Device.</param>
             internal StateManager(RuntimeStateDevice RuntimeStateDevice)
             { this._runtimeStateDevice = RuntimeStateDevice; }
 
-            internal void USBSelectedByIndex()
-            {
-                this.USBSelectionSet(USB_SELECTION_STATE.SELECTED_BY_INDEX);
-            }
-            internal void USBSelectedByDeviceNumber()
-            {
-                this.USBSelectionSet(USB_SELECTION_STATE.SELECTED_BY_DEVICE_NUMBER);
-            }
-            internal void USBNotSelected()
-            {
-                this.USBSelectionSet(USB_SELECTION_STATE.NOT_SELECTED);
-            }
-            private void USBSelectionSet(USB_SELECTION_STATE SelectionState)
-            {
-                this._runtimeStateDevice.USBSelection = SelectionState;
-            }
+            // ================== USB Selection State ==================
+            #region USB Selection State
+            /// <summary>
+            /// Updates the USB selection state after a successful selection by DeviceIndex.
+            /// </summary>
+            internal void USBSelectedByIndex() => this.USBSelectionSet(USB_SELECTION_STATE.SELECTED_BY_INDEX);
+            /// <summary>
+            /// Updates the USB selection state after a successful selection by DeviceNumber.
+            /// </summary>
+            internal void USBSelectedByDeviceNumber() => this.USBSelectionSet(USB_SELECTION_STATE.SELECTED_BY_DEVICE_NUMBER);
+            /// <summary>
+            /// Updates the USB selection state after the modem is confirmed as not selected.
+            /// </summary>
+            internal void USBNotSelected() => this.USBSelectionSet(USB_SELECTION_STATE.NOT_SELECTED);
+            /// <summary>
+            /// Sets the current USB selection state.
+            /// </summary>
+            /// <param name="SelectionState">The new USB selection state.</param>
+            private void USBSelectionSet(USB_SELECTION_STATE SelectionState) => this._runtimeStateDevice.USBSelection = SelectionState;
+            #endregion
 
-            // INCOMPLETE
+            // ================== Device Status =========================
+            #region Device Status
             // Status Check
-
-            // INCOMPLETE
             // Status Update
+            #endregion
 
-            // INCOMPLETE
-            // Flag Control
+            // ================== Operational Flags =====================
+            #region Operational Flags
+            // توابع مدیریت Flags عملیاتی
+            #endregion
         }
     }
 }
