@@ -75,7 +75,7 @@ namespace GSM.Core.Source.Device
             UNKNOWN = 0,                            // The selection state has not yet been established during the current Device lifetime.
             SELECTED_BY_INDEX = 1,                  // The modem was successfully selected using its DeviceIndex.
             SELECTED_BY_DEVICE_NUMBER = 2,          // The modem was successfully selected using its DeviceNumber.
-            NOT_SELECTED = 3                        // The modem was previously selected, but is currently confirmed as not selected.
+            NOT_SELECTED = 3,                       // The modem was previously selected, but is currently confirmed as not selected.
         }
         //-----------------Incomplete
         /// <summary>

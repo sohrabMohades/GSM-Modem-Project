@@ -1,6 +1,7 @@
 ﻿using GSM.Core.Source.Common;
 using GSM.Core.Source.DllWrapper;
 using System;
+using System.Runtime.CompilerServices;
 using System.Threading;
 
 namespace GSM.Core.Source.Device
@@ -112,7 +113,7 @@ namespace GSM.Core.Source.Device
                 {
                     this._logger.FuncStart(nameof(this.DeviceCountBase), FUNC_TYPE.UNCLASSIFIED);
                     result = this.DeviceCountBaseDll(ref DeviceCount);
-                    result = this.DeviceCountBaseCheck(result, DeviceCount);
+                    result = (result == FUNC_RESULT.SUCCESS) ? this.DeviceCountBaseCheck(DeviceCount) : result;
                     DeviceCount = Helper.SetValue(result, DeviceCount, CommonDefinitions.NUMBER_INVALID);
                     return result;
                 }
@@ -129,18 +130,11 @@ namespace GSM.Core.Source.Device
                 }
                 finally { this._logger.FuncEnd(result, DeviceCount); }
             }
-            private FUNC_RESULT DeviceCountBaseCheck(FUNC_RESULT Result, int DeviceCount)
+            private FUNC_RESULT DeviceCountBaseCheck(int DeviceCount)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                try
-                {
-                    if (DeviceCount >= DEVICE_COUNT_MIN && DeviceCount <= DEVICE_COUNT_MAX) return FUNC_RESULT.SUCCESS;
-                    else { this._errorManager.ErrorSet(ERROR_CODE.DEVICE_COUNT, "Device Count = " + DeviceCount.ToString()); return FUNC_RESULT.FAIL; }
-                }
-                catch (Exception ex)
-                {
-                    this._errorManager.ErrorSet(ERROR_CODE.DEVICE_COUNT, "DeviceCountGetCheck Error : " + ex.Message); return FUNC_RESULT.FAIL;
-                }
+                if (DeviceCount >= DEVICE_COUNT_MIN && DeviceCount <= DEVICE_COUNT_MAX) return FUNC_RESULT.SUCCESS;
+                this._errorManager.ErrorSet(ERROR_CODE.DEVICE_COUNT, $"Device Count = {DeviceCount}");
+                return FUNC_RESULT.FAIL;
             }
 
             /// <summary>
@@ -150,6 +144,8 @@ namespace GSM.Core.Source.Device
             /// <remarks>
             /// Calls SelectByIndex(int, bool, bool) with:
             /// - DeviceIndex: Runtime USBInterface.DeviceIndex.
+            ///   Index limited from MIN to MAX
+            ///   Index UNSELECT = MAX resereved for Unselect Device
             /// - CheckDeviceNumber: uses its default value (true).
             /// - InternalValueSet: uses its default value (true).
             ///   Specifies whether the Runtime value should be updated.
@@ -157,6 +153,7 @@ namespace GSM.Core.Source.Device
             internal FUNC_RESULT SelectByIndex() => this.SelectByIndex(this._runtimeProperties.DeviceIndex, CheckDeviceNumber: true, InternalValueSet: true);
             internal FUNC_RESULT SelectByIndex(int DeviceIndex, bool CheckDeviceNumber = true, bool InternalValueSet = true)
             {
+                int deviceNumber = CommonDefinitions.NUMBER_INVALID;
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
@@ -164,11 +161,11 @@ namespace GSM.Core.Source.Device
                     result = this.SelectByIndexExecute(DeviceIndex, (int)OPERATION_DELAY_MS.SHORT);
                     if (result == FUNC_RESULT.SUCCESS && CheckDeviceNumber)
                     {
-                        int deviceNumber = CommonDefinitions.NUMBER_INVALID;
                         result = this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber);
                         if (result == FUNC_RESULT.SUCCESS) this._stateManager.USBSelectedByIndex(); else this._stateManager.USBNotSelected();
                         this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, deviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);
                     }
+                    //--------decision for internal Index set to invalid
                     this._runtimeProperties.DeviceIndex = Helper.SetInternalValue(result, InternalValueSet, DeviceIndex, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceIndex);
                     return result;
                 }
@@ -192,18 +189,18 @@ namespace GSM.Core.Source.Device
                 {
                     this._logger.FuncStart(nameof(this.SelectByIndexBase), FUNC_TYPE.UNCLASSIFIED);
                     result = this.SelectByIndexBaseInputCheck(DeviceIndex);
-                    return result = this.SelectByIndexBaseDll(result, DeviceIndex);
+                    return result = result == FUNC_RESULT.SUCCESS ? this.SelectByIndexBaseDll(DeviceIndex) : result;
                 }
                 finally { this._logger.FuncEnd(result, DeviceIndex); }
             }
             private FUNC_RESULT SelectByIndexBaseInputCheck(int DeviceIndex)
             {
-                if (!this.DeviceIndexRangeCheck(DeviceIndex)) { this._errorManager.ErrorSet(ERROR_CODE.INVALID_INPUT, "Device Index = " + DeviceIndex.ToString() + " -> out of range"); return FUNC_RESULT.MAJOR_ERROR; }
-                return FUNC_RESULT.SUCCESS;
+                if (this.DeviceIndexRangeCheck(DeviceIndex)) return FUNC_RESULT.SUCCESS;
+                this._errorManager.ErrorSet(ERROR_CODE.INVALID_INPUT, "Device Index = {DeviceIndex} -> out of range");
+                return FUNC_RESULT.MAJOR_ERROR;
             }
-            private FUNC_RESULT SelectByIndexBaseDll(FUNC_RESULT Result, int DeviceIndex)
+            private FUNC_RESULT SelectByIndexBaseDll(int DeviceIndex)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
@@ -213,9 +210,6 @@ namespace GSM.Core.Source.Device
                 }
                 finally { this._logger.FuncEnd(result, DeviceIndex); }
             }
-            /*
-             * 1. Important Note : Index limited from 0 to 127 in Manshour software test
-            */
 
             /// <summary>
             /// Selects the device using the current Runtime DeviceNumber.
@@ -224,6 +218,7 @@ namespace GSM.Core.Source.Device
             /// <remarks>
             /// Calls SelectByDeviceNumber(int, bool, bool) with:
             /// - DeviceNumber: Runtime USBInterface.DeviceNumber.
+            ///   Device Number from MIN to MAX
             /// - CheckDeviceNumber: uses its default value (true).
             /// - InternalValueSet: uses its default value (true).
             ///   Specifies whether the Runtime value should be updated.
@@ -231,17 +226,18 @@ namespace GSM.Core.Source.Device
             internal FUNC_RESULT SelectByDeviceNumber() => this.SelectByDeviceNumber(this._runtimeProperties.DeviceNumber, CheckDeviceNumber: true, InternalValueSet: true);
             internal FUNC_RESULT SelectByDeviceNumber(int DeviceNumber, bool CheckDeviceNumber = true, bool InternalValueSet = true)
             {
-                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 int oldDeviceNumber = this._runtimeProperties.DeviceNumber;
+                int deviceNumber = CommonDefinitions.NUMBER_INVALID;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SelectByDeviceNumber), FUNC_TYPE.UNCLASSIFIED);
                     result = this.SelectByDeviceNumberExecute(DeviceNumber, (int)OPERATION_DELAY_MS.SHORT);
                     if (CheckDeviceNumber)
                     {
-                        result = (result == FUNC_RESULT.SUCCESS) ? this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref DeviceNumber) : result;
+                        result = (result == FUNC_RESULT.SUCCESS) ? this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber) : result;
                         if (result == FUNC_RESULT.SUCCESS) this._stateManager.USBSelectedByDeviceNumber(); else this._stateManager.USBNotSelected();
-                        result = (result == FUNC_RESULT.SUCCESS && CheckDeviceNumber && (DeviceNumber != oldDeviceNumber && oldDeviceNumber != CommonDefinitions.NUMBER_INVALID)) ? FUNC_RESULT.MAJOR_ERROR : result;
+                        result = (result == FUNC_RESULT.SUCCESS && (DeviceNumber != oldDeviceNumber && oldDeviceNumber != CommonDefinitions.NUMBER_INVALID || DeviceNumber != deviceNumber)) ? FUNC_RESULT.MAJOR_ERROR : result;
                         this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, DeviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);
                     }
                     return result;
@@ -266,18 +262,18 @@ namespace GSM.Core.Source.Device
                 {
                     this._logger.FuncStart(nameof(this.SelectByDeviceNumberBase), FUNC_TYPE.UNCLASSIFIED);
                     result = this.SelectByDeviceNumberBaseInputCheck(DeviceNumber);
-                    return result = this.SelectByDeviceNumberBaseDll(result, DeviceNumber);
+                    return result = result == FUNC_RESULT.SUCCESS ? this.SelectByDeviceNumberBaseDll(DeviceNumber) : result;
                 }
                 finally { this._logger.FuncEnd(result, new { DeviceNumber }); }
             }
             private FUNC_RESULT SelectByDeviceNumberBaseInputCheck(int DeviceNumber)
             {
-                if (!this.DeviceNumberRangeCheck(DeviceNumber)) { this._errorManager.ErrorSet(ERROR_CODE.INVALID_INPUT, "Device Number = " + DeviceNumber.ToString() + " -> out of range"); return FUNC_RESULT.MAJOR_ERROR; }
-                return FUNC_RESULT.SUCCESS;
+                if (this.DeviceNumberRangeCheck(DeviceNumber)) return FUNC_RESULT.SUCCESS;
+                this._errorManager.ErrorSet(ERROR_CODE.INVALID_INPUT, $"Device Number = {DeviceNumber} -> out of range");
+                return FUNC_RESULT.MAJOR_ERROR;
             }
-            private FUNC_RESULT SelectByDeviceNumberBaseDll(FUNC_RESULT Result, int DeviceNumber)
+            private FUNC_RESULT SelectByDeviceNumberBaseDll(int DeviceNumber)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
@@ -287,9 +283,6 @@ namespace GSM.Core.Source.Device
                 }
                 finally { this._logger.FuncEnd(result, new { DeviceNumber }); }
             }
-            /*
-             * 1. Important Note : Device Number from 0 to 127 , after 127 it is changed but can not select by device number -> Device Number allow 0 to 96
-            */
 
             /// <summary>
             /// Gets the DeviceNumber of the currently selected device.
@@ -321,9 +314,9 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.DeviceNumberGetExecute), FUNC_TYPE.UNCLASSIFIED);
-                    return result = this.DeviceNumberGetExecuteNormal(loopCount, Delay, ref DeviceNumber);
-                    //if (!this._deviceConfiguration.Buffer.BufferCheck) return result = this.DeviceNumberGetExecuteNormal(loopCount, Delay, ref DeviceNumber);
-                    //else return result = this.DeviceNumberGetExecuteBufferCheck(loopCount, Delay, ref DeviceNumber);
+                    return result = (this._deviceConfiguration.Buffer.BufferCheck) ? 
+                        this.DeviceNumberGetExecuteNormal(loopCount, Delay, ref DeviceNumber) : 
+                        this.DeviceNumberGetExecuteBufferCheck(loopCount, Delay, ref DeviceNumber);
                 }
                 finally { this._logger.FuncEnd(result, new { DeviceNumber, this._deviceConfiguration.Buffer.BufferCheck }); }
             }
@@ -346,28 +339,11 @@ namespace GSM.Core.Source.Device
                 }
                 finally { this._logger.FuncEnd(result, new { DeviceNumber }); }
             }
-            //---------------------------------------------------------------
-            //Old code -> need reflection
-            //---------------------------------------------------------------
+            //--------------------------InComplete----------------------------------
             private FUNC_RESULT DeviceNumberGetExecuteBufferCheck(int loopCount, int Delay, ref int DeviceNumber)
             {
-                //BUFFER_UPDATE_SOURCE bufferUpdateSource = BUFFER_UPDATE_SOURCE.DATA_UPDATE_ONLY;
-                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
-                try
-                {
-                    this._logger.FuncStart(nameof(this.DeviceNumberGetExecuteBufferCheck), FUNC_TYPE.UNCLASSIFIED);
-                    while (loopCount-- > 0 && result != FUNC_RESULT.SUCCESS && result != FUNC_RESULT.MAJOR_ERROR)
-                    {
-                        Thread.Sleep(Delay);
-                        result = this.DeviceNumberGetBase(ref DeviceNumber);
-                    }
-                    return result;
-                }
-                finally { this._logger.FuncEnd(result, new { DeviceNumber }); }
+                return FUNC_RESULT.FAIL;
             }
-            //---------------------------------------------------------------
-            //End : Old code -> need reflection
-            //---------------------------------------------------------------
             private FUNC_RESULT DeviceNumberGetBase(ref int DeviceNumber)
             {
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
@@ -375,7 +351,7 @@ namespace GSM.Core.Source.Device
                 {
                     this._logger.FuncStart(nameof(this.DeviceNumberGetBase), FUNC_TYPE.UNCLASSIFIED);
                     result = this.DeviceNumberGetBaseDll(ref DeviceNumber);
-                    result = this.DeviceNumberGetBaseCheck(result, DeviceNumber);
+                    result = result == FUNC_RESULT.SUCCESS ? this.DeviceNumberGetBaseCheck(DeviceNumber) : result;
                     DeviceNumber = Helper.SetValue(result, DeviceNumber, CommonDefinitions.NUMBER_INVALID);
                     return result;
                 }
@@ -389,18 +365,21 @@ namespace GSM.Core.Source.Device
                     this._logger.FuncStart(nameof(this.DeviceNumberGetBaseDll), FUNC_TYPE.UNCLASSIFIED);
                     if (this._dllWrapper.DeviceNumberGet(ref DeviceNumber)) return result = FUNC_RESULT.SUCCESS;
                     if (this._errorManager.DllWrapperHasError(FUNC_RESULT.SUCCESS) == FUNC_RESULT.MAJOR_ERROR) return result = FUNC_RESULT.MAJOR_ERROR;
-                    this._errorManager.ErrorSet(ERROR_CODE.DEVICE_NUMBER_GET, "Device Number = " + DeviceNumber.ToString());
+                    this._errorManager.ErrorSet(ERROR_CODE.DEVICE_NUMBER_GET, $"Device Number = {DeviceNumber}");
                     return result = FUNC_RESULT.FAIL;
                 }
                 finally { this._logger.FuncEnd(result, new { DeviceNumber }); }
             }
-            private FUNC_RESULT DeviceNumberGetBaseCheck(FUNC_RESULT Result, int DeviceNumber)
+            private FUNC_RESULT DeviceNumberGetBaseCheck(int DeviceNumber)
             {
-                if (Result != FUNC_RESULT.SUCCESS) return Result;
-                if (!this.DeviceNumberRangeCheck(DeviceNumber)) { this._errorManager.ErrorSet(ERROR_CODE.INVALID_INPUT, "Device Number = " + DeviceNumber.ToString() + " -> out of range"); return FUNC_RESULT.MAJOR_ERROR; }
-                return FUNC_RESULT.SUCCESS;
+                if (this.DeviceNumberRangeCheck(DeviceNumber)) return FUNC_RESULT.SUCCESS;
+                this._errorManager.ErrorSet(ERROR_CODE.INVALID_INPUT, $"Device Number = {DeviceNumber} -> out of range");
+                return FUNC_RESULT.MAJOR_ERROR;
             }
 
+            /// <summary>
+            /// must complete
+            /// </summary>
             internal FUNC_RESULT DeviceNumberSet(int DeviceNumber, bool DeviceNumberCheck = true, bool InternalValueSet = true)
             {
                 int deviceNumber = CommonDefinitions.NUMBER_INVALID;
@@ -408,15 +387,30 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.DeviceNumberSet), FUNC_TYPE.UNCLASSIFIED);
+                    //Device Select By Index
                     result = this.SelectByIndexExecute(this._runtimeProperties.DeviceIndex, (int)OPERATION_DELAY_MS.SHORT);
+                    //Device Number Get for check
+                    result = (result == FUNC_RESULT.SUCCESS) ? this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber) : result;
+                    //check Device Index Selected correctly
+                    if (result != FUNC_RESULT.SUCCESS) { this._stateManager.USBNotSelected(); return result; }
+                    //check new Device Number is not equal prior Device Number
+                    if (DeviceNumber == deviceNumber) { this._stateManager.USBSelectedByIndex(); return result; }
+                    //Set new Device Number
                     result = (result == FUNC_RESULT.SUCCESS) ? this.DeviceNumberSetExecute(DeviceNumber, (int)OPERATION_DELAY_MS.SHORT) : result;
-                    if (DeviceNumberCheck)
+                    //Set new Device Number check
+                    if (DeviceNumberCheck && result == FUNC_RESULT.SUCCESS)
                     {
-                        result = (result == FUNC_RESULT.SUCCESS) ? this.SelectByIndexExecute(this._runtimeProperties.DeviceIndex, (int)OPERATION_DELAY_MS.AFTER_DEVICE_NUM_CHANGE) : result;
+                        //Device Select by Index after long time, because after Device Number Set -> Hardware restart happen
+                        result = this.SelectByIndexExecute(this._runtimeProperties.DeviceIndex, (int)OPERATION_DELAY_MS.AFTER_DEVICE_NUM_CHANGE);
+                        //Device Number Get for check
                         result = (result == FUNC_RESULT.SUCCESS) ? this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber) : result;
+                        //what is Device Select status ?
                         if (result == FUNC_RESULT.SUCCESS) this._stateManager.USBSelectedByIndex(); else this._stateManager.USBNotSelected();
+                        //Device Number Get value is equal Device Number Set value ?
                         result = (result == FUNC_RESULT.SUCCESS && DeviceNumber != deviceNumber) ? FUNC_RESULT.MAJOR_ERROR : result;
                     }
+                    //if New Device Number NOT checked then set Device Select Status
+                    if (!DeviceNumberCheck) this._stateManager.USBSelectedByIndex();
                     this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, DeviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);
                     return result;
                 }
@@ -440,16 +434,17 @@ namespace GSM.Core.Source.Device
                 {
                     this._logger.FuncStart(nameof(this.DeviceNumberSetBase), FUNC_TYPE.UNCLASSIFIED);
                     result = this.DeviceNumberSetBaseInputCheck(DeviceNumber);
-                    return result = this.DeviceNumberSetBaseDll(result, DeviceNumber);
+                    return result = result == FUNC_RESULT.SUCCESS ? this.DeviceNumberSetBaseDll(DeviceNumber) : result;
                 }
                 finally { this._logger.FuncEnd(result, new { DeviceNumber }); }
             }
             private FUNC_RESULT DeviceNumberSetBaseInputCheck(int DeviceNumber)
             {
-                if (!this.DeviceNumberRangeCheck(DeviceNumber)) { this._errorManager.ErrorSet(ERROR_CODE.INVALID_INPUT, "Device Number = " + DeviceNumber.ToString()); return FUNC_RESULT.MAJOR_ERROR; }
-                return FUNC_RESULT.SUCCESS;
+                if (this.DeviceNumberRangeCheck(DeviceNumber)) return FUNC_RESULT.SUCCESS;
+                this._errorManager.ErrorSet(ERROR_CODE.INVALID_INPUT, $"Device Number = {DeviceNumber}");
+                return FUNC_RESULT.MAJOR_ERROR;
             }
-            private FUNC_RESULT DeviceNumberSetBaseDll(FUNC_RESULT Result, int DeviceNumber)
+            private FUNC_RESULT DeviceNumberSetBaseDll(int DeviceNumber)
             {
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
@@ -468,8 +463,9 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.DeviceUnselect), FUNC_TYPE.UNCLASSIFIED);
+                    result = this.SelectByIndex(DEVICE_INDEX_UNSELECT, CheckDeviceNumber: false, InternalValueSet: false);
                     this._stateManager.USBNotSelected();
-                    return result = this.SelectByIndex(DEVICE_INDEX_UNSELECT, CheckDeviceNumber: false, InternalValueSet: false);
+                    return result;
                 }
                 finally { this._logger.FuncEnd(result, new { this._runtimeProperties.DeviceIndex }); }
             }
