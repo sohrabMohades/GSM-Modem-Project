@@ -166,6 +166,7 @@ namespace GSM.Core.Source.Device
                     {
                         int deviceNumber = CommonDefinitions.NUMBER_INVALID;
                         result = this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber);
+                        if (result == FUNC_RESULT.SUCCESS) this._stateManager.USBSelectedByIndex(); else this._stateManager.USBNotSelected();
                         this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, deviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);
                     }
                     this._runtimeProperties.DeviceIndex = Helper.SetInternalValue(result, InternalValueSet, DeviceIndex, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceIndex);
@@ -236,8 +237,9 @@ namespace GSM.Core.Source.Device
                 {
                     this._logger.FuncStart(nameof(this.SelectByDeviceNumber), FUNC_TYPE.UNCLASSIFIED);
                     result = this.SelectByDeviceNumberExecute(DeviceNumber, (int)OPERATION_DELAY_MS.SHORT);
-                    if (result == FUNC_RESULT.SUCCESS && CheckDeviceNumber) result = this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref DeviceNumber);
-                    if (result == FUNC_RESULT.SUCCESS && CheckDeviceNumber && (DeviceNumber != oldDeviceNumber && oldDeviceNumber != CommonDefinitions.NUMBER_INVALID)) result = FUNC_RESULT.MAJOR_ERROR;
+                    result = (result == FUNC_RESULT.SUCCESS && CheckDeviceNumber) ? this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref DeviceNumber) : result;
+                    if (result == FUNC_RESULT.SUCCESS) this._stateManager.USBSelectedByDeviceNumber(); else this._stateManager.USBNotSelected();
+                    result = (result == FUNC_RESULT.SUCCESS && CheckDeviceNumber && (DeviceNumber != oldDeviceNumber && oldDeviceNumber != CommonDefinitions.NUMBER_INVALID)) ? FUNC_RESULT.MAJOR_ERROR : result;
                     this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, DeviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);
                     return result;
                 }

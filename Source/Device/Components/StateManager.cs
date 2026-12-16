@@ -32,7 +32,7 @@ namespace GSM.Core.Source.Device
             /// <summary>
             /// Updates the USB selection state after the modem is confirmed as not selected.
             /// </summary>
-            internal void USBNotSelected() => this.USBSelectionSet(USB_SELECTION_STATE.NOT_SELECTED);
+            internal void USBNotSelected() => this.USBSelectionSet(this._runtimeStateDevice.USBSelection == USB_SELECTION_STATE.UNKNOWN ? USB_SELECTION_STATE.UNKNOWN : USB_SELECTION_STATE.NOT_SELECTED);
             /// <summary>
             /// Sets the current USB selection state.
             /// </summary>
