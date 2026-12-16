@@ -7,6 +7,35 @@ namespace GSM.Core.Source.Device
 {
     public partial class Device : IDisposable
     {
+        /// <summary>
+        /// Manages USB device selection and device identification.
+        /// </summary>
+        /// <remarks>
+        /// Device identification and selection rules:
+        ///
+        /// 1. DeviceIndex has priority over DeviceNumber.
+        ///    DeviceIndex identifies the physical USB device and is required
+        ///    for device-specific operations.
+        ///
+        /// 2. DeviceNumber may be INVALID while the device is still accessible
+        ///    through DeviceIndex. Basic operations such as DeviceNumberSet
+        ///    and device information updates are still allowed.
+        ///
+        /// 3. Device-specific operations that require a reliably identified
+        ///    modem, such as SMS sending and Inbox actions, require a valid
+        ///    DeviceNumber.
+        ///
+        /// 4. DeviceNumber cannot be used to select a device when DeviceIndex
+        ///    is INVALID. A valid DeviceNumber does not replace DeviceIndex.
+        ///
+        /// Examples:
+        /// - Valid DeviceIndex + INVALID DeviceNumber:
+        ///   The device can be selected by DeviceIndex and its DeviceNumber
+        ///   can be retrieved or configured.
+        ///
+        /// - INVALID DeviceIndex + valid DeviceNumber:
+        ///   The device cannot be selected or operated on through DeviceNumber.
+        /// </remarks>
         internal sealed class USBInterface
         {
             private readonly Logger _logger;
@@ -132,7 +161,7 @@ namespace GSM.Core.Source.Device
                 {
                     this._logger.FuncStart(nameof(this.SelectByIndex), FUNC_TYPE.UNCLASSIFIED);
                     result = this.SelectByIndexExecute(DeviceIndex, (int)OPERATION_DELAY_MS.SHORT);
-                    if (CheckDeviceNumber)
+                    if (result == FUNC_RESULT.SUCCESS && CheckDeviceNumber)
                     {
                         int deviceNumber = CommonDefinitions.NUMBER_INVALID;
                         result = this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber);
@@ -176,7 +205,7 @@ namespace GSM.Core.Source.Device
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
-                    this._logger.FuncStart(nameof(this.SelectByIndexBase), FUNC_TYPE.UNCLASSIFIED);
+                    this._logger.FuncStart(nameof(this.SelectByIndexBaseDll), FUNC_TYPE.UNCLASSIFIED);
                     this._dllWrapper.SelectByDeviceIndex(Convert.ToInt16(DeviceIndex));
                     return result = this._errorManager.DllWrapperHasError(FUNC_RESULT.SUCCESS);
                 }
@@ -207,7 +236,7 @@ namespace GSM.Core.Source.Device
                     this._logger.FuncStart(nameof(this.SelectByDeviceNumber), FUNC_TYPE.UNCLASSIFIED);
                     result = this.SelectByDeviceNumberExecute(DeviceNumber, (int)OPERATION_DELAY_MS.SHORT);
                     if (result == FUNC_RESULT.SUCCESS && CheckDeviceNumber) result = this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref DeviceNumber);
-                    if (result == FUNC_RESULT.SUCCESS && CheckDeviceNumber && DeviceNumber != oldDeviceNumber) result = FUNC_RESULT.MAJOR_ERROR;
+                    if (result == FUNC_RESULT.SUCCESS && CheckDeviceNumber && (DeviceNumber != oldDeviceNumber && oldDeviceNumber != CommonDefinitions.NUMBER_INVALID)) result = FUNC_RESULT.MAJOR_ERROR;
                     this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, DeviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);
                     return result;
                 }
@@ -286,8 +315,9 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.DeviceNumberGetExecute), FUNC_TYPE.UNCLASSIFIED);
-                    if (!this._deviceConfiguration.Buffer.BufferCheck) return result = this.DeviceNumberGetExecuteNormal(loopCount, Delay, ref DeviceNumber);
-                    else return result = this.DeviceNumberGetExecuteBufferCheck(loopCount, Delay, ref DeviceNumber);
+                    return result = this.DeviceNumberGetExecuteNormal(loopCount, Delay, ref DeviceNumber);
+                    //if (!this._deviceConfiguration.Buffer.BufferCheck) return result = this.DeviceNumberGetExecuteNormal(loopCount, Delay, ref DeviceNumber);
+                    //else return result = this.DeviceNumberGetExecuteBufferCheck(loopCount, Delay, ref DeviceNumber);
                 }
                 finally { this._logger.FuncEnd(result, new { DeviceNumber, this._deviceConfiguration.Buffer.BufferCheck }); }
             }
@@ -315,7 +345,7 @@ namespace GSM.Core.Source.Device
             //---------------------------------------------------------------
             private FUNC_RESULT DeviceNumberGetExecuteBufferCheck(int loopCount, int Delay, ref int DeviceNumber)
             {
-                BUFFER_UPDATE_SOURCE bufferUpdateSource = BUFFER_UPDATE_SOURCE.DATA_UPDATE_ONLY;
+                //BUFFER_UPDATE_SOURCE bufferUpdateSource = BUFFER_UPDATE_SOURCE.DATA_UPDATE_ONLY;
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
@@ -367,22 +397,19 @@ namespace GSM.Core.Source.Device
 
             internal FUNC_RESULT DeviceNumberSet(int DeviceNumber, bool DeviceNumberCheck = true, bool InternalValueSet = true)
             {
+                int deviceNumber = CommonDefinitions.NUMBER_INVALID;
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.DeviceNumberSet), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.DeviceNumberSetExecute(DeviceNumber, (int)OPERATION_DELAY_MS.SHORT);
-                    if (result == FUNC_RESULT.SUCCESS && DeviceNumberCheck)
-                    {
-                        int deviceNumber = CommonDefinitions.NUMBER_INVALID;
-                        result = this.SelectByIndexExecute(this._runtimeProperties.DeviceIndex, (int)OPERATION_DELAY_MS.AFTER_DEVICE_NUM_CHANGE);
-                        if (result == FUNC_RESULT.SUCCESS) result = this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber);
-                        if (result == FUNC_RESULT.SUCCESS && DeviceNumber != deviceNumber) result = FUNC_RESULT.MAJOR_ERROR;
-                    }
+                    result = this.SelectByIndexExecute(this._runtimeProperties.DeviceIndex, (int)OPERATION_DELAY_MS.AFTER_DEVICE_NUM_CHANGE);
+                    result = (result == FUNC_RESULT.SUCCESS) ? this.DeviceNumberSetExecute(DeviceNumber, (int)OPERATION_DELAY_MS.SHORT) : result;
+                    result = (result == FUNC_RESULT.SUCCESS && DeviceNumberCheck) ? this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber) : result;
+                    result = (result == FUNC_RESULT.SUCCESS && DeviceNumberCheck && DeviceNumber != deviceNumber) ? FUNC_RESULT.MAJOR_ERROR : result;
                     this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, DeviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);
                     return result;
                 }
-                finally { this._logger.FuncEnd(result, new { DeviceNumber, DeviceNumberCheck }); }
+                finally { this._logger.FuncEnd(result, new { DeviceNumberNew = DeviceNumber, DeviceNumberCheck = DeviceNumberCheck, DeviceNumberCheckValue = deviceNumber }); }
             }
             private FUNC_RESULT DeviceNumberSetExecute(int DeviceNumber, int Delay)
             {
