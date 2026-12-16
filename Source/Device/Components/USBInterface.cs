@@ -196,7 +196,7 @@ namespace GSM.Core.Source.Device
             private FUNC_RESULT SelectByIndexBaseInputCheck(int DeviceIndex)
             {
                 if (this.DeviceIndexRangeCheck(DeviceIndex)) return FUNC_RESULT.SUCCESS;
-                this._errorManager.ErrorSet(ERROR_CODE.INVALID_INPUT, "Device Index = {DeviceIndex} -> out of range");
+                this._errorManager.ErrorSet(ERROR_CODE.INVALID_INPUT, $"Device Index = {DeviceIndex} -> out of range");
                 return FUNC_RESULT.MAJOR_ERROR;
             }
             private FUNC_RESULT SelectByIndexBaseDll(int DeviceIndex)
@@ -314,9 +314,9 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.DeviceNumberGetExecute), FUNC_TYPE.UNCLASSIFIED);
-                    return result = (this._deviceConfiguration.Buffer.BufferCheck) ? 
-                        this.DeviceNumberGetExecuteNormal(loopCount, Delay, ref DeviceNumber) : 
-                        this.DeviceNumberGetExecuteBufferCheck(loopCount, Delay, ref DeviceNumber);
+                    return result = (this._deviceConfiguration.Buffer.BufferCheck) ?
+                        this.DeviceNumberGetExecuteBufferCheck(loopCount, Delay, ref DeviceNumber) :
+                        this.DeviceNumberGetExecuteNormal(loopCount, Delay, ref DeviceNumber);
                 }
                 finally { this._logger.FuncEnd(result, new { DeviceNumber, this._deviceConfiguration.Buffer.BufferCheck }); }
             }
@@ -378,7 +378,11 @@ namespace GSM.Core.Source.Device
             }
 
             /// <summary>
-            /// must complete
+            /// Sets the DeviceNumber of the modem selected by its DeviceIndex.
+            /// Select the target modem using its physical DeviceIndex.
+            /// Read DeviceNumber to verify the initial selection.
+            /// Stop if the target modem cannot be verified.
+            /// Skip the update if the requested DeviceNumber is already assigned.
             /// </summary>
             internal FUNC_RESULT DeviceNumberSet(int DeviceNumber, bool DeviceNumberCheck = true, bool InternalValueSet = true)
             {
@@ -394,7 +398,12 @@ namespace GSM.Core.Source.Device
                     //check Device Index Selected correctly
                     if (result != FUNC_RESULT.SUCCESS) { this._stateManager.USBNotSelected(); return result; }
                     //check new Device Number is not equal prior Device Number
-                    if (DeviceNumber == deviceNumber) { this._stateManager.USBSelectedByIndex(); return result; }
+                    if (DeviceNumber == deviceNumber)
+                    {
+                        this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, deviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);
+                        this._stateManager.USBSelectedByIndex();
+                        return result;
+                    }
                     //Set new Device Number
                     result = (result == FUNC_RESULT.SUCCESS) ? this.DeviceNumberSetExecute(DeviceNumber, (int)OPERATION_DELAY_MS.SHORT) : result;
                     //Set new Device Number check
@@ -456,7 +465,7 @@ namespace GSM.Core.Source.Device
                 finally { this._logger.FuncEnd(result, new { DeviceNumber }); }
             }
 
-            //Device Index Unselect
+            // ================== Device Unselection ==================
             internal FUNC_RESULT DeviceUnselect()
             {
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
