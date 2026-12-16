@@ -106,12 +106,12 @@ namespace GSM.Core.Source.Device
                 if (result)
                 {
                     this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, this._dllWrapper, this._errorTracer);
+                    this._stateManager = new StateManager(this._runtime.State.Device);
+                    this._execution = new Execution(this._runtime.Execution, this._runtime.State.Device, this._configuration.Execution);
                     this._buffer = new Buffer(this._logger, this._errorManager, this._dllWrapper, this._configuration.Buffer);
-                    this._usbInterface = new USBInterface(this._logger, this._errorManager, this._dllWrapper, this._runtime.Properties.USBInterface, this._configuration);
+                    this._usbInterface = new USBInterface(this._logger, this._errorManager, this._dllWrapper, this._stateManager, this._runtime.Properties.USBInterface, this._configuration);
                     this._properties = new Properties(this._logger, this._errorManager, this._dllWrapper, this._runtime.Properties, this._configuration);
                     this._maintenance = new Maintenance(this._logger, this._usbInterface, this._properties, this._runtime.Properties);
-                    this._stateManager = new StateManager();
-                    this._execution = new Execution(this._runtime.Execution, this._runtime.State.Device, this._configuration.Execution);
                     this._communicationConfiguration = new CommunicationConfiguration(this._logger, this._dllWrapper, this._errorManager, this._configuration.Communication);
                     this._smsSend = new SMSSend(this._logger, this._dllWrapper, this._errorManager, this._communicationConfiguration, this._configuration.SMS, this._runtime.Properties.Network);
                     this._aTCommandBasic = new ATCommandBasic(this._logger, this._dllWrapper, this._errorManager, this._runtime.State.ATCommand, this._configuration.ATCommandBasic);

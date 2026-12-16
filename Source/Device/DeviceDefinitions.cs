@@ -67,6 +67,13 @@ namespace GSM.Core.Source.Device
             BASIC_LEVEL,
             SINGLE_DEVICE
         }
+        internal enum USB_SELECTION_STATE
+        {
+            UNKNOWN = 0,
+            SELECTED_BY_INDEX = 1,
+            SELECTED_BY_DEVICE_NUMBER = 2,
+            NOT_SELECTED = 3
+        }
         //-----------------Incomplete
         /// <summary>
         /// Represents the result of a Device refresh operation.

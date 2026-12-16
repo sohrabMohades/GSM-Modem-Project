@@ -41,10 +41,11 @@ namespace GSM.Core.Source.Device
             private readonly Logger _logger;
             private readonly ManshoorGsmDllWrapper _dllWrapper;
             private readonly ErrorManager _errorManager;
+            private readonly StateManager _stateManager;
             private readonly RuntimePropertiesUSBInterface _runtimeProperties;
             private readonly DeviceConfiguration _deviceConfiguration;
-            internal USBInterface(Logger logger, ErrorManager errorManager, ManshoorGsmDllWrapper dllWrapper, RuntimePropertiesUSBInterface usbInterface, DeviceConfiguration deviceConfiguration)
-            { this._dllWrapper = dllWrapper; this._logger = logger; this._errorManager = errorManager; this._runtimeProperties = usbInterface; this._deviceConfiguration = deviceConfiguration; }
+            internal USBInterface(Logger logger, ErrorManager errorManager, ManshoorGsmDllWrapper dllWrapper, StateManager stateManager, RuntimePropertiesUSBInterface usbInterface, DeviceConfiguration deviceConfiguration)
+            { this._dllWrapper = dllWrapper; this._logger = logger; this._errorManager = errorManager; this._stateManager = stateManager; this._runtimeProperties = usbInterface; this._deviceConfiguration = deviceConfiguration; }
 
             /// <summary>
             /// Gets the number of connected GSM devices.
@@ -402,8 +403,9 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.DeviceNumberSet), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.SelectByIndexExecute(this._runtimeProperties.DeviceIndex, (int)OPERATION_DELAY_MS.AFTER_DEVICE_NUM_CHANGE);
+                    result = this.SelectByIndexExecute(this._runtimeProperties.DeviceIndex, (int)OPERATION_DELAY_MS.SHORT);
                     result = (result == FUNC_RESULT.SUCCESS) ? this.DeviceNumberSetExecute(DeviceNumber, (int)OPERATION_DELAY_MS.SHORT) : result;
+                    result = (result == FUNC_RESULT.SUCCESS) ? this.SelectByIndexExecute(this._runtimeProperties.DeviceIndex, (int)OPERATION_DELAY_MS.AFTER_DEVICE_NUM_CHANGE) : result;
                     result = (result == FUNC_RESULT.SUCCESS && DeviceNumberCheck) ? this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber) : result;
                     result = (result == FUNC_RESULT.SUCCESS && DeviceNumberCheck && DeviceNumber != deviceNumber) ? FUNC_RESULT.MAJOR_ERROR : result;
                     this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, DeviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);

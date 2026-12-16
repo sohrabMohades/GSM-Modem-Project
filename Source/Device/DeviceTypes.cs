@@ -345,6 +345,7 @@ namespace GSM.Core.Source.Device
         {
             public STATUS Status = STATUS.INVALID;
             public int Busy = 0;
+            public USB_SELECTION_STATE USBSelection = USB_SELECTION_STATE.UNKNOWN;
         }
         internal sealed class RuntimeStateGSM
         {
