@@ -407,9 +407,13 @@ namespace GSM.Core.Source.Device
                     this._logger.FuncStart(nameof(this.DeviceNumberSet), FUNC_TYPE.UNCLASSIFIED);
                     result = this.SelectByIndexExecute(this._runtimeProperties.DeviceIndex, (int)OPERATION_DELAY_MS.SHORT);
                     result = (result == FUNC_RESULT.SUCCESS) ? this.DeviceNumberSetExecute(DeviceNumber, (int)OPERATION_DELAY_MS.SHORT) : result;
-                    result = (result == FUNC_RESULT.SUCCESS) ? this.SelectByIndexExecute(this._runtimeProperties.DeviceIndex, (int)OPERATION_DELAY_MS.AFTER_DEVICE_NUM_CHANGE) : result;
-                    result = (result == FUNC_RESULT.SUCCESS && DeviceNumberCheck) ? this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber) : result;
-                    result = (result == FUNC_RESULT.SUCCESS && DeviceNumberCheck && DeviceNumber != deviceNumber) ? FUNC_RESULT.MAJOR_ERROR : result;
+                    if (DeviceNumberCheck)
+                    {
+                        result = (result == FUNC_RESULT.SUCCESS) ? this.SelectByIndexExecute(this._runtimeProperties.DeviceIndex, (int)OPERATION_DELAY_MS.AFTER_DEVICE_NUM_CHANGE) : result;
+                        result = (result == FUNC_RESULT.SUCCESS) ? this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber) : result;
+                        result = (result == FUNC_RESULT.SUCCESS && DeviceNumber != deviceNumber) ? FUNC_RESULT.MAJOR_ERROR : result;
+                        if (result == FUNC_RESULT.SUCCESS && DeviceNumberCheck) this._stateManager.USBSelectedByIndex(); else this._stateManager.USBNotSelected();
+                    }
                     this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, DeviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);
                     return result;
                 }
@@ -461,6 +465,7 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.DeviceUnselect), FUNC_TYPE.UNCLASSIFIED);
+                    this._stateManager.USBNotSelected();
                     return result = this.SelectByIndex(DEVICE_INDEX_UNSELECT, CheckDeviceNumber: false, InternalValueSet: false);
                 }
                 finally { this._logger.FuncEnd(result, new { this._runtimeProperties.DeviceIndex }); }
