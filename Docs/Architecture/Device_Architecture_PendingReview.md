@@ -371,3 +371,23 @@ Output Check
 Set Output Values
     ↓
 Return Result
+
+====================================================================
+USB Selection — Vendor DLL API Limitation
+====================================================================
+
+Confirmed technical note:
+    The vendor DLL functions SelectByIndex and SelectByDeviceNumber
+    have a void return type.
+
+Consequence:
+    Calling either function directly does not provide confirmation
+    that the requested device was actually selected. It only allows
+    the caller to detect a DLL-level error, if one is reported through
+    the wrapper's error mechanism.
+
+    Therefore, successful execution of either Select function must
+    not be treated as proof of successful device selection. Selection
+    must be verified through a separate observable result, currently
+    by reading DeviceNumber and checking the returned value.
+
