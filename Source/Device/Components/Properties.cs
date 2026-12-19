@@ -65,7 +65,7 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMPowerGet), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.GSMPowerGetExecute(!this._deviceConfiguration.Buffer.BufferCheck ? (int)TRY_COUNT.POWER : (int)TRY_COUNT.BUFFER_CHECK, (int)OPERATION_DELAY_MS.SHORT, ref Result);
+                    result = this.GSMPowerGetExecute((int)TRY_COUNT.POWER, (int)OPERATION_DELAY_MS.SHORT, ref Result);
                     Result = Helper.SetValue(result, Result, GSM_POWER_STATUS.OFF);
                     this._runtimeProperties.Hardware.GsmPower = Helper.SetInternalValue(result, InternalValueSet, Result, GSM_POWER_STATUS.OFF, this._runtimeProperties.Hardware.GsmPower);
                     return result;
@@ -102,16 +102,6 @@ namespace GSM.Core.Source.Device
                 }
                 finally { this._logger.FuncEnd(result, new { PowerONDoubleCheck = this._deviceConfiguration.Execution.PowerONDoubleCheck, ExecuteResult1 = funcResult1, ExecutePower1 = ResultPower, ExecuteResult2 = funcResult2, ExecutePower2 = resultPower }); }
             }
-            //---------------------------------------------------------------
-            //Old code -> need reflection
-            //---------------------------------------------------------------
-            private FUNC_RESULT GSMPowerGetExecuteBufferCheck(int loopCount, int Delay, ref GSM_POWER_STATUS ResultPower)
-            {
-                return FUNC_RESULT.FAIL;
-            }
-            //---------------------------------------------------------------
-            //End : Old code -> need reflection
-            //---------------------------------------------------------------
             private FUNC_RESULT GSMPowerGetBase(ref GSM_POWER_STATUS ResultPower)
             {
                 bool result = false;
@@ -151,11 +141,6 @@ namespace GSM.Core.Source.Device
             /// <param name="PowerSet">
             /// The requested power state. True turns the modem on; false turns it off.
             /// </param>
-            /// <param name="PowerCheck">
-            /// Determines whether the modem power state is verified after the operation.
-            /// When enabled, verification is performed through GSMPowerGet,
-            /// except when BufferCheck is enabled in the current configuration.
-            /// </param>
             /// <param name="InternalValueSet">
             /// Determines whether Runtime.Properties.Hardware.GsmPower is updated.
             /// When true, the Runtime property is updated according to the operation result.
@@ -171,11 +156,12 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMPowerSet), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.GSMPowerSetExecute(PowerSet, (int)TRY_COUNT.BUFFER_CHECK, (int)OPERATION_DELAY_MS.SHORT);
+                    result = this.GSMPowerSetExecute(PowerSet, (int)OPERATION_DELAY_MS.SHORT);
                     GSM_POWER_STATUS resultBool = Helper.PowerType(result, PowerSet);
-                    if (result == FUNC_RESULT.SUCCESS && PowerCheck && !this._deviceConfiguration.Buffer.BufferCheck)
+                    if (result == FUNC_RESULT.SUCCESS && PowerCheck)
                     {
                         if (PowerSet) Thread.Sleep((int)OPERATION_DELAY_MS.AFTER_DEVICE_POWER_ON);
+                        else Thread.Sleep((int)OPERATION_DELAY_MS.SHORT);
                         result = this.GSMPowerGetExecute((int)TRY_COUNT.POWER, (int)OPERATION_DELAY_MS.SHORT, ref resultBool);
                     }
                     this._runtimeProperties.Hardware.GsmPower = Helper.SetInternalValue(result, InternalValueSet, resultBool, GSM_POWER_STATUS.OFF, this._runtimeProperties.Hardware.GsmPower);
@@ -183,7 +169,7 @@ namespace GSM.Core.Source.Device
                 }
                 finally { this._logger.FuncEnd(result, new { Power = PowerSet }); }
             }
-            private FUNC_RESULT GSMPowerSetExecute(bool Power, int loopCount, int Delay)
+            private FUNC_RESULT GSMPowerSetExecute(bool Power, int Delay)
             {
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
@@ -586,7 +572,7 @@ namespace GSM.Core.Source.Device
                     this._logger.FuncStart(nameof(this.HardwareModelBaseDll), FUNC_TYPE.UNCLASSIFIED);
                     if (this._dllWrapper.DeviceInfo(out HardwareModel)) return result = FUNC_RESULT.SUCCESS;
                     if (this._errorManager.DllWrapperHasError(FUNC_RESULT.SUCCESS) == FUNC_RESULT.MAJOR_ERROR) return result = FUNC_RESULT.MAJOR_ERROR;
-                    this._errorManager.ErrorSet(ERROR_CODE.HARDWARE_MODEL, "Hardware Moedel = " + HardwareModel); return result = FUNC_RESULT.FAIL;
+                    this._errorManager.ErrorSet(ERROR_CODE.HARDWARE_MODEL, "Hardware Model = " + HardwareModel); return result = FUNC_RESULT.FAIL;
                 }
                 finally { this._logger.FuncEnd(result, new { HardwareModel = HardwareModel }); }
             }
@@ -1274,7 +1260,7 @@ namespace GSM.Core.Source.Device
                     {
                         string smsCenter = CommonDefinitions.STRING_INVALID;
                         result = this.SMSCenterGetExecute((int)TRY_COUNT.NETWORK_DATA, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref smsCenter);
-                        if (SMSCenter != smsCenter) result = FUNC_RESULT.MAJOR_ERROR;
+                        result = (result == FUNC_RESULT.SUCCESS && SMSCenter != smsCenter) ? FUNC_RESULT.FAIL : result;
                     }
                     this._runtimeProperties.Network.SMSCenter = Helper.SetInternalValue(result, InternalValueSet, SMSCenter, CommonDefinitions.STRING_INVALID, this._runtimeProperties.Network.SMSCenter);
                     return result;

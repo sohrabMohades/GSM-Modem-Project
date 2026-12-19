@@ -301,7 +301,7 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.DeviceNumberGet), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.DeviceNumberGetExecute(!this._deviceConfiguration.Buffer.BufferCheck ? (int)TRY_COUNT.NORMAL : (int)TRY_COUNT.BUFFER_CHECK, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref DeviceNumber);
+                    result = this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref DeviceNumber);
                     DeviceNumber = Helper.SetValue(result, DeviceNumber, CommonDefinitions.NUMBER_INVALID);
                     this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, DeviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);
                     return result;
@@ -314,11 +314,9 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.DeviceNumberGetExecute), FUNC_TYPE.UNCLASSIFIED);
-                    return result = (this._deviceConfiguration.Buffer.BufferCheck) ?
-                        this.DeviceNumberGetExecuteBufferCheck(loopCount, Delay, ref DeviceNumber) :
-                        this.DeviceNumberGetExecuteNormal(loopCount, Delay, ref DeviceNumber);
+                    return result = this.DeviceNumberGetExecuteNormal(loopCount, Delay, ref DeviceNumber);
                 }
-                finally { this._logger.FuncEnd(result, new { DeviceNumber, this._deviceConfiguration.Buffer.BufferCheck }); }
+                finally { this._logger.FuncEnd(result, new { DeviceNumber }); }
             }
             private FUNC_RESULT DeviceNumberGetExecuteNormal(int loopCount, int Delay, ref int DeviceNumber)
             {
@@ -338,11 +336,6 @@ namespace GSM.Core.Source.Device
                     return result = Helper.ExecuteReturn(this._deviceConfiguration.Execution.EnableDoubleReadValidation, result1, result2, ref DeviceNumber, deviceNumber, CommonDefinitions.NUMBER_INVALID);
                 }
                 finally { this._logger.FuncEnd(result, new { DeviceNumber }); }
-            }
-            //--------------------------InComplete----------------------------------
-            private FUNC_RESULT DeviceNumberGetExecuteBufferCheck(int loopCount, int Delay, ref int DeviceNumber)
-            {
-                return FUNC_RESULT.FAIL;
             }
             private FUNC_RESULT DeviceNumberGetBase(ref int DeviceNumber)
             {

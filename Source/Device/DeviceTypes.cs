@@ -615,7 +615,7 @@ namespace GSM.Core.Source.Device
         }
         internal sealed class ConfigurationBuffer
         {
-            public bool BufferCheck = true;
+            public bool BufferCheck = false;
             public int TimeoutMaxMsBuffer = (int)BUFFER_TIME_OUT_MS.TIMEOUT_MAX_MS;
             public bool BufferAutoUpdate = true;
         }
