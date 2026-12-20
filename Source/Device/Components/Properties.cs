@@ -43,6 +43,14 @@ namespace GSM.Core.Source.Device
             /// - Result: Initialized to GSM_POWER_STATUS.UNKNOWN.
             /// - InternalValueSet: true. Updates Runtime.Properties.Hardware.GsmPower
             ///   with the retrieved value. On failure, the Runtime value is set to GSM_POWER_STATUS.OFF.
+            /// The vendor DLL power query returns only a Boolean result.
+            /// A true result is treated as SUCCESS with power state ON,
+            /// while a false result is treated as FAIL with power state OFF.
+            ///
+            /// The current DLL interface does not provide enough information
+            /// to reliably distinguish a confirmed OFF state from an unsuccessful
+            /// power query. This limitation will be addressed through Buffer
+            /// analysis after its implementation is completed.
             /// </remarks>
             internal FUNC_RESULT GSMPowerGet() { GSM_POWER_STATUS result = GSM_POWER_STATUS.UNKNOWN; return this.GSMPowerGet(ref result, InternalValueSet: true); }
             /// <summary>
@@ -66,7 +74,6 @@ namespace GSM.Core.Source.Device
                 {
                     this._logger.FuncStart(nameof(this.GSMPowerGet), FUNC_TYPE.UNCLASSIFIED);
                     result = this.GSMPowerGetExecute((int)TRY_COUNT.POWER, (int)OPERATION_DELAY_MS.SHORT, ref Result);
-                    //result = this.GSMPowerGetExecute(!this._deviceConfiguration.Buffer.BufferCheck ? (int)TRY_COUNT.POWER : (int)TRY_COUNT.BUFFER_CHECK, (int)OPERATION_DELAY_MS.SHORT, ref Result);
                     Result = Helper.SetValue(result, Result, GSM_POWER_STATUS.OFF);
                     this._runtimeProperties.Hardware.GsmPower = Helper.SetInternalValue(result, InternalValueSet, Result, GSM_POWER_STATUS.OFF, this._runtimeProperties.Hardware.GsmPower);
                     return result;
@@ -103,16 +110,6 @@ namespace GSM.Core.Source.Device
                 }
                 finally { this._logger.FuncEnd(result, new { PowerONDoubleCheck = this._deviceConfiguration.Execution.PowerONDoubleCheck, ExecuteResult1 = funcResult1, ExecutePower1 = ResultPower, ExecuteResult2 = funcResult2, ExecutePower2 = resultPower }); }
             }
-            //---------------------------------------------------------------
-            //Old code -> need reflection
-            //---------------------------------------------------------------
-            private FUNC_RESULT GSMPowerGetExecuteBufferCheck(int loopCount, int Delay, ref GSM_POWER_STATUS ResultPower)
-            {
-                return FUNC_RESULT.FAIL;
-            }
-            //---------------------------------------------------------------
-            //End : Old code -> need reflection
-            //---------------------------------------------------------------
             private FUNC_RESULT GSMPowerGetBase(ref GSM_POWER_STATUS ResultPower)
             {
                 bool result = false;
@@ -166,18 +163,31 @@ namespace GSM.Core.Source.Device
             /// SUCCESS if the requested operation and any enabled verification succeed;
             /// otherwise, the corresponding failure result.
             /// </returns>
+            /// /// <remarks>
+            /// The vendor DLL power functions return only a Boolean result.
+            /// A true result is treated as SUCCESS and a false result as FAIL.
+            /// Therefore, the current implementation cannot reliably distinguish
+            /// between a confirmed power state and an unsuccessful power operation.
+            ///
+            /// Power-state verification and the distinction between ON, OFF and FAIL
+            /// require Buffer analysis. The current PowerCheck implementation is
+            /// therefore limited by the vendor DLL interface and will be revisited
+            /// after Buffer implementation is completed.
+            /// </remarks>
             internal FUNC_RESULT GSMPowerSet(bool PowerSet = true, bool PowerCheck = true, bool InternalValueSet = true)
             {
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
+                FUNC_RESULT result1 = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMPowerSet), FUNC_TYPE.UNCLASSIFIED);
                     result = this.GSMPowerSetExecute(PowerSet, (int)OPERATION_DELAY_MS.SHORT);
                     GSM_POWER_STATUS resultBool = Helper.PowerType(result, PowerSet);
-                    if (result == FUNC_RESULT.SUCCESS && PowerCheck && !this._deviceConfiguration.Buffer.BufferCheck)
+                    if (result == FUNC_RESULT.SUCCESS && PowerCheck)
                     {
                         if (PowerSet) Thread.Sleep((int)OPERATION_DELAY_MS.AFTER_DEVICE_POWER_ON);
-                        result = this.GSMPowerGetExecute((int)TRY_COUNT.POWER, (int)OPERATION_DELAY_MS.SHORT, ref resultBool);
+                        result1 = this.GSMPowerGetExecute((int)TRY_COUNT.POWER, (int)OPERATION_DELAY_MS.SHORT, ref resultBool);
+                        result = (result1 == FUNC_RESULT.FAIL && !PowerSet) ? FUNC_RESULT.SUCCESS : result1;
                     }
                     this._runtimeProperties.Hardware.GsmPower = Helper.SetInternalValue(result, InternalValueSet, resultBool, GSM_POWER_STATUS.OFF, this._runtimeProperties.Hardware.GsmPower);
                     return result;
@@ -633,6 +643,16 @@ namespace GSM.Core.Source.Device
                 }
                 finally { this._logger.FuncEnd(result, new { GSMDateTime = GSMDateTime }); }
             }
+            /// <summary>
+            /// Performs one or more attempts to retrieve the GSM date and time.
+            /// </summary>
+            /// <remarks>
+            /// When DoubleReadValidation is enabled, two successful read operations
+            /// are required. The returned date and time values are not compared,
+            /// because the modem clock may advance between the two reads.
+            /// This validation only confirms that both read operations completed
+            /// successfully; it does not validate the consistency of their values.
+            /// </remarks>
             private FUNC_RESULT GSMDateTimeGetExecute(int loopCount, int Delay, ref string DateTime)
             {
                 FUNC_RESULT funcResult1 = FUNC_RESULT.UNKNOWN, funcResult2 = FUNC_RESULT.UNKNOWN;
@@ -704,6 +724,14 @@ namespace GSM.Core.Source.Device
             /// SUCCESS if the date and time are set successfully and any enabled verification succeeds;
             /// otherwise, the corresponding failure result.
             /// </returns>
+            /// /// <remarks>
+            /// When CheckDateTime is enabled, the modem date and time is read back
+            /// after the set operation to verify that the modem responds successfully.
+            /// The returned value is not directly compared with the requested value,
+            /// because the modem clock may advance between setting and reading.
+            /// Therefore, this check confirms successful read-back, but does not
+            /// guarantee that the requested date and time was applied exactly.
+            /// </remarks>
             internal FUNC_RESULT GSMDateTimeSet(int GSM_Year, int GSM_Month, int GSM_Day, int GSM_Hour, int GSM_Minute, int GSM_Second, bool CheckDateTime = true, bool InternalValueSet = true)
             {
                 string dateTime = CommonDefinitions.STRING_INVALID;
@@ -744,6 +772,12 @@ namespace GSM.Core.Source.Device
                 }
                 finally { this._logger.FuncEnd(result, new { Year = GSM_Year, Month = GSM_Month, Day = GSM_Day, Hour = GSM_Hour, Minute = GSM_Minute, Second = GSM_Second }); }
             }
+            // TODO (Future Version):
+            // Extend date validation to verify the actual number of days in each month,
+            // including leap-year rules.
+            // The current validation checks only the numeric ranges of date and time
+            // components. Calendar-level validation is intentionally deferred
+            // because it is not currently a priority.
             private FUNC_RESULT GSMDateTimeSetBaseInputCheck(int GSM_Year, int GSM_Month, int GSM_Day, int GSM_Hour, int GSM_Minute, int GSM_Second)
             {
                 if (DateTimeCheck(GSM_Year, GSM_Month, GSM_Day, GSM_Hour, GSM_Minute, GSM_Second)) return FUNC_RESULT.SUCCESS;
@@ -1266,6 +1300,7 @@ namespace GSM.Core.Source.Device
             /// </returns>
             internal FUNC_RESULT SMSCenterSet(string SMSCenter, bool SMSCenterCheck = true, bool InternalValueSet = true)
             {
+                string smsCenter = CommonDefinitions.STRING_INVALID;
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
@@ -1273,9 +1308,8 @@ namespace GSM.Core.Source.Device
                     result = this.SMSCenterSetExecute(SMSCenter, (int)OPERATION_DELAY_MS.NORMAL_SHORT);
                     if (result == FUNC_RESULT.SUCCESS && SMSCenterCheck)
                     {
-                        string smsCenter = CommonDefinitions.STRING_INVALID;
                         result = this.SMSCenterGetExecute((int)TRY_COUNT.NETWORK_DATA, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref smsCenter);
-                        result = (result == FUNC_RESULT.SUCCESS && SMSCenter != smsCenter) ? FUNC_RESULT.MAJOR_ERROR : result;
+                        result = (result == FUNC_RESULT.SUCCESS && SMSCenter != smsCenter) ? FUNC_RESULT.FAIL : result;
                     }
                     this._runtimeProperties.Network.SMSCenter = Helper.SetInternalValue(result, InternalValueSet, SMSCenter, CommonDefinitions.STRING_INVALID, this._runtimeProperties.Network.SMSCenter);
                     return result;
