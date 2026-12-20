@@ -161,107 +161,45 @@ namespace GSM.Core.Source.Device
             /// </returns>
             private FUNC_RESULT DeviceRefreshHelper(bool ErrorStop = true, bool InternalValueSet = true)
             {
-                int deviceNumber = CommonDefinitions.NUMBER_INVALID;
-                GSM_POWER_STATUS gsmPowerStatus = GSM_POWER_STATUS.UNKNOWN;
-                GSM_CONNECTION_STATUS gsmConnectionStatus = GSM_CONNECTION_STATUS.UNKNOWN;
-                CommonDefinitions.SIM_STATUS simStatus = CommonDefinitions.SIM_STATUS.UNKNOWN;
-                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
-                REFRESH_RESULT refreshResult = REFRESH_RESULT.SUCCEED;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN, result1 = FUNC_RESULT.UNKNOWN;
                 //Device Selection check
                 result = this._usbInterface.SelectByDeviceNumber(this._runtimeProperties.USBInterface.DeviceNumber, CheckDeviceNumber: true, InternalValueSet: false);
-                if (result != FUNC_RESULT.SUCCESS) { this._stateManager.USBNotSelected(); return result; }
-                if (deviceNumber != this._runtimeProperties.USBInterface.DeviceNumber) { this._stateManager.USBSelectedByDeviceNumber(); return FUNC_RESULT.MAJOR_ERROR; }
+                if (result != FUNC_RESULT.SUCCESS) return result;
                 //Reset internal value
                 this.RuntimePropertiesReset();
-                //Hardware Check
-                //Power ON Check
-                result = this._properties.GSMPowerGet(ref gsmPowerStatus, InternalValueSet: InternalValueSet);
-                if (result != FUNC_RESULT.SUCCESS && gsmPowerStatus == GSM_POWER_STATUS.STARTUP) ;// ****** need decision for wait and check power again ******
-                refreshResult = DeviceRefreshCheck(result, refreshResult, REFRESH_RESULT.NEED_POWER_ON);
-                if ((result == FUNC_RESULT.FAIL && ErrorStop) || result == FUNC_RESULT.MAJOR_ERROR) return refreshResult;
-                //Connection Test
-                result = this._properties.GSMConnectionTest(ref gsmConnectionStatus, InternalValueSet: InternalValueSet);
-                refreshResult = DeviceRefreshCheck(result, refreshResult, REFRESH_RESULT.MAYBE_POWER_ON_SOLVE);
-                if ((result == FUNC_RESULT.FAIL && ErrorStop) || result == FUNC_RESULT.MAJOR_ERROR) return refreshResult;
-                //IMEI
-                result = this._properties.IMEI();
-                refreshResult = DeviceRefreshCheck(result, refreshResult, REFRESH_RESULT.MAYBE_POWER_ON_SOLVE);
-                if ((result == FUNC_RESULT.FAIL && ErrorStop) || result == FUNC_RESULT.MAJOR_ERROR) return refreshResult;
-                //Software Version
-                result = this._properties.SoftwareVersion();
-                refreshResult = DeviceRefreshCheck(result, refreshResult);
-                //Hardware Model
-                result = this._properties.HardwareModel();
-                refreshResult = DeviceRefreshCheck(result, refreshResult);
-                //SIM ID
-                result = this._properties.SimID();
-                refreshResult = DeviceRefreshCheck(result, refreshResult, REFRESH_RESULT.MAYBE_POWER_ON_SOLVE);
-                if ((result == FUNC_RESULT.FAIL && ErrorStop) || result == FUNC_RESULT.MAJOR_ERROR) return refreshResult;
-                //SIM Status
-                result = this._properties.SimStatus(ref simStatus, InternalValueSet: InternalValueSet);
-                refreshResult = DeviceRefreshCheck(result, refreshResult, simStatus == CommonDefinitions.SIM_STATUS.PIN_PUK_ERROR ? REFRESH_RESULT.SIM_NOT_READY : REFRESH_RESULT.MAYBE_POWER_ON_SOLVE);
-                if ((result == FUNC_RESULT.FAIL && ErrorStop) || result == FUNC_RESULT.MAJOR_ERROR) return refreshResult;
-                //National Mobile ID
-                result = this._properties.NationalMobileID();
-                refreshResult = DeviceRefreshCheck(result, refreshResult);
-                //Signal
-                result = this._properties.Signal();
-                refreshResult = DeviceRefreshCheck(result, refreshResult, REFRESH_RESULT.MAYBE_POWER_ON_SOLVE);
-                if ((result == FUNC_RESULT.FAIL && ErrorStop) || result == FUNC_RESULT.MAJOR_ERROR) return refreshResult;
-                //Network Name
-                result = this._properties.NetworkNameGet();
-                refreshResult = DeviceRefreshCheck(result, refreshResult, REFRESH_RESULT.MAYBE_POWER_ON_SOLVE);
-                if ((result == FUNC_RESULT.FAIL && ErrorStop) || result == FUNC_RESULT.MAJOR_ERROR) return refreshResult;
-                //SMS Center
-                result = this._properties.SMSCenterGet();
-                refreshResult = DeviceRefreshCheck(result, refreshResult);
-                //GSM DateTime Get -> GSMDateTime NOT important so NOT allow change Refresh Result, only update
-                result = this._properties.GSMDateTimeGet();
-                return refreshResult;
+                //Connection Check
+                result = this._properties.GSMPowerGet();
+                if ((result == FUNC_RESULT.FAIL && ErrorStop) || result == FUNC_RESULT.MAJOR_ERROR) return result;
+                result1 = this._properties.GSMConnectionTest();
+                if ((result1 == FUNC_RESULT.FAIL && ErrorStop) || result1 == FUNC_RESULT.MAJOR_ERROR) return result = result1;
+                result = (result1 != FUNC_RESULT.SUCCESS) ? result1 : result;
+                //Hardware
+                result1 = this._properties.IMEI();
+                if ((result1 == FUNC_RESULT.FAIL && ErrorStop) || result1 == FUNC_RESULT.MAJOR_ERROR) return result = result1;
+                result = (result1 != FUNC_RESULT.SUCCESS) ? result1 : result;
+                result1 = this._properties.SoftwareVersion();
+                result1 = this._properties.HardwareModel();
+                result1 = this._properties.GSMDateTimeGet();
+                //SIM
+                result1 = this._properties.SimID();
+                if ((result1 == FUNC_RESULT.FAIL && ErrorStop) || result1 == FUNC_RESULT.MAJOR_ERROR) return result = result1;
+                result = (result1 != FUNC_RESULT.SUCCESS) ? result1 : result;
+                result1 = this._properties.SimStatus();
+                if ((result1 == FUNC_RESULT.FAIL && ErrorStop) || result1 == FUNC_RESULT.MAJOR_ERROR) return result = result1;
+                result = (result1 != FUNC_RESULT.SUCCESS) ? result1 : result;
+                result1 = this._properties.NationalMobileID();
+                if ((result1 == FUNC_RESULT.FAIL && ErrorStop) || result1 == FUNC_RESULT.MAJOR_ERROR) return result = result1;
+                result = (result1 != FUNC_RESULT.SUCCESS) ? result1 : result;
+                //Network
+                result1 = this._properties.Signal();
+                if ((result1 == FUNC_RESULT.FAIL && ErrorStop) || result1 == FUNC_RESULT.MAJOR_ERROR) return result = result1;
+                result = (result1 != FUNC_RESULT.SUCCESS) ? result1 : result;
+                result1 = this._properties.NetworkNameGet();
+                if ((result1 == FUNC_RESULT.FAIL && ErrorStop) || result1 == FUNC_RESULT.MAJOR_ERROR) return result = result1;
+                result = (result1 != FUNC_RESULT.SUCCESS) ? result1 : result;
+                result1 = this._properties.SMSCenterGet();
+                return result;
             }
-            /// <summary>
-            /// Updates the refresh result when an operation fails.
-            /// </summary>
-            /// <param name="Result">
-            /// The result of the operation being evaluated.
-            /// </param>
-            /// <param name="RefreshResult">
-            /// The current accumulated refresh result.
-            /// </param>
-            /// <returns>
-            /// The current refresh result when the operation succeeds or an existing
-            /// refresh result already represents a detected problem; otherwise,
-            /// <see cref="REFRESH_RESULT.MINOR_ERROR"/>.
-            /// </returns>
-            private static REFRESH_RESULT DeviceRefreshCheck(FUNC_RESULT Result, REFRESH_RESULT RefreshResult)
-            {
-                //Note : bigger RefreshResult number say Problem is Major from less number, So NEVER Bigger number replace with Smaller number
-                if (Result == FUNC_RESULT.SUCCESS || (int)RefreshResult > (int)REFRESH_RESULT.MINOR_ERROR) return RefreshResult;
-                else return REFRESH_RESULT.MINOR_ERROR;
-            }
-            /// <summary>
-            /// Updates the refresh result using the severity of the detected condition.
-            /// </summary>
-            /// <param name="Result">
-            /// The result of the operation being evaluated.
-            /// </param>
-            /// <param name="RefreshResult">
-            /// The current accumulated refresh result.
-            /// </param>
-            /// <param name="RefreshResultNew">
-            /// The refresh result associated with the operation being evaluated.
-            /// </param>
-            /// <returns>
-            /// The current refresh result when the operation succeeds or the current
-            /// result has higher severity; otherwise, the new refresh result.
-            /// </returns>
-            private static REFRESH_RESULT DeviceRefreshCheck(FUNC_RESULT Result, REFRESH_RESULT RefreshResult, REFRESH_RESULT RefreshResultNew)
-            {
-                //Note : bigger RefreshResult number say Problem is Major from less number, So NEVER Bigger number replace with Smaller number
-                if (Result == FUNC_RESULT.SUCCESS || (int)RefreshResult > (int)RefreshResultNew) return RefreshResult;
-                else return RefreshResultNew;
-            }
-
             /// <summary>
             /// Resets runtime properties that are retrieved during device identification
             /// and refresh operations.

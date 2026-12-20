@@ -76,7 +76,7 @@ namespace GSM.Core.Source.Device
             INDEX = 1,                              // The modem was successfully selected using its DeviceIndex.
             DEVICE_NUMBER = 2,                      // The modem was successfully selected using its DeviceNumber.
             NOT_SELECTED = 3,                       // The modem was previously selected, but is currently confirmed as not selected.
-            FAILED = 4                              // The selection operation failed, so the actual USB selection state is unknown.
+            FAILED = 4                              // The selection or unselection operation failed, so the actual USB selection state is unknown.
         }
         //-----------------Incomplete
         /// <summary>
