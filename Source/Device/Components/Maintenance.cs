@@ -159,7 +159,7 @@ namespace GSM.Core.Source.Device
             /// The refresh result representing the most significant condition detected
             /// during the workflow.
             /// </returns>
-            private FUNC_RESULT DeviceRefreshHelper(bool ErrorStop = true, bool InternalValueSet = true)
+            private FUNC_RESULT DeviceRefreshHelper(bool ErrorStop = true)
             {
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN, result1 = FUNC_RESULT.UNKNOWN;
                 //Device Selection check
