@@ -119,28 +119,14 @@ namespace GSM.Core.Source.Device
             /// </returns>
             internal FUNC_RESULT DeviceRefresh(bool PowerOnAllow = true)
             {
-                REFRESH_RESULT refreshResult = REFRESH_RESULT.UNKNOWN_ERROR;
-                refreshResult = this.DeviceRefreshHelper(ErrorStop: true, InternalValueSet: true);
-                if ((refreshResult == REFRESH_RESULT.NEED_POWER_ON || refreshResult == REFRESH_RESULT.MAYBE_POWER_ON_SOLVE) && PowerOnAllow)
-                    if (this._properties.GSMPowerSet(PowerSet: true, PowerCheck: true, InternalValueSet: true) == FUNC_RESULT.SUCCESS) refreshResult = this.DeviceRefreshHelper(true);
-                return this.DeviceRefreshResult(refreshResult);
-            }
-            /// <summary>
-            /// Converts the refresh workflow result into a function result.
-            /// </summary>
-            /// <param name="RefreshResult">
-            /// The final result produced by the refresh workflow.
-            /// </param>
-            /// <returns>
-            /// <see cref="FUNC_RESULT.SUCCESS"/> when the refresh succeeds;
-            /// <see cref="FUNC_RESULT.FAIL"/> when the device requires power-on or the SIM
-            /// is not ready; otherwise, <see cref="FUNC_RESULT.MAJOR_ERROR"/>.
-            /// </returns>
-            private FUNC_RESULT DeviceRefreshResult(REFRESH_RESULT RefreshResult)
-            {
-                if (RefreshResult == REFRESH_RESULT.SUCCEED) return FUNC_RESULT.SUCCESS;
-                else if (RefreshResult == REFRESH_RESULT.NEED_POWER_ON || RefreshResult == REFRESH_RESULT.SIM_NOT_READY) return FUNC_RESULT.FAIL;
-                else return FUNC_RESULT.MAJOR_ERROR;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
+                result = this.DeviceRefreshHelper(ErrorStop: true);
+                if (result == FUNC_RESULT.FAIL && PowerOnAllow && 
+                    (this._runtimeProperties.Hardware.GsmPower != GSM_POWER_STATUS.ON || this._runtimeProperties.Hardware.GsmConnectionTest != GSM_CONNECTION_STATUS.ON ||
+                    this._runtimeProperties.Hardware.IMEI == CommonDefinitions.STRING_INVALID || this._runtimeProperties.SIM.SIMID == CommonDefinitions.STRING_INVALID ||
+                    this._runtimeProperties.Network.ModemSignal == CommonDefinitions.NUMBER_INVALID || this._runtimeProperties.Network.NetworkName == CommonDefinitions.STRING_INVALID))
+                    if (this._properties.GSMPowerSet() == FUNC_RESULT.SUCCESS) result = this.DeviceRefreshHelper(ErrorStop: true);
+                return result;
             }
             /// <summary>
             /// Executes the device refresh workflow by verifying device selection,
@@ -214,16 +200,17 @@ namespace GSM.Core.Source.Device
                 this._runtimeProperties.Hardware.IMEI = CommonDefinitions.STRING_INVALID;
                 this._runtimeProperties.Hardware.GsmPower = GSM_POWER_STATUS.UNKNOWN;
                 this._runtimeProperties.Hardware.GsmConnectionTest = GSM_CONNECTION_STATUS.UNKNOWN;
-                this._runtimeProperties.SIM.SIMStatus = CommonDefinitions.SIM_STATUS.UNKNOWN;
-                this._runtimeProperties.SIM.MobileNumber = CommonDefinitions.STRING_INVALID;
-                this._runtimeProperties.SIM.SIMID = CommonDefinitions.STRING_INVALID;
-                this._runtimeProperties.Network.ModemSignal = CommonDefinitions.NUMBER_INVALID;
                 this._runtimeProperties.Hardware.SoftwareVersion = CommonDefinitions.STRING_INVALID;
                 this._runtimeProperties.Hardware.HardwareModel = CommonDefinitions.STRING_INVALID;
                 this._runtimeProperties.Hardware.GsmDateTime = CommonDefinitions.STRING_INVALID;
+                this._runtimeProperties.SIM.SIMStatus = CommonDefinitions.SIM_STATUS.UNKNOWN;
+                this._runtimeProperties.SIM.MobileNumber = CommonDefinitions.STRING_INVALID;
+                this._runtimeProperties.SIM.SIMID = CommonDefinitions.STRING_INVALID;
+                this._runtimeProperties.SIM.NationalMobileID = CommonDefinitions.STRING_INVALID;
+                this._runtimeProperties.SIM.RemainBalance = CommonDefinitions.NUMBER_INVALID;
+                this._runtimeProperties.Network.ModemSignal = CommonDefinitions.NUMBER_INVALID;
                 this._runtimeProperties.Network.SMSCenter = CommonDefinitions.STRING_INVALID;
                 this._runtimeProperties.Network.NetworkName = CommonDefinitions.STRING_INVALID;
-                this._runtimeProperties.SIM.NationalMobileID = CommonDefinitions.STRING_INVALID;
                 this._runtimeProperties.Inbox.TotalSpace = CommonDefinitions.NUMBER_INVALID;
                 this._runtimeProperties.Inbox.SMSNumber = CommonDefinitions.NUMBER_INVALID;
             }
