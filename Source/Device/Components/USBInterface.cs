@@ -164,8 +164,10 @@ namespace GSM.Core.Source.Device
                         result = this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber);
                         this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, deviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);
                     }
-                    if (result != FUNC_RESULT.SUCCESS || CheckDeviceNumber) this._stateManager.USBSelectedByIndex(result);
-                    else this._stateManager.USBSelectionNotCheck();
+                    if (DeviceIndex == DEVICE_INDEX_UNSELECT) this._stateManager.USBNotSelected(result);
+                    else
+                        if (result != FUNC_RESULT.SUCCESS || CheckDeviceNumber) this._stateManager.USBSelectedByIndex(result);
+                        else this._stateManager.USBSelectionNotCheck();
                     this._runtimeProperties.DeviceIndex = Helper.SetInternalValue(result, InternalValueSet, DeviceIndex, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceIndex);
                     return result;
                 }
@@ -459,7 +461,6 @@ namespace GSM.Core.Source.Device
                 {
                     this._logger.FuncStart(nameof(this.DeviceUnselect), FUNC_TYPE.UNCLASSIFIED);
                     result = this.SelectByIndex(DEVICE_INDEX_UNSELECT, CheckDeviceNumber: false, InternalValueSet: false);
-                    this._stateManager.USBNotSelected(result);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { this._runtimeProperties.DeviceIndex }); }
