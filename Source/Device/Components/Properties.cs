@@ -172,7 +172,7 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.GSMPowerSet), FUNC_TYPE.UNCLASSIFIED);
-                    result = this.GSMPowerSetExecute(PowerSet, (int)TRY_COUNT.BUFFER_CHECK, (int)OPERATION_DELAY_MS.SHORT);
+                    result = this.GSMPowerSetExecute(PowerSet, (int)OPERATION_DELAY_MS.SHORT);
                     GSM_POWER_STATUS resultBool = Helper.PowerType(result, PowerSet);
                     if (result == FUNC_RESULT.SUCCESS && PowerCheck && !this._deviceConfiguration.Buffer.BufferCheck)
                     {
@@ -184,7 +184,7 @@ namespace GSM.Core.Source.Device
                 }
                 finally { this._logger.FuncEnd(result, new { Power = PowerSet }); }
             }
-            private FUNC_RESULT GSMPowerSetExecute(bool Power, int loopCount, int Delay)
+            private FUNC_RESULT GSMPowerSetExecute(bool Power, int Delay)
             {
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
@@ -1275,7 +1275,7 @@ namespace GSM.Core.Source.Device
                     {
                         string smsCenter = CommonDefinitions.STRING_INVALID;
                         result = this.SMSCenterGetExecute((int)TRY_COUNT.NETWORK_DATA, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref smsCenter);
-                        if (SMSCenter != smsCenter) result = FUNC_RESULT.MAJOR_ERROR;
+                        result = (result == FUNC_RESULT.SUCCESS && SMSCenter != smsCenter) ? FUNC_RESULT.MAJOR_ERROR : result;
                     }
                     this._runtimeProperties.Network.SMSCenter = Helper.SetInternalValue(result, InternalValueSet, SMSCenter, CommonDefinitions.STRING_INVALID, this._runtimeProperties.Network.SMSCenter);
                     return result;
