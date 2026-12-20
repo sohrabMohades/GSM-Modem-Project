@@ -85,6 +85,8 @@ namespace GSM.Core.Source.Device
             this._logger = new Logger();
             this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, null, this._errorTracer);
             this._lifecycle = new Lifecycle(null, this._errorManager, this._logger, this._runtime.State.Device, this._deviceLifecycle);
+            this._stateManager = new StateManager(this._runtime.State.Device);
+            this._execution = new Execution(this._runtime.Execution, this._runtime.State.Device, this._configuration.Execution);
             try
             {
                 this._logger.FuncStart("Constructor", FUNC_TYPE.UNCLASSIFIED);
@@ -106,8 +108,6 @@ namespace GSM.Core.Source.Device
                 if (result)
                 {
                     this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, this._dllWrapper, this._errorTracer);
-                    this._stateManager = new StateManager(this._runtime.State.Device);
-                    this._execution = new Execution(this._runtime.Execution, this._runtime.State.Device, this._configuration.Execution);
                     this._buffer = new Buffer(this._logger, this._errorManager, this._dllWrapper, this._configuration.Buffer);
                     this._usbInterface = new USBInterface(this._logger, this._errorManager, this._dllWrapper, this._stateManager, this._runtime.Properties.USBInterface, this._configuration);
                     this._properties = new Properties(this._logger, this._errorManager, this._dllWrapper, this._runtime.Properties, this._configuration);
