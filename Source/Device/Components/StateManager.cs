@@ -22,23 +22,24 @@ namespace GSM.Core.Source.Device
             // ================== USB Selection State ==================
             #region USB Selection State
             /// <summary>
-            /// Updates the USB selection state after a successful selection by DeviceIndex.
+            /// Updates the USB selection state based on the result of selection by DeviceIndex.
             /// </summary>
             internal void USBSelectedByIndex(FUNC_RESULT Result) 
             { if (Result == FUNC_RESULT.SUCCESS) this.USBSelectionSet(USB_SELECTION_STATE.INDEX); else this.USBSelectionSet(USB_SELECTION_STATE.FAILED); }
             /// <summary>
-            /// Updates the USB selection state after a successful selection by DeviceNumber.
+            /// Updates the USB selection state based on the result of selection by DeviceNumber.
             /// </summary>
             internal void USBSelectedByDeviceNumber(FUNC_RESULT Result)
             { if (Result == FUNC_RESULT.SUCCESS) this.USBSelectionSet(USB_SELECTION_STATE.DEVICE_NUMBER); else this.USBSelectionSet(USB_SELECTION_STATE.FAILED); }
             /// <summary>
-            /// Updates the USB selection state after the modem is confirmed as not selected.
+            /// Updates the USB selection state based on the result of the unselection operation.
             /// </summary>
             internal void USBNotSelected(FUNC_RESULT Result)
             { 
                 if (Result == FUNC_RESULT.SUCCESS) this.USBSelectionSet(this._runtimeStateDevice.USBSelection == USB_SELECTION_STATE.UNKNOWN ? USB_SELECTION_STATE.UNKNOWN : USB_SELECTION_STATE.NOT_SELECTED);
                 else this.USBSelectionSet(USB_SELECTION_STATE.FAILED);
             }
+            internal void USBSelectionNotCheck() => this.USBSelectionSet(USB_SELECTION_STATE.UNKNOWN);
             /// <summary>
             /// Sets the current USB selection state.
             /// </summary>
