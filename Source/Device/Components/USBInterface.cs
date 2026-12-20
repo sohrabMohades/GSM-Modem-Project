@@ -162,7 +162,7 @@ namespace GSM.Core.Source.Device
                     if (result == FUNC_RESULT.SUCCESS && CheckDeviceNumber)
                     {
                         result = this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber);
-                        if (result == FUNC_RESULT.SUCCESS) this._stateManager.USBSelectedByIndex(); else this._stateManager.USBNotSelected();
+                        this._stateManager.USBSelectedByIndex(result);
                         this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, deviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);
                     }
                     //--------decision for internal Index set to invalid
@@ -236,7 +236,7 @@ namespace GSM.Core.Source.Device
                     if (CheckDeviceNumber)
                     {
                         result = (result == FUNC_RESULT.SUCCESS) ? this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber) : result;
-                        if (result == FUNC_RESULT.SUCCESS) this._stateManager.USBSelectedByDeviceNumber(); else this._stateManager.USBNotSelected();
+                        this._stateManager.USBSelectedByDeviceNumber(result);
                         result = (result == FUNC_RESULT.SUCCESS && (DeviceNumber != oldDeviceNumber && oldDeviceNumber != CommonDefinitions.NUMBER_INVALID || DeviceNumber != deviceNumber)) ? FUNC_RESULT.MAJOR_ERROR : result;
                         this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, DeviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);
                     }
@@ -389,23 +389,17 @@ namespace GSM.Core.Source.Device
                     //Device Number Get for check
                     result = (result == FUNC_RESULT.SUCCESS) ? this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber) : result;
                     this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, deviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);
-                    //check Device Index Selected correctly
-                    if (result != FUNC_RESULT.SUCCESS) { this._stateManager.USBNotSelected(); return result; }
-                    else this._stateManager.USBSelectedByIndex();
-                    //check new Device Number is not equal prior Device Number
+                    this._stateManager.USBSelectedByIndex(result);
+                    if (result != FUNC_RESULT.SUCCESS) return result;
                     if (DeviceNumber == deviceNumber) return result;
                     //Set new Device Number
                     result = (result == FUNC_RESULT.SUCCESS) ? this.DeviceNumberSetExecute(DeviceNumber, (int)OPERATION_DELAY_MS.SHORT) : result;
                     //Set new Device Number check
                     if (DeviceNumberCheck && result == FUNC_RESULT.SUCCESS)
                     {
-                        //Device Select by Index after long time, because after Device Number Set -> Hardware restart happen
                         result = this.SelectByIndexExecute(this._runtimeProperties.DeviceIndex, (int)OPERATION_DELAY_MS.AFTER_DEVICE_NUM_CHANGE);
-                        //Device Number Get for check
                         result = (result == FUNC_RESULT.SUCCESS) ? this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber) : result;
-                        //what is Device Select status ?
-                        if (result == FUNC_RESULT.SUCCESS) this._stateManager.USBSelectedByIndex(); else this._stateManager.USBNotSelected();
-                        //Device Number Get value is equal Device Number Set value ?
+                        this._stateManager.USBSelectedByIndex(result);
                         result = (result == FUNC_RESULT.SUCCESS && DeviceNumber != deviceNumber) ? FUNC_RESULT.MAJOR_ERROR : result;
                         this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, deviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);
                     }
@@ -462,7 +456,7 @@ namespace GSM.Core.Source.Device
                 {
                     this._logger.FuncStart(nameof(this.DeviceUnselect), FUNC_TYPE.UNCLASSIFIED);
                     result = this.SelectByIndex(DEVICE_INDEX_UNSELECT, CheckDeviceNumber: false, InternalValueSet: false);
-                    this._stateManager.USBNotSelected();
+                    this._stateManager.USBNotSelected(result);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { this._runtimeProperties.DeviceIndex }); }

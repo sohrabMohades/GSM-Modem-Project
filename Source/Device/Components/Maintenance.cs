@@ -16,6 +16,8 @@ namespace GSM.Core.Source.Device
         internal sealed partial class Maintenance
         {
             private readonly Logger _logger;
+            private readonly ErrorManager _errorManager;
+            private readonly StateManager _stateManager;
             private readonly USBInterface _usbInterface;
             private readonly Properties _properties;
             private readonly RuntimeProperties _runtimeProperties;
@@ -37,8 +39,8 @@ namespace GSM.Core.Source.Device
             /// The runtime properties instance used to access and reset the device's
             /// stored property values.
             /// </param>
-            internal Maintenance(Logger logger, USBInterface usbInterface, Properties properties, RuntimeProperties runtimeProperties)
-            { this._logger = logger; this._usbInterface = usbInterface; this._properties = properties; this._runtimeProperties = runtimeProperties; }
+            internal Maintenance(Logger logger, ErrorManager errorManager, StateManager stateManager, USBInterface usbInterface, Properties properties, RuntimeProperties runtimeProperties)
+            { this._logger = logger; this._errorManager = errorManager; this._stateManager = stateManager; this._usbInterface = usbInterface; this._properties = properties; this._runtimeProperties = runtimeProperties; }
 
             /// <summary>
             /// Identifies a device by its USB device index.
@@ -157,7 +159,7 @@ namespace GSM.Core.Source.Device
             /// The refresh result representing the most significant condition detected
             /// during the workflow.
             /// </returns>
-            private REFRESH_RESULT DeviceRefreshHelper(bool ErrorStop = true, bool InternalValueSet = true)
+            private FUNC_RESULT DeviceRefreshHelper(bool ErrorStop = true, bool InternalValueSet = true)
             {
                 int deviceNumber = CommonDefinitions.NUMBER_INVALID;
                 GSM_POWER_STATUS gsmPowerStatus = GSM_POWER_STATUS.UNKNOWN;
@@ -166,14 +168,9 @@ namespace GSM.Core.Source.Device
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 REFRESH_RESULT refreshResult = REFRESH_RESULT.SUCCEED;
                 //Device Selection check
-                result = this._usbInterface.DeviceNumberGet(ref deviceNumber, InternalValueSet: false);
-                if (result == FUNC_RESULT.MAJOR_ERROR) return REFRESH_RESULT.DEVICE_NOT_SELECT;
-                if (result != FUNC_RESULT.SUCCESS)
-                {
-                    result = this._usbInterface.SelectByDeviceNumber(this._runtimeProperties.USBInterface.DeviceNumber, CheckDeviceNumber: true, InternalValueSet: false);
-                    if (result != FUNC_RESULT.SUCCESS) return REFRESH_RESULT.DEVICE_NOT_SELECT;
-                }
-                else if (deviceNumber != this._runtimeProperties.USBInterface.DeviceNumber) return REFRESH_RESULT.DEVICE_NUMBER_CHANGED;
+                result = this._usbInterface.SelectByDeviceNumber(this._runtimeProperties.USBInterface.DeviceNumber, CheckDeviceNumber: true, InternalValueSet: false);
+                if (result != FUNC_RESULT.SUCCESS) { this._stateManager.USBNotSelected(); return result; }
+                if (deviceNumber != this._runtimeProperties.USBInterface.DeviceNumber) { this._stateManager.USBSelectedByDeviceNumber(); return FUNC_RESULT.MAJOR_ERROR; }
                 //Reset internal value
                 this.RuntimePropertiesReset();
                 //Hardware Check
