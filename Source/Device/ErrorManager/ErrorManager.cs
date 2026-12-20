@@ -16,6 +16,7 @@ namespace GSM.Core.Source.Device
             private readonly Logger _logger;
             private readonly ManshoorGsmDllWrapper _dllWrapper;
             private readonly ErrorTracer _errorTracer;
+            /// <summary>
             /// Initializes a new instance of ErrorManager.
             /// </summary>
             /// <param name="error">Device runtime error state.</param>
