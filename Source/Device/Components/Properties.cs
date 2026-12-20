@@ -152,7 +152,6 @@ namespace GSM.Core.Source.Device
             /// <param name="PowerCheck">
             /// Determines whether the modem power state is verified after the operation.
             /// When enabled, verification is performed through GSMPowerGet,
-            /// except when BufferCheck is enabled in the current configuration.
             /// </param>
             /// <param name="InternalValueSet">
             /// Determines whether Runtime.Properties.Hardware.GsmPower is updated.
@@ -163,7 +162,7 @@ namespace GSM.Core.Source.Device
             /// SUCCESS if the requested operation and any enabled verification succeed;
             /// otherwise, the corresponding failure result.
             /// </returns>
-            /// /// <remarks>
+            /// <remarks>
             /// The vendor DLL power functions return only a Boolean result.
             /// A true result is treated as SUCCESS and a false result as FAIL.
             /// Therefore, the current implementation cannot reliably distinguish
@@ -187,9 +186,9 @@ namespace GSM.Core.Source.Device
                     {
                         if (PowerSet) Thread.Sleep((int)OPERATION_DELAY_MS.AFTER_DEVICE_POWER_ON);
                         result1 = this.GSMPowerGetExecute((int)TRY_COUNT.POWER, (int)OPERATION_DELAY_MS.SHORT, ref resultBool);
+                        this._runtimeProperties.Hardware.GsmPower = Helper.SetInternalValue(result1, InternalValueSet, resultBool, GSM_POWER_STATUS.OFF, this._runtimeProperties.Hardware.GsmPower);
                         result = (result1 == FUNC_RESULT.FAIL && !PowerSet) ? FUNC_RESULT.SUCCESS : result1;
                     }
-                    this._runtimeProperties.Hardware.GsmPower = Helper.SetInternalValue(result, InternalValueSet, resultBool, GSM_POWER_STATUS.OFF, this._runtimeProperties.Hardware.GsmPower);
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { Power = PowerSet }); }
@@ -724,7 +723,7 @@ namespace GSM.Core.Source.Device
             /// SUCCESS if the date and time are set successfully and any enabled verification succeeds;
             /// otherwise, the corresponding failure result.
             /// </returns>
-            /// /// <remarks>
+            /// <remarks>
             /// When CheckDateTime is enabled, the modem date and time is read back
             /// after the set operation to verify that the modem responds successfully.
             /// The returned value is not directly compared with the requested value,
