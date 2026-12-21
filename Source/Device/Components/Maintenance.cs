@@ -39,7 +39,7 @@ namespace GSM.Core.Source.Device
             /// stored property values.
             /// </param>
             internal Maintenance(Logger logger, StateManager stateManager, USBInterface usbInterface, Properties properties, RuntimeProperties runtimeProperties)
-            { this._logger = logger; this._stateManager = stateManager; this._usbInterface = usbInterface; this._properties = properties; this._runtimeProperties = runtimeProperties; }
+            { this._logger = logger; this._stateManager = stateManager; this._usbInterface = usbInterface; this._properties = properties; this._runtimeProperties = runtimeProperties;}
 
             /// <summary>
             /// Identifies a device by its USB device index.
@@ -111,6 +111,7 @@ namespace GSM.Core.Source.Device
                 result = this.DeviceRefreshHelper(ErrorStop: true);
                 if (result == FUNC_RESULT.FAIL && PowerOnAllow && this._stateManager.USBSelection() == USB_SELECTION_STATE.DEVICE_NUMBER && this._runtimeProperties.Network.NetworkName == CommonDefinitions.STRING_INVALID)
                     if (this._properties.GSMPowerSet() == FUNC_RESULT.SUCCESS) result = this.DeviceRefreshHelper(ErrorStop: true);
+                this._stateManager.RefreshStatusSet(result);
                 return result;
             }
             /// <summary>

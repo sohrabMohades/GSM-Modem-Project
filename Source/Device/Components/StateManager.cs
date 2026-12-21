@@ -10,13 +10,14 @@ namespace GSM.Core.Source.Device
         internal sealed class StateManager
         {
             private readonly RuntimeStateDevice _runtimeStateDevice;
+            private readonly RuntimeFlags _runtimeFlags;
 
             // ================== Constructor ==========================
             /// <summary>
             /// Initializes the StateManager with the Device runtime state.
             /// </summary>
             /// <param name="RuntimeStateDevice">The runtime state owned by the Device.</param>
-            internal StateManager(RuntimeStateDevice RuntimeStateDevice) { this._runtimeStateDevice = RuntimeStateDevice; }
+            internal StateManager(RuntimeStateDevice RuntimeStateDevice, RuntimeFlags runtimeFlags) { this._runtimeStateDevice = RuntimeStateDevice; this._runtimeFlags = runtimeFlags; }
 
             // ================== USB Selection State ==================
             #region USB Selection State
@@ -45,6 +46,15 @@ namespace GSM.Core.Source.Device
             /// </summary>
             /// <param name="SelectionState">The new USB selection state.</param>
             private void USBSelectionSet(USB_SELECTION_STATE SelectionState) => this._runtimeStateDevice.USBSelection = SelectionState;
+            #endregion
+
+            // ================== Refresh State ==================
+            #region Refresh State
+            internal void RefreshStatusSet(FUNC_RESULT FuncResult)
+            {
+                if (FuncResult == FUNC_RESULT.SUCCESS) this._runtimeFlags.Refresh.RefreshResult = true;
+                else { this._runtimeFlags.Refresh.RefreshResult = false; this._runtimeFlags.Refresh.RefreshFailConsecutive++; }
+            }
             #endregion
 
             // ================== Device Status =========================
