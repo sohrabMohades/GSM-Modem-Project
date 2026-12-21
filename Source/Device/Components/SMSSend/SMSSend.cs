@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using static GSM.Core.Source.Device.Device;
 
 namespace GSM.Core.Source.Device
 {
@@ -90,17 +89,16 @@ namespace GSM.Core.Source.Device
             private FUNC_RESULT SendBaseCheck(FUNC_RESULT Result, string SmsSendResultRaw, ref List<string> SMSReference)
             {
                 if (Result != FUNC_RESULT.SUCCESS) return Result;
-                FUNC_RESULT funcResult = FUNC_RESULT.UNKNOWN;
+                string errorMessage = string.Empty;
+                FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.SendBaseCheck), FUNC_TYPE.UNCLASSIFIED);
-                    var result = StringAnalyzer.ParseSmsSendResult(SmsSendResultRaw);
-                    if (result.Result) { SMSReference = result.Data; return funcResult = FUNC_RESULT.SUCCESS; }
-                    else if (result.ErrorCode != StringAnalyzer.ERROR_CODE.NO_ERROR)
-                    { this._errorManager.ErrorSet(ERROR_CODE.SEND_SMS_RESULT, result.ErrorMessage); return funcResult = FUNC_RESULT.MAJOR_ERROR; }
-                    else return funcResult = FUNC_RESULT.FAIL;
+                    if ((result = this.ParseSmsSendResult(SmsSendResultRaw, SMSReference, ref errorMessage)) != FUNC_RESULT.SUCCESS)
+                        this._errorManager.ErrorSet(ERROR_CODE.SEND_SMS_RESULT, errorMessage);
+                    return result;
                 }
-                finally { this._logger.FuncEnd(funcResult, new { SmsSendResultRaw = SmsSendResultRaw, SMSReference = SMSReference }); }
+                finally { this._logger.FuncEnd(result, new { SmsSendResultRaw = SmsSendResultRaw, SMSReference = SMSReference }); }
             }
 
             //Helper Functions

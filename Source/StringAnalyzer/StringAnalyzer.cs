@@ -46,52 +46,12 @@ namespace GSM.Core.Source.Device
             private static readonly Regex _cusdRegex = new Regex(@"\+CUSD:\s*(?<status>[012])\s*,\s*""(?<payload>[^""]*)""\s*,\s*72", RegexOptions.CultureInvariant | RegexOptions.Compiled);
             private static readonly Regex _hexPayloadRegex = new Regex(@"\A[0-9A-Fa-f]+\z", RegexOptions.CultureInvariant | RegexOptions.Compiled);
             private static readonly Regex _whitespaceRegex = new Regex(@"\s+", RegexOptions.CultureInvariant | RegexOptions.Compiled);
-            private static readonly Regex _smsSendResultRegex = new Regex(@"R(?<index>\d+):(?<reference>\d+)--", RegexOptions.CultureInvariant | RegexOptions.Compiled);
-            private static readonly Regex _smsSendResultFullRegex = new Regex(@"^\s*(R\d+:\d+--)+\s*$", RegexOptions.CultureInvariant | RegexOptions.Compiled);
             private static readonly Regex _balanceTextRegex = new Regex(@"(?<balance>[0-9]+)\s*ریال", RegexOptions.CultureInvariant | RegexOptions.Compiled);
             private static readonly Regex _balanceQuestionMarkRegex = new Regex(@"(?<balance>[0-9]{1,})\?+", RegexOptions.CultureInvariant | RegexOptions.Compiled);
             private static readonly Regex _providerDomainRegex = new Regex(@"(?<domain>SHOP\.MCI\.IR|MCI\.IR|IRANCELL\.IR|MTN\.IR)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant |
                                                                                                                                      RegexOptions.Compiled);
             private static readonly Regex _mobileNumberRegex = new Regex(@"[01]\.(?<mobileNumber>09[0-9]{9})", RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
-            public static AnalyzerResult<List<string>> ParseSmsSendResult(string smsSendResult)
-            {
-                if (string.IsNullOrWhiteSpace(smsSendResult))
-                    return new AnalyzerResult<List<string>> { Result = false, Data = null, ErrorCode = ERROR_CODE.NO_ERROR, ErrorMessage = string.Empty };
-                try
-                {
-                    int r;
-                    string reference;
-                    MatchCollection matches = _smsSendResultRegex.Matches(smsSendResult);
-                    if (matches.Count == 0 || !_smsSendResultFullRegex.IsMatch(smsSendResult))
-                        return new AnalyzerResult<List<string>> { Result = false, Data = null, ErrorCode = ERROR_CODE.SEND_SMS_RESULT_PARSE_ERROR, ErrorMessage = smsSendResult + SMS_SEND_RESULT_SAMPLE };
-                    var items = new List<(int R, string Reference)>();
-                    foreach (Match match in matches) { r = int.Parse(match.Groups["index"].Value); reference = match.Groups["reference"].Value; items.Add((r, reference)); }
-                    //Item count check
-                    if (items.Count == 0)
-                        return new AnalyzerResult<List<string>> { Result = false, Data = null, ErrorCode = ERROR_CODE.SEND_SMS_RESULT_PARSE_ERROR, ErrorMessage = "items.Count is 0" };
-                    // شماره R تکراری
-                    if (items.GroupBy(x => x.R).Any(g => g.Count() > 1))
-                        return new AnalyzerResult<List<string>> { Result = false, Data = null, ErrorCode = ERROR_CODE.SEND_SMS_RESULT_PARSE_ERROR, ErrorMessage = smsSendResult + SMS_SEND_RESULT_SAME };
-                    // مرتب سازی
-                    items = items.OrderBy(x => x.R).ToList();
-                    // باید از R1 شروع شود
-                    if (items[0].R != 1)
-                        return new AnalyzerResult<List<string>> { Result = false, Data = null, ErrorCode = ERROR_CODE.SEND_SMS_RESULT_PARSE_ERROR, ErrorMessage = smsSendResult + SMS_SEND_RESULT_START };
-                    // بررسی نبود شکاف
-                    for (int i = 0; i < items.Count; i++)
-                    {
-                        int expectedR = i + 1;
-                        if (items[i].R != expectedR)
-                            return new AnalyzerResult<List<string>> { Result = false, Data = null, ErrorCode = ERROR_CODE.SEND_SMS_RESULT_PARSE_ERROR, ErrorMessage = smsSendResult + SMS_SEND_RESULT_GAP };
-                    }
-                    return new AnalyzerResult<List<string>> { Result = true, Data = items.Select(x => x.Reference).ToList(), ErrorCode = ERROR_CODE.NO_ERROR, ErrorMessage = string.Empty };
-                }
-                catch (Exception ex)
-                {
-                    return new AnalyzerResult<List<string>> { Result = false, Data = null, ErrorCode = ERROR_CODE.SEND_SMS_RESULT_PARSE_ERROR, ErrorMessage = ex.Message };
-                }
-            }
 
             public static AnalyzerResult<BalanceData> TryParseCusdBalance(string response)
             {
