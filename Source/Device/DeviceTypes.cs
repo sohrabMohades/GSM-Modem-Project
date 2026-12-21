@@ -419,6 +419,7 @@ namespace GSM.Core.Source.Device
         }
         internal sealed class RuntimeFlagsGeneral
         {
+            public int DeviceSelectFailConsecutive = 0;
             public int SmsSendFailConsecutive = 0;
             public int TimeoutConsecutive = 0;
             public bool NewInboxNotification = false;
