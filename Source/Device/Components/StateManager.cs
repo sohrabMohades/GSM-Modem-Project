@@ -11,13 +11,15 @@ namespace GSM.Core.Source.Device
         {
             private readonly RuntimeStateDevice _runtimeStateDevice;
             private readonly RuntimeFlags _runtimeFlags;
+            private readonly RuntimeInfo _runtimeInfo;
 
             // ================== Constructor ==========================
             /// <summary>
             /// Initializes the StateManager with the Device runtime state.
             /// </summary>
             /// <param name="RuntimeStateDevice">The runtime state owned by the Device.</param>
-            internal StateManager(RuntimeStateDevice RuntimeStateDevice, RuntimeFlags runtimeFlags) { this._runtimeStateDevice = RuntimeStateDevice; this._runtimeFlags = runtimeFlags; }
+            internal StateManager(RuntimeStateDevice RuntimeStateDevice, RuntimeFlags runtimeFlags, RuntimeInfo runtimeInfo)
+            { this._runtimeStateDevice = RuntimeStateDevice; this._runtimeFlags = runtimeFlags; this._runtimeInfo = runtimeInfo; }
 
             // ================== USB Selection State ==================
             #region USB Selection State
@@ -52,8 +54,18 @@ namespace GSM.Core.Source.Device
             #region Refresh State
             internal void RefreshStatusSet(FUNC_RESULT FuncResult)
             {
-                if (FuncResult == FUNC_RESULT.SUCCESS) this._runtimeFlags.Refresh.RefreshResult = true;
-                else { this._runtimeFlags.Refresh.RefreshResult = false; this._runtimeFlags.Refresh.RefreshFailConsecutive++; }
+                this._runtimeInfo.Timestamps.LastRefreshTime = DateTime.Now;
+                if (FuncResult == FUNC_RESULT.SUCCESS) 
+                { 
+                    this._runtimeFlags.Refresh.RefreshResult = true; 
+                    this._runtimeFlags.Refresh.RefreshFailConsecutive = 0; 
+                }
+                else 
+                { 
+                    this._runtimeFlags.Refresh.RefreshResult = false; 
+                    this._runtimeFlags.Refresh.RefreshFailConsecutive++;
+                    this._runtimeInfo.Counters.RefreshFailTotal++;
+                }
             }
             #endregion
 
