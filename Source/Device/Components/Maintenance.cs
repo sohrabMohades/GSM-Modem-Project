@@ -76,32 +76,21 @@ namespace GSM.Core.Source.Device
             /// </returns>
             internal FUNC_RESULT DeviceIdentity(int DeviceIndex, ref int DeviceNumber, ref string IMEI)
             {
-                GSM_CONNECTION_STATUS gsmConnectionStatus = GSM_CONNECTION_STATUS.UNKNOWN;
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 try
                 {
                     this._logger.FuncStart(nameof(this.DeviceIdentity), FUNC_TYPE.UNCLASSIFIED);
                     RuntimePropertiesReset();
-                    result = this._usbInterface.SelectByIndex(DeviceIndex, CheckDeviceNumber: true, InternalValueSet: true);
-                    if (result == FUNC_RESULT.SUCCESS)
-                    {
-                        result = this._properties.GSMConnectionTest(ref gsmConnectionStatus, InternalValueSet: true);
-                        if (gsmConnectionStatus == GSM_CONNECTION_STATUS.ON) result = this._properties.IMEI();
+                    if ((result = this._usbInterface.SelectByIndex(DeviceIndex)) == FUNC_RESULT.SUCCESS)
+                        if ((result = this._properties.GSMConnectionTest()) == FUNC_RESULT.SUCCESS) result = this._properties.IMEI();
                         else if (result == FUNC_RESULT.FAIL)
-                        {
-                            result = this._properties.GSMPowerSet();
-                            if (result == FUNC_RESULT.SUCCESS)
-                            {
-                                result = this._properties.GSMConnectionTest(ref gsmConnectionStatus, InternalValueSet: true);
-                                if (gsmConnectionStatus == GSM_CONNECTION_STATUS.ON) result = this._properties.IMEI();
-                            }
-                        }
-                    }
+                            if ((result = this._properties.GSMPowerSet()) == FUNC_RESULT.SUCCESS)
+                                if ((result = this._properties.GSMConnectionTest()) == FUNC_RESULT.SUCCESS) result = this._properties.IMEI();
                     DeviceNumber = this._runtimeProperties.USBInterface.DeviceNumber;
                     IMEI = this._runtimeProperties.Hardware.IMEI;
                     return result;
                 }
-                finally { this._logger.FuncEnd(result, new { DeviceIndex = DeviceIndex }); }
+                finally { this._logger.FuncEnd(result, new { DeviceIndex = DeviceIndex, DeviceNumber = DeviceNumber, IMEI = IMEI }); }
             }
 
             /// <summary>
@@ -121,10 +110,7 @@ namespace GSM.Core.Source.Device
             {
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 result = this.DeviceRefreshHelper(ErrorStop: true);
-                if (result == FUNC_RESULT.FAIL && PowerOnAllow && 
-                    (this._runtimeProperties.Hardware.GsmPower != GSM_POWER_STATUS.ON || this._runtimeProperties.Hardware.GsmConnectionTest != GSM_CONNECTION_STATUS.ON ||
-                    this._runtimeProperties.Hardware.IMEI == CommonDefinitions.STRING_INVALID || this._runtimeProperties.SIM.SIMID == CommonDefinitions.STRING_INVALID ||
-                    this._runtimeProperties.Network.ModemSignal == CommonDefinitions.NUMBER_INVALID || this._runtimeProperties.Network.NetworkName == CommonDefinitions.STRING_INVALID))
+                if (result == FUNC_RESULT.FAIL && PowerOnAllow && this._stateManager.USBSelection() == USB_SELECTION_STATE.DEVICE_NUMBER && this._runtimeProperties.Network.NetworkName == CommonDefinitions.STRING_INVALID)
                     if (this._properties.GSMPowerSet() == FUNC_RESULT.SUCCESS) result = this.DeviceRefreshHelper(ErrorStop: true);
                 return result;
             }

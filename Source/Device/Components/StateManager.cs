@@ -16,8 +16,7 @@ namespace GSM.Core.Source.Device
             /// Initializes the StateManager with the Device runtime state.
             /// </summary>
             /// <param name="RuntimeStateDevice">The runtime state owned by the Device.</param>
-            internal StateManager(RuntimeStateDevice RuntimeStateDevice)
-            { this._runtimeStateDevice = RuntimeStateDevice; }
+            internal StateManager(RuntimeStateDevice RuntimeStateDevice) { this._runtimeStateDevice = RuntimeStateDevice; }
 
             // ================== USB Selection State ==================
             #region USB Selection State
@@ -40,6 +39,7 @@ namespace GSM.Core.Source.Device
                 else this.USBSelectionSet(USB_SELECTION_STATE.FAILED);
             }
             internal void USBSelectionNotCheck() => this.USBSelectionSet(USB_SELECTION_STATE.UNKNOWN);
+            internal USB_SELECTION_STATE USBSelection() => this._runtimeStateDevice.USBSelection;
             /// <summary>
             /// Sets the current USB selection state.
             /// </summary>
