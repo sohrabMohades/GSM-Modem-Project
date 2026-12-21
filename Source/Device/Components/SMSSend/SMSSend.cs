@@ -94,7 +94,7 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.SendBaseCheck), FUNC_TYPE.UNCLASSIFIED);
-                    if ((result = this.ParseSmsSendResult(SmsSendResultRaw, SMSReference, ref errorMessage)) != FUNC_RESULT.SUCCESS)
+                    if ((result = this.ParseSmsSendResult(SmsSendResultRaw, ref SMSReference, ref errorMessage)) != FUNC_RESULT.SUCCESS)
                         this._errorManager.ErrorSet(ERROR_CODE.SEND_SMS_RESULT, errorMessage);
                     return result;
                 }

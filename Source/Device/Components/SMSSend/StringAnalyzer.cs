@@ -1,10 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using static GSM.Core.Source.Device.Device;
 
 namespace GSM.Core.Source.Device
 {
@@ -15,7 +12,7 @@ namespace GSM.Core.Source.Device
             private static readonly Regex _smsSendResultRegex = new Regex(@"R(?<index>\d+):(?<reference>\d+)--", RegexOptions.CultureInvariant | RegexOptions.Compiled);
             private static readonly Regex _smsSendResultFullRegex = new Regex(@"^\s*(R\d+:\d+--)+\s*$", RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
-            internal FUNC_RESULT ParseSmsSendResult(string SmsSendResult, List<string> ResultAnalyze, ref string ErrorMessage)
+            internal FUNC_RESULT ParseSmsSendResult(string SmsSendResult, ref List<string> ResultAnalyze, ref string ErrorMessage)
             {
                 FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
                 int r;
