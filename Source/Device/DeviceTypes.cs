@@ -405,9 +405,8 @@ namespace GSM.Core.Source.Device
         }
         internal sealed class RuntimeFlagsRefresh
         {
-            public bool RefreshResult = false;
+            public REFRESH_STATUS Status = REFRESH_STATUS.UNKNOWN; 
             public int RefreshFailConsecutive = 0;
-            public bool NeedRefresh = false;
         }
         internal sealed class RuntimeFlagsUSBInterface
         {

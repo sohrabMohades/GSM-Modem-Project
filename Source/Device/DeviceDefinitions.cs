@@ -67,6 +67,13 @@ namespace GSM.Core.Source.Device
             BASIC_LEVEL,
             SINGLE_DEVICE
         }
+        internal enum REFRESH_STATUS
+        {
+            UNKNOWN = 0,
+            REFRESH_SUCCESS = 1,
+            REFRESH_FAIL = 2,
+            REFRESH_NEED = 3
+        }
         /// <summary>
         /// Represents the current USB modem selection state within the DLL.
         /// </summary>
