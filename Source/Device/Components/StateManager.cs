@@ -120,20 +120,20 @@ namespace GSM.Core.Source.Device
                         if (this._runtimeStateDevice.USBSelection == USB_SELECTION_STATE.DEVICE_NUMBER) this._runtimeStateDevice.Status = STATUS.DEVICE_SELECTED;
                         break;
                     case STATUS.DEVICE_SELECTED:
-                        if (this._runtimeStateDevice.USBSelection != USB_SELECTION_STATE.DEVICE_NUMBER) this._runtimeStateDevice.Status = STATUS.DISCONNECTED;
+                        if (this._runtimeStateDevice.USBSelection != USB_SELECTION_STATE.DEVICE_NUMBER) { this._runtimeStateDevice.Status = STATUS.DISCONNECTED; break; }
                         if (this._runtimeFlags.Refresh.Status == REFRESH_STATUS.REFRESH_SUCCESS) 
                             if (this._runtimeFlags.Sms.SmsSendFailConsecutive <= this._configurationSMS.SmsSendFailConsecutiveMax) this._runtimeStateDevice.Status = STATUS.READY;
                             else this._runtimeStateDevice.Status = STATUS.SMS_BLOCKED;
                         break;
                     case STATUS.READY:
-                        if (this._runtimeStateDevice.USBSelection != USB_SELECTION_STATE.DEVICE_NUMBER) this._runtimeStateDevice.Status = STATUS.DISCONNECTED;
-                        if(this._runtimeFlags.Refresh.Status != REFRESH_STATUS.REFRESH_SUCCESS) this._runtimeStateDevice.Status = STATUS.DEVICE_SELECTED;
+                        if (this._runtimeStateDevice.USBSelection != USB_SELECTION_STATE.DEVICE_NUMBER) { this._runtimeStateDevice.Status = STATUS.DISCONNECTED; break; }
+                        if (this._runtimeFlags.Refresh.Status != REFRESH_STATUS.REFRESH_SUCCESS) this._runtimeStateDevice.Status = STATUS.DEVICE_SELECTED;
                         break;
                     case STATUS.DISCONNECTED:
-                        if (this._runtimeStateDevice.USBSelection == USB_SELECTION_STATE.DEVICE_NUMBER) this._runtimeStateDevice.Status = STATUS.DEVICE_SELECTED;
+                        if (this._runtimeStateDevice.USBSelection == USB_SELECTION_STATE.DEVICE_NUMBER) { this._runtimeStateDevice.Status = STATUS.DEVICE_SELECTED; break; }
                         break;
                     case STATUS.SMS_BLOCKED:
-                        if (this._runtimeStateDevice.USBSelection != USB_SELECTION_STATE.DEVICE_NUMBER) this._runtimeStateDevice.Status = STATUS.DISCONNECTED;
+                        if (this._runtimeStateDevice.USBSelection != USB_SELECTION_STATE.DEVICE_NUMBER) { this._runtimeStateDevice.Status = STATUS.DISCONNECTED; break; }
                         break;
                 }
             }
