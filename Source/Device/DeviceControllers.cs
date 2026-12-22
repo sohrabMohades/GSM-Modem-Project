@@ -85,8 +85,7 @@ namespace GSM.Core.Source.Device
         /// <see langword="true"/> if the device is successfully selected and verified;
         /// otherwise, <see langword="false"/>.
         /// </returns>
-        public bool DeviceSelect() => this.DeviceSelect(this._runtime.Properties.USBInterface.DeviceNumber);
-        public bool DeviceSelect(int DeviceNumber)
+        public bool DeviceSelect()
         {
             if (!this._execution.TrySetBusy()) return this._errorManager.ErrorSet(ERROR_CODE.BUSY, nameof(this.DeviceSelect));
             FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
@@ -94,12 +93,12 @@ namespace GSM.Core.Source.Device
             {
                 this._logger.FuncStart(nameof(this.DeviceSelect), FUNC_TYPE.UNCLASSIFIED);
                 this._errorManager.ErrorReset();
-                result = this._usbInterface.SelectByDeviceNumber(DeviceNumber);
+                result = this._usbInterface.SelectByDeviceNumber(this._runtime.Properties.USBInterface.DeviceNumber);
                 return Helper.FuncResult(result);
             }
             finally
             {
-                this._logger.FuncEnd(result, new { DeviceNumber = DeviceNumber});
+                this._logger.FuncEnd(result, new { DeviceNumber = this._runtime.Properties.USBInterface.DeviceNumber });
                 this._execution.BusyDeactivate();
                 //------------OperationCompleted Event
             }

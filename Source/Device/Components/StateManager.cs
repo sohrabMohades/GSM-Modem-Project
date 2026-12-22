@@ -32,10 +32,7 @@ namespace GSM.Core.Source.Device
             /// Updates the USB selection state based on the result of selection by DeviceNumber.
             /// </summary>
             internal void USBSelectedByDeviceNumber(FUNC_RESULT Result)
-            {
-                if (Result == FUNC_RESULT.SUCCESS) { this.USBSelectionSet(USB_SELECTION_STATE.DEVICE_NUMBER); this._runtimeFlags.USBInterface.DeviceSelectFailConsecutive = 0; }
-                else { this.USBSelectionSet(USB_SELECTION_STATE.FAILED); this._runtimeFlags.USBInterface.DeviceSelectFailConsecutive++; }
-            }
+            { if (Result == FUNC_RESULT.SUCCESS) this.USBSelectionSet(USB_SELECTION_STATE.DEVICE_NUMBER); else this.USBSelectionSet(USB_SELECTION_STATE.FAILED); }
             /// <summary>
             /// Updates the USB selection state based on the result of the unselection operation.
             /// </summary>
@@ -87,7 +84,12 @@ namespace GSM.Core.Source.Device
                     this._runtimeInfo.Counters.SmsSendFailTotal++;
                 }
             }
+            #endregion
 
+            // =========== USB Select By Device Number ================
+            #region USB Select By Device Number
+            internal void USBSelectedByDeviceNumberFlagsUpdate(FUNC_RESULT Result) => 
+                this._runtimeFlags.USBInterface.DeviceSelectFailConsecutive = Result == FUNC_RESULT.SUCCESS ? 0 : this._runtimeFlags.USBInterface.DeviceSelectFailConsecutive + 1;
             #endregion
 
             // ================== Device Status =========================
