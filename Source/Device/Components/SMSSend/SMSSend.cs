@@ -12,13 +12,14 @@ namespace GSM.Core.Source.Device
         internal sealed partial class SMSSend
         {
             private readonly Logger _logger;
+            private readonly StateManager _stateManager;
             private readonly ManshoorGsmDllWrapper _dllWrapper;
             private readonly ErrorManager _errorManager;
             private readonly CommunicationConfiguration _communicationConfiguration;
             private readonly ConfigurationSMS _configurationSMS;
             private readonly RuntimePropertiesNetwork _runtimeNetwork;
-            internal SMSSend(Logger logger, ManshoorGsmDllWrapper dllWrapper, ErrorManager errorManager, CommunicationConfiguration communicationConfiguration, ConfigurationSMS configurationSMS, RuntimePropertiesNetwork runtimeNetwork)
-            { this._logger = logger; this._dllWrapper = dllWrapper; this._errorManager = errorManager;this._communicationConfiguration = communicationConfiguration; this._configurationSMS = configurationSMS; this._runtimeNetwork = runtimeNetwork; }
+            internal SMSSend(Logger logger, StateManager stateManager, ManshoorGsmDllWrapper dllWrapper, ErrorManager errorManager, CommunicationConfiguration communicationConfiguration, ConfigurationSMS configurationSMS, RuntimePropertiesNetwork runtimeNetwork)
+            { this._logger = logger;this._stateManager = stateManager; this._dllWrapper = dllWrapper; this._errorManager = errorManager;this._communicationConfiguration = communicationConfiguration; this._configurationSMS = configurationSMS; this._runtimeNetwork = runtimeNetwork; }
 
             //SMS Send
             internal FUNC_RESULT Send(string PhoneNumber, string SmsText, ref List<string> SMSReference)
@@ -30,8 +31,12 @@ namespace GSM.Core.Source.Device
                     this._logger.FuncStart(nameof(this.Send), FUNC_TYPE.UNCLASSIFIED);
                     //----------------- ADD -> execute char mode and pdu mode  from confige
                     result = this._communicationConfiguration.ConfigurationSet();
-                    if (result == FUNC_RESULT.SUCCESS) result = this.DataInitial(ref smsSendData, PhoneNumber, SmsText);
-                    if (result == FUNC_RESULT.SUCCESS) result = this.Send(smsSendData, ref SMSReference);
+                    result = (result == FUNC_RESULT.SUCCESS) ? this.DataInitial(ref smsSendData, PhoneNumber, SmsText) : result;
+                    if (result == FUNC_RESULT.SUCCESS)
+                    {
+                        result = this.Send(smsSendData, ref SMSReference);
+                        this._stateManager.SmsSendFlagsUpdate(result);
+                    }
                     return result;
                 }
                 finally { this._logger.FuncEnd(result, new { PhoneNumber = PhoneNumber, SmsText = SmsText, SMSReference = SMSReference }); }

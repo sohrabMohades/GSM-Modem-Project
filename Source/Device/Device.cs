@@ -113,18 +113,18 @@ namespace GSM.Core.Source.Device
                     this._properties = new Properties(this._logger, this._errorManager, this._dllWrapper, this._runtime.Properties, this._configuration);
                     this._maintenance = new Maintenance(this._logger, this._stateManager, this._usbInterface, this._properties, this._runtime.Properties);
                     this._communicationConfiguration = new CommunicationConfiguration(this._logger, this._dllWrapper, this._errorManager, this._configuration.Communication);
-                    this._smsSend = new SMSSend(this._logger, this._dllWrapper, this._errorManager, this._communicationConfiguration, this._configuration.SMS, this._runtime.Properties.Network);
+                    this._smsSend = new SMSSend(this._logger, this._stateManager, this._dllWrapper, this._errorManager, this._communicationConfiguration, this._configuration.SMS, this._runtime.Properties.Network);
                     this._aTCommandBasic = new ATCommandBasic(this._logger, this._dllWrapper, this._errorManager, this._runtime.State.ATCommand, this._configuration.ATCommandBasic);
                 }
                 this._lifecycle.ConstructorStatusSet(result);
             }
-            finally 
-            { 
+            finally
+            {
                 this._logger.FuncEnd(Helper.FuncResult(result));
                 if (!result) this._lifecycle.Dispose();
             }
         }
-        
+
         //Dispose
         public void Dispose() { this._lifecycle.Dispose(); }
     }

@@ -60,13 +60,20 @@ namespace GSM.Core.Source.Device
             BUFFER_ANALYZE_PATTERN,         // The Buffer analysis pattern is invalid or could not be processed.
             UNKNOWN_ERROR                   // An unspecified or unidentified error occurred.
         }
-        //-----------------Incomplete
+        /// <summary>
+        /// Defines the operational status of a GSM device and determines
+        /// which operations are permitted at each stage of the device lifecycle.
+        /// </summary>
         internal enum STATUS
         {
-            INVALID,
-            BASIC_LEVEL,
-            SINGLE_DEVICE
+            INVALID = 0,          // The device is unusable and must be disposed and recreated.
+            BASIC_LEVEL = 1,      // The device is initialized but not bound to a specific DeviceNumber.
+            DISCONNECTED = 2,     // The device was previously identified but is currently disconnected.
+            DEVICE_SELECTED = 3,  // The device is selected and verified by its assigned DeviceNumber.
+            READY = 4,            // The device has completed a successful refresh and is ready for normal operations.
+            SMS_BLOCKED = 5       // SMS sending is blocked, while other permitted operations remain available.
         }
+
         internal enum REFRESH_STATUS
         {
             UNKNOWN = 0,

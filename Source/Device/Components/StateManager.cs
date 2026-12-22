@@ -50,7 +50,7 @@ namespace GSM.Core.Source.Device
             private void USBSelectionSet(USB_SELECTION_STATE SelectionState) => this._runtimeStateDevice.USBSelection = SelectionState;
             #endregion
 
-            // ================== Refresh State ==================
+            // ================== Refresh State ========================
             #region Refresh State
             internal void RefreshStatusSet(FUNC_RESULT FuncResult)
             {
@@ -67,6 +67,24 @@ namespace GSM.Core.Source.Device
                     this._runtimeInfo.Counters.RefreshFailTotal++;
                 }
             }
+            #endregion
+
+            // ===================== SMS Send ==========================
+            #region SMS Send
+            internal void SmsSendFlagsUpdate(FUNC_RESULT Result)
+            {
+                if (Result == FUNC_RESULT.SUCCESS)
+                {
+                    this._runtimeFlags.Sms.SmsSendFailConsecutive = 0;
+                    this._runtimeFlags.Sms.SmsSendSuccessToday++;
+                }
+                else
+                {
+                    this._runtimeFlags.Sms.SmsSendFailConsecutive++;
+                    this._runtimeInfo.Counters.SmsSendFailTotal++;
+                }
+            }
+
             #endregion
 
             // ================== Device Status =========================
