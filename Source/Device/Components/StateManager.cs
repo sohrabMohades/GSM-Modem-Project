@@ -22,7 +22,7 @@ namespace GSM.Core.Source.Device
             /// </summary>
             /// <param name="RuntimeStateDevice">The runtime state owned by the Device.</param>
             internal StateManager(RuntimeStateDevice RuntimeStateDevice, RuntimeFlags runtimeFlags, RuntimeInfo runtimeInfo, ConfigurationSMS configurationSMS, RuntimeStateError runtimeStateError)
-            { ; this._runtimeStateDevice = RuntimeStateDevice; this._runtimeFlags = runtimeFlags; this._runtimeInfo = runtimeInfo; this._configurationSMS = configurationSMS; this._runtimeStateError = runtimeStateError; }
+            {this._runtimeStateDevice = RuntimeStateDevice; this._runtimeFlags = runtimeFlags; this._runtimeInfo = runtimeInfo; this._configurationSMS = configurationSMS; this._runtimeStateError = runtimeStateError; }
 
             // ================== USB Selection State ==================
             #region USB Selection State
