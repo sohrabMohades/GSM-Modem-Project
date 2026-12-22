@@ -389,12 +389,13 @@ namespace GSM.Core.Source.Device
             public readonly RuntimeFlagsGSM GSM = new RuntimeFlagsGSM();
             // Refresh-related indicators and consecutive counters.
             public readonly RuntimeFlagsRefresh Refresh = new RuntimeFlagsRefresh();
+            public readonly RuntimeFlagsUSBInterface USBInterface = new RuntimeFlagsUSBInterface();
+            public readonly RuntimeFlagsSms Sms = new RuntimeFlagsSms();
             // SIM-related operational indicators.
             public readonly RuntimeFlagsSIM SIM = new RuntimeFlagsSIM();
-            // Mobile Network-related operational indicators.
-            public readonly RuntimeFlagsNetwork Network = new RuntimeFlagsNetwork();
             // General operational indicators and counters.
-            public readonly RuntimeFlagsGeneral General = new RuntimeFlagsGeneral();
+            public readonly RuntimeFlagsInbox Inbox = new RuntimeFlagsInbox();
+            public readonly RuntimeFlagsExecution Execution = new RuntimeFlagsExecution();
         }
         internal sealed class RuntimeFlagsGSM
         {
@@ -408,22 +409,27 @@ namespace GSM.Core.Source.Device
             public int RefreshFailConsecutive = 0;
             public bool NeedRefresh = false;
         }
+        internal sealed class RuntimeFlagsUSBInterface
+        {
+            public int DeviceSelectFailConsecutive = 0;
+        }
+        internal sealed class RuntimeFlagsSms
+        {
+            public int SmsSendFailConsecutive = 0;
+            public int SmsSendSuccessToday = 0;
+        }
         internal sealed class RuntimeFlagsSIM
         {
             public bool NeedSimChange = false;
             public bool LowCredit = false;
         }
-        internal sealed class RuntimeFlagsNetwork
+        internal sealed class RuntimeFlagsInbox
         {
-            // Network-related operational indicators.
-        }
-        internal sealed class RuntimeFlagsGeneral
-        {
-            public int DeviceSelectFailConsecutive = 0;
-            public int SmsSendFailConsecutive = 0;
-            public int SmsSendSuccessTotal = 0;
-            public int TimeoutConsecutive = 0;
             public bool NewInboxNotification = false;
+        }
+        internal sealed class RuntimeFlagsExecution
+        {
+            public int TimeoutConsecutive = 0;
         }
 
         // ============================================================================
