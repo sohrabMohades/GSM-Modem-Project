@@ -379,6 +379,7 @@ namespace GSM.Core.Source.Device
         private const int SMS_SEND_SEND_INTERVAL_MIN = 100;
         private const int SMS_SEND_RETRY_TIMES_MAX = 10;
         private const int SMS_SEND_RETRY_TIMES_MIN = 1;
+        private const int SMS_SEND_FAIL_CONSECUTIVE_MAX = 5;
         //End : Check Value
         //Initial Values
         private const int AT_COMMAND_DELAY_DEFAULT = 5000;

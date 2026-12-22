@@ -12,14 +12,15 @@ namespace GSM.Core.Source.Device
             private readonly RuntimeStateDevice _runtimeStateDevice;
             private readonly RuntimeFlags _runtimeFlags;
             private readonly RuntimeInfo _runtimeInfo;
+            private readonly ConfigurationSMS _configurationSMS;
 
             // ================== Constructor ==========================
             /// <summary>
             /// Initializes the StateManager with the Device runtime state.
             /// </summary>
             /// <param name="RuntimeStateDevice">The runtime state owned by the Device.</param>
-            internal StateManager(RuntimeStateDevice RuntimeStateDevice, RuntimeFlags runtimeFlags, RuntimeInfo runtimeInfo)
-            { this._runtimeStateDevice = RuntimeStateDevice; this._runtimeFlags = runtimeFlags; this._runtimeInfo = runtimeInfo; }
+            internal StateManager(RuntimeStateDevice RuntimeStateDevice, RuntimeFlags runtimeFlags, RuntimeInfo runtimeInfo, ConfigurationSMS configurationSMS)
+            { this._runtimeStateDevice = RuntimeStateDevice; this._runtimeFlags = runtimeFlags; this._runtimeInfo = runtimeInfo; this._configurationSMS = configurationSMS; }
 
             // ================== USB Selection State ==================
             #region USB Selection State
@@ -82,6 +83,10 @@ namespace GSM.Core.Source.Device
                 {
                     this._runtimeFlags.Sms.SmsSendFailConsecutive++;
                     this._runtimeInfo.Counters.SmsSendFailTotal++;
+                }
+                if (this._runtimeFlags.Sms.SmsSendFailConsecutive > this._configurationSMS.SmsSendFailConsecutiveMax)
+                {
+                    this._runtimeFlags.Refresh.Status = REFRESH_STATUS.REFRESH_NEED;
                 }
             }
             #endregion

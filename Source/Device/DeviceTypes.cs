@@ -656,6 +656,7 @@ namespace GSM.Core.Source.Device
             public CommonDefinitions.SMS_VALIDITY SmsValidity = SMS_SEND_VALIDITY_DEFAULT;
             public int SmsReference = SMS_SEND_REFERENCE_DEFAULT;
             public string CountryCode = SMS_SEND_COUNTRY_CODE_DEFAULT;
+            public int SmsSendFailConsecutiveMax = SMS_SEND_FAIL_CONSECUTIVE_MAX;
         }
         internal sealed class ConfigurationInbox
         {
