@@ -89,8 +89,11 @@ namespace GSM.Core.Source.Device
 
             // ================== Device Status =========================
             #region Device Status
-            // Status Check
-            // Status Update
+            /// <summary>
+            /// Sets the initial device status based on the constructor execution result.
+            /// </summary>
+            /// <param name="Result">Indicates whether device initialization was successful.</param>
+            internal void ConstructorStatusUpdate(bool Result) => this._runtimeStateDevice.Status = Result ? STATUS.BASIC_LEVEL : STATUS.INVALID;
             #endregion
 
             // ================== Operational Flags =====================

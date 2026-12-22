@@ -116,7 +116,7 @@ namespace GSM.Core.Source.Device
                     this._smsSend = new SMSSend(this._logger, this._stateManager, this._dllWrapper, this._errorManager, this._communicationConfiguration, this._configuration.SMS, this._runtime.Properties.Network);
                     this._aTCommandBasic = new ATCommandBasic(this._logger, this._dllWrapper, this._errorManager, this._runtime.State.ATCommand, this._configuration.ATCommandBasic);
                 }
-                this._lifecycle.ConstructorStatusSet(result);
+                this._stateManager.ConstructorStatusUpdate(result);
             }
             finally
             {

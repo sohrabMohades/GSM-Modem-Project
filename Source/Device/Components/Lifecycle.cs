@@ -33,15 +33,6 @@ namespace GSM.Core.Source.Device
                 catch (Exception ex) { return result = this._errorManager.ErrorSet(ERROR_CODE.DLL_WRAPPER, $"Device Constructor Error : {ex.Message}", ex); }
             }
             /// <summary>
-            /// Sets the initial device status based on the constructor execution result.
-            /// </summary>
-            /// <param name="Result">Indicates whether device initialization was successful.</param>
-            internal void ConstructorStatusSet(bool Result)
-            {
-                if (Result) this._runtimeStateDevice.Status = STATUS.BASIC_LEVEL;
-                else this._runtimeStateDevice.Status = STATUS.INVALID;
-            }
-            /// <summary>
             /// Releases the resources owned by the device lifecycle.
             /// </summary>
             internal void Dispose()
