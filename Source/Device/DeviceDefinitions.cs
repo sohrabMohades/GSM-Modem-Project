@@ -73,17 +73,19 @@ namespace GSM.Core.Source.Device
             READY = 4,            // The device has completed a successful refresh and is ready for normal operations.
             SMS_BLOCKED = 5       // SMS sending is blocked, while other permitted operations remain available.
         }
-
+        /// <summary>
+        /// Defines the current refresh condition of the Device.
+        /// </summary>
         internal enum REFRESH_STATUS
         {
-            UNKNOWN = 0,
-            REFRESH_SUCCESS = 1,
-            REFRESH_FAIL = 2,
-            REFRESH_NEED = 3
+            UNKNOWN = 0,          // No refresh result or request has been recorded.
+            REFRESH_SUCCESS = 1,  // The most recent refresh operation completed successfully.
+            REFRESH_FAIL = 2,     // The most recent refresh operation failed.
+            REFRESH_NEED = 3      // A refresh operation is required.
         }
         /// <summary>
-        /// Represents the current USB modem selection state within the DLL.
-        /// </summary>
+                 /// Represents the current USB modem selection state within the DLL.
+                 /// </summary>
         internal enum USB_SELECTION_STATE
         {
             UNKNOWN = 0,                            // The selection state has not yet been established during the current Device lifetime.
