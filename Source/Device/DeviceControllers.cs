@@ -18,11 +18,8 @@ namespace GSM.Core.Source.Device
             try
             {
                 this._logger.FuncStart(nameof(this.DeviceCountGet), FUNC_TYPE.UNCLASSIFIED);
-                //------------Status Check
                 this._errorManager.ErrorReset();
                 result = this._usbInterface.DeviceCount(ref DeviceCount, InternalValueSet: true);
-                //------------Flags and Info Updates
-                //------------Status Updates
                 return Helper.FuncResult(result);
             }
             finally
@@ -47,11 +44,8 @@ namespace GSM.Core.Source.Device
             try
             {
                 this._logger.FuncStart(nameof(this.DeviceIdentity), FUNC_TYPE.UNCLASSIFIED);
-                //------------Status Check
                 this._errorManager.ErrorReset();
                 result = this._maintenance.DeviceIdentity(DeviceIndex, ref DeviceNumber, ref IMEI);
-                //------------Flags and Info Updates
-                //------------Status Updates
                 return Helper.FuncResult(result);
             }
             finally
@@ -71,16 +65,41 @@ namespace GSM.Core.Source.Device
             try
             {
                 this._logger.FuncStart(nameof(this.DeviceNumberChange), FUNC_TYPE.UNCLASSIFIED);
-                //------------Status Check
                 this._errorManager.ErrorReset();
                 result = this._usbInterface.DeviceNumberSet(DeviceNumberNew);
-                //------------Flags and Info Updates
-                //------------Status Updates
                 return Helper.FuncResult(result);
             }
             finally
             {
                 this._logger.FuncEnd(result, new { DeviceNumberNew = DeviceNumberNew });
+                this._execution.BusyDeactivate();
+                //------------OperationCompleted Event
+            }
+        }
+
+        //Device Number Select
+        /// <summary>
+        /// Selects and verifies the device using its assigned DeviceNumber.
+        /// </summary>
+        /// <returns>
+        /// <see langword="true"/> if the device is successfully selected and verified;
+        /// otherwise, <see langword="false"/>.
+        /// </returns>
+        public bool DeviceSelect() => this.DeviceSelect(this._runtime.Properties.USBInterface.DeviceNumber);
+        public bool DeviceSelect(int DeviceNumber)
+        {
+            if (!this._execution.TrySetBusy()) return this._errorManager.ErrorSet(ERROR_CODE.BUSY, nameof(this.DeviceSelect));
+            FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
+            try
+            {
+                this._logger.FuncStart(nameof(this.DeviceSelect), FUNC_TYPE.UNCLASSIFIED);
+                this._errorManager.ErrorReset();
+                result = this._usbInterface.SelectByDeviceNumber(DeviceNumber);
+                return Helper.FuncResult(result);
+            }
+            finally
+            {
+                this._logger.FuncEnd(result, new { DeviceNumber = DeviceNumber});
                 this._execution.BusyDeactivate();
                 //------------OperationCompleted Event
             }
@@ -94,11 +113,8 @@ namespace GSM.Core.Source.Device
             try
             {
                 this._logger.FuncStart(nameof(this.DeviceUnselect), FUNC_TYPE.UNCLASSIFIED);
-                //------------Status Check
                 this._errorManager.ErrorReset();
                 result = this._usbInterface.DeviceUnselect();
-                //------------Flags and Info Updates
-                //------------Status Updates
                 return Helper.FuncResult(result);
             }
             finally
@@ -117,11 +133,8 @@ namespace GSM.Core.Source.Device
             try
             {
                 this._logger.FuncStart(nameof(this.DeviceRefresh), FUNC_TYPE.UNCLASSIFIED);
-                //------------Status Check
                 this._errorManager.ErrorReset();
                 result = this._maintenance.DeviceRefresh(PowerOnAllow);
-                //------------Flags and Info Updates
-                //------------Status Updates
                 return Helper.FuncResult(result);
             }
             finally
@@ -140,11 +153,8 @@ namespace GSM.Core.Source.Device
             try
             {
                 this._logger.FuncStart(nameof(this.SmsSend), FUNC_TYPE.UNCLASSIFIED);
-                //------------Status Check
                 this._errorManager.ErrorReset();
                 result = this._smsSend.Send(PhoneNumber, SmsText, ref SMSReference);
-                //------------Flags and Info Updates
-                //------------Status Updates
                 return Helper.FuncResult(result);
             }
             finally
@@ -154,8 +164,5 @@ namespace GSM.Core.Source.Device
                 //------------OperationCompleted Event
             }
         }
-
-        //Helper
-        private bool FuncResult(FUNC_RESULT funcResult) => funcResult == FUNC_RESULT.SUCCESS ? true : false;
     }
 }
