@@ -421,6 +421,7 @@ namespace GSM.Core.Source.Device
         {
             public int DeviceSelectFailConsecutive = 0;
             public int SmsSendFailConsecutive = 0;
+            public int SmsSendSuccessTotal = 0;
             public int TimeoutConsecutive = 0;
             public bool NewInboxNotification = false;
         }
@@ -441,7 +442,6 @@ namespace GSM.Core.Source.Device
         {
             public int RefreshFailTotal = 0;
             public int SmsSendFailTotal = 0;
-            public int SmsSendSuccessTotal = 0;
             public int TimeoutTotal = 0;
         }
         internal sealed class RuntimeInfoTimestamps
