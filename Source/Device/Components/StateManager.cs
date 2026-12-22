@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GSM.Core.Source.Common;
+using System;
 
 namespace GSM.Core.Source.Device
 {
@@ -9,6 +10,7 @@ namespace GSM.Core.Source.Device
         /// </summary>
         internal sealed class StateManager
         {
+            private readonly RuntimeStateError _runtimeStateError;
             private readonly RuntimeStateDevice _runtimeStateDevice;
             private readonly RuntimeFlags _runtimeFlags;
             private readonly RuntimeInfo _runtimeInfo;
@@ -19,8 +21,8 @@ namespace GSM.Core.Source.Device
             /// Initializes the StateManager with the Device runtime state.
             /// </summary>
             /// <param name="RuntimeStateDevice">The runtime state owned by the Device.</param>
-            internal StateManager(RuntimeStateDevice RuntimeStateDevice, RuntimeFlags runtimeFlags, RuntimeInfo runtimeInfo, ConfigurationSMS configurationSMS)
-            { this._runtimeStateDevice = RuntimeStateDevice; this._runtimeFlags = runtimeFlags; this._runtimeInfo = runtimeInfo; this._configurationSMS = configurationSMS; }
+            internal StateManager(RuntimeStateDevice RuntimeStateDevice, RuntimeFlags runtimeFlags, RuntimeInfo runtimeInfo, ConfigurationSMS configurationSMS, RuntimeStateError runtimeStateError)
+            { ; this._runtimeStateDevice = RuntimeStateDevice; this._runtimeFlags = runtimeFlags; this._runtimeInfo = runtimeInfo; this._configurationSMS = configurationSMS; this._runtimeStateError = runtimeStateError; }
 
             // ================== USB Selection State ==================
             #region USB Selection State
@@ -104,6 +106,37 @@ namespace GSM.Core.Source.Device
             /// </summary>
             /// <param name="Result">Indicates whether device initialization was successful.</param>
             internal void ConstructorStatusUpdate(bool Result) => this._runtimeStateDevice.Status = Result ? STATUS.BASIC_LEVEL : STATUS.INVALID;
+            /// <summary>
+            /// Evaluates the current Device runtime conditions and updates its operational status.
+            /// </summary>
+            internal void StatusUpdate()
+            {
+                if (this._runtimeStateError.ErrorCode == ERROR_CODE.DLL_WRAPPER) { this._runtimeStateDevice.Status = STATUS.INVALID; return; }
+                switch (this._runtimeStateDevice.Status)
+                {
+                    case STATUS.INVALID:
+                        break;
+                    case STATUS.BASIC_LEVEL:
+                        if (this._runtimeStateDevice.USBSelection == USB_SELECTION_STATE.DEVICE_NUMBER) this._runtimeStateDevice.Status = STATUS.DEVICE_SELECTED;
+                        break;
+                    case STATUS.DEVICE_SELECTED:
+                        if (this._runtimeStateDevice.USBSelection != USB_SELECTION_STATE.DEVICE_NUMBER) this._runtimeStateDevice.Status = STATUS.DISCONNECTED;
+                        if (this._runtimeFlags.Refresh.Status == REFRESH_STATUS.REFRESH_SUCCESS) 
+                            if (this._runtimeFlags.Sms.SmsSendFailConsecutive <= this._configurationSMS.SmsSendFailConsecutiveMax) this._runtimeStateDevice.Status = STATUS.READY;
+                            else this._runtimeStateDevice.Status = STATUS.SMS_BLOCKED;
+                        break;
+                    case STATUS.READY:
+                        if (this._runtimeStateDevice.USBSelection != USB_SELECTION_STATE.DEVICE_NUMBER) this._runtimeStateDevice.Status = STATUS.DISCONNECTED;
+                        if(this._runtimeFlags.Refresh.Status != REFRESH_STATUS.REFRESH_SUCCESS) this._runtimeStateDevice.Status = STATUS.DEVICE_SELECTED;
+                        break;
+                    case STATUS.DISCONNECTED:
+                        if (this._runtimeStateDevice.USBSelection == USB_SELECTION_STATE.DEVICE_NUMBER) this._runtimeStateDevice.Status = STATUS.DEVICE_SELECTED;
+                        break;
+                    case STATUS.SMS_BLOCKED:
+                        if (this._runtimeStateDevice.USBSelection != USB_SELECTION_STATE.DEVICE_NUMBER) this._runtimeStateDevice.Status = STATUS.DISCONNECTED;
+                        break;
+                }
+            }
             #endregion
 
             // ================== Operational Flags =====================
