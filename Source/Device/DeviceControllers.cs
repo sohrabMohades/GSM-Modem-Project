@@ -224,7 +224,6 @@ namespace GSM.Core.Source.Device
         ================================================================================
         The following items are design requirements and are not yet fully integrated into the public API execution flow:
             - StatusUpdate integration.
-            - Final validation of the API permission matrix.
             - SMS_BLOCKED recovery policy.
         ================================================================================
         */
@@ -244,6 +243,7 @@ namespace GSM.Core.Source.Device
             }
             finally
             {
+                this._stateManager.StatusUpdate();
                 this._logger.FuncEnd(result, DeviceCount);
                 this._execution.BusyDeactivate();
                 //------------OperationCompleted Event
@@ -270,6 +270,7 @@ namespace GSM.Core.Source.Device
             }
             finally
             {
+                this._stateManager.StatusUpdate();
                 this._logger.FuncEnd(result, new { DeviceIndex = DeviceIndex, DeviceNumber = DeviceNumber, IMEI = IMEI });
                 this._execution.BusyDeactivate();
                 //------------OperationCompleted Event
@@ -318,6 +319,7 @@ namespace GSM.Core.Source.Device
             }
             finally
             {
+                this._stateManager.StatusUpdate();
                 this._logger.FuncEnd(result, new { DeviceNumber = this._runtime.Properties.USBInterface.DeviceNumber });
                 this._execution.BusyDeactivate();
                 //------------OperationCompleted Event
@@ -338,6 +340,7 @@ namespace GSM.Core.Source.Device
             }
             finally
             {
+                this._stateManager.StatusUpdate();
                 this._logger.FuncEnd(result, new { DeviceNumber = DeviceNumber });
                 this._execution.BusyDeactivate();
                 //------------OperationCompleted Event
@@ -358,6 +361,7 @@ namespace GSM.Core.Source.Device
             }
             finally
             {
+                this._stateManager.StatusUpdate();
                 this._logger.FuncEnd(result, new { DeviceNumber = DeviceNumber });
                 this._execution.BusyDeactivate();
                 //------------OperationCompleted Event
@@ -378,6 +382,7 @@ namespace GSM.Core.Source.Device
             }
             finally
             {
+                this._stateManager.StatusUpdate();
                 this._logger.FuncEnd(result, new { DeviceNumber = DeviceNumber });
                 this._execution.BusyDeactivate();
                 //------------OperationCompleted Event
