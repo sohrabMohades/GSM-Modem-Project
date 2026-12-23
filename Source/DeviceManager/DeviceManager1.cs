@@ -101,9 +101,6 @@ namespace GSM.Core.Source.DeviceManager
         private const int MAX_SMS_FAIL = 5;
 
 
-        public DeviceManager1()
-        {
-        }
 
         public void StartWorks()
         {
