@@ -86,7 +86,7 @@ namespace GSM.Core.Source.Device
             this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, null, this._errorTracer);
             this._lifecycle = new Lifecycle(null, this._errorManager, this._logger, this._runtime.State.Device, this._deviceLifecycle);
             this._stateManager = new StateManager(this._errorManager, this._runtime.State.Device, this._runtime.Flags, this._runtime.Info, this._configuration.SMS, this._runtime.State.Error);
-            this._execution = new Execution(this._runtime.Execution, this._runtime.State.Device, this._configuration.Execution);
+            this._execution = new Execution(this._errorManager, this._runtime.Execution, this._runtime.State.Device, this._configuration.Execution);
             try
             {
                 this._logger.FuncStart("Constructor", FUNC_TYPE.UNCLASSIFIED);

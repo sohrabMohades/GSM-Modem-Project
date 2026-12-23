@@ -11,18 +11,24 @@ namespace GSM.Core.Source.Device
         /// </summary>
         internal sealed class Execution
         {
+            private readonly ErrorManager _errorManager;
             private readonly RuntimeExecution _runtimeExecution;
             private readonly RuntimeStateDevice _runtimeStateDevice;
             private readonly ConfigurationExecution _configurationExecution;
-            internal Execution(RuntimeExecution runtimeExecution, RuntimeStateDevice runtimeStateDevice, ConfigurationExecution configurationExecution)
-            { this._runtimeExecution = runtimeExecution; this._runtimeStateDevice = runtimeStateDevice; this._configurationExecution = configurationExecution; }
+            internal Execution(ErrorManager errorManager,RuntimeExecution runtimeExecution, RuntimeStateDevice runtimeStateDevice, ConfigurationExecution configurationExecution)
+            { this._errorManager = errorManager; this._runtimeExecution = runtimeExecution; this._runtimeStateDevice = runtimeStateDevice; this._configurationExecution = configurationExecution; }
             /// <summary>
             /// Attempts to acquire the device Busy state.
             /// </summary>
             /// <returns>
             /// True if the Busy state was acquired; otherwise, false.
             /// </returns>
-            internal bool TrySetBusy() { return Interlocked.CompareExchange(ref this._runtimeStateDevice.Busy, 1, 0) == 0; }
+            internal bool TrySetBusy(string FuncName) 
+            {
+                this._errorManager.ErrorReset();
+                if (Interlocked.CompareExchange(ref this._runtimeStateDevice.Busy, 1, 0) == 0) { this._errorManager.ErrorSet(ERROR_CODE.BUSY, FuncName); return false; }
+                return true; 
+            }
             /// <summary>
             /// Releases the device Busy state.
             /// </summary>

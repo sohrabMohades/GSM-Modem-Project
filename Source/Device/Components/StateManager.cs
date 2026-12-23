@@ -157,33 +157,32 @@ namespace GSM.Core.Source.Device
             {
                 bool result = false;
                 STATUS status = this._runtimeStateDevice.Status;
-                try
-                {
-                    if (status == STATUS.INVALID) return false;
+                if (status == STATUS.INVALID) result = false;
+                else
                     switch (FuncName)
                     {
                         case nameof(Device.DeviceCountGet):
                         case nameof(Device.DeviceSelect):
-                            return result = (status == STATUS.BASIC_LEVEL || status == STATUS.DISCONNECTED || status == STATUS.DEVICE_SELECTED || status == STATUS.READY || status == STATUS.SMS_BLOCKED);
+                            result = (status == STATUS.BASIC_LEVEL || status == STATUS.DISCONNECTED || status == STATUS.DEVICE_SELECTED || status == STATUS.READY || status == STATUS.SMS_BLOCKED); break;
 
                         case nameof(Device.DeviceNumberChange):
                         case nameof(Device.DeviceIdentity):
-                            return result = (status == STATUS.BASIC_LEVEL);
+                            result = (status == STATUS.BASIC_LEVEL); break;
 
                         case nameof(Device.DeviceUnselect):
-                            return result = (status == STATUS.DISCONNECTED || status == STATUS.DEVICE_SELECTED || status == STATUS.READY || status == STATUS.SMS_BLOCKED);
+                            result = (status == STATUS.DISCONNECTED || status == STATUS.DEVICE_SELECTED || status == STATUS.READY || status == STATUS.SMS_BLOCKED); break;
 
                         case nameof(Device.DeviceRefresh):
-                            return result = (status == STATUS.DEVICE_SELECTED || status == STATUS.READY || status == STATUS.SMS_BLOCKED);
+                            result = (status == STATUS.DEVICE_SELECTED || status == STATUS.READY || status == STATUS.SMS_BLOCKED); break;
 
                         case nameof(Device.SmsSend):
-                            return result = (status == STATUS.READY);
+                            result = (status == STATUS.READY); break;
 
                         default:
-                            return result = false;
+                            result = false; break;
                     }
-                }
-                finally { if(!result) this._errorManager.ErrorSet(ERROR_CODE.INTERNAL_STATUS, FuncName); }
+                if (!result) this._errorManager.ErrorSet(ERROR_CODE.INTERNAL_STATUS, FuncName);
+                return result;
             }
             #endregion
 
