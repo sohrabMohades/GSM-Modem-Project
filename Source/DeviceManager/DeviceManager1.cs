@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace GSM.Core.Source.DeviceManager
 {
-    public partial class DeviceManager
+    public partial class DeviceManager1
     {
         const int DEVICE_WAIT_MS = 10000;
         private enum DEVICE_STATUS
@@ -101,7 +101,7 @@ namespace GSM.Core.Source.DeviceManager
         private const int MAX_SMS_FAIL = 5;
 
 
-        public DeviceManager()
+        public DeviceManager1()
         {
         }
 

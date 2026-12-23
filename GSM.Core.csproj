@@ -258,7 +258,7 @@
     <Compile Include="Source\Device\Components\SMSSend\StringAnalyzer.cs" />
     <Compile Include="Source\Device\Components\StateManager.cs" />
     <Compile Include="Source\Device\DeviceDefinitions.cs" />
-    <Compile Include="Source\DeviceManager\DeviceManager.cs" />
+    <Compile Include="Source\DeviceManager\DeviceManager1.cs" />
     <Compile Include="Source\Device\Device.cs" />
     <Compile Include="Source\Device\Components\Buffer\Buffer.cs" />
     <Compile Include="Source\Device\DeviceControllers.cs" />
