@@ -94,23 +94,6 @@ namespace GSM.Core.Source.Device
             NOT_SELECTED = 3,                       // The modem was previously selected, but is currently confirmed as not selected.
             FAILED = 4                              // The selection or unselection operation failed, so the actual USB selection state is unknown.
         }
-        //-----------------Incomplete
-        /// <summary>
-        /// Represents the result of a Device refresh operation.
-        /// Higher numeric values indicate higher result severity.
-        /// </summary>
-        internal enum REFRESH_RESULT
-        {
-            SUCCEED = 0,
-            MINOR_ERROR = 1,
-            NEED_POWER_ON = 2,
-            MAYBE_POWER_ON_SOLVE = 3,
-            SIM_NOT_READY = 4,
-            DEVICE_NOT_SELECT = 5,
-            DEVICE_NUMBER_CHANGED = 6,
-            UNKNOWN_ERROR = 7,
-            UNKNOWN = 8
-        }
         internal enum FUNC_RESULT
         {
             UNKNOWN,

@@ -137,6 +137,48 @@ namespace GSM.Core.Source.Device
                         break;
                 }
             }
+            /// <summary>
+            /// Checks whether the specified Device API is allowed in the current Device status.
+            /// </summary>
+            /// <param name="FuncName">
+            /// The name of the Device API to check.
+            /// </param>
+            /// <returns>
+            /// <see langword="true"/> if the specified API is allowed in the current Device status;
+            /// otherwise, <see langword="false"/>.
+            /// </returns>
+            /// <remarks>
+            /// API permissions are defined centrally according to the Device API permission matrix.
+            /// The INVALID status and unknown API names are always rejected.
+            /// This method only checks the current status and does not modify it.
+            /// </remarks>
+            internal bool StatusCheck(string FuncName)
+            {
+                STATUS status = this._runtimeStateDevice.Status;
+                if (status == STATUS.INVALID) return false;
+                switch (FuncName)
+                {
+                    case nameof(Device.DeviceCountGet):
+                    case nameof(Device.DeviceSelect):
+                        return status == STATUS.BASIC_LEVEL || status == STATUS.DISCONNECTED || status == STATUS.DEVICE_SELECTED || status == STATUS.READY || status == STATUS.SMS_BLOCKED;
+
+                    case nameof(Device.DeviceNumberChange):
+                    case nameof(Device.DeviceIdentity):
+                        return status == STATUS.BASIC_LEVEL;
+
+                    case nameof(Device.DeviceUnselect):
+                        return status == STATUS.DISCONNECTED || status == STATUS.DEVICE_SELECTED || status == STATUS.READY || status == STATUS.SMS_BLOCKED;
+
+                    case nameof(Device.DeviceRefresh):
+                        return status == STATUS.DEVICE_SELECTED || status == STATUS.READY || status == STATUS.SMS_BLOCKED;
+
+                    case nameof(Device.SmsSend):
+                        return status == STATUS.READY;
+
+                    default:
+                        return false;
+                }
+            }
             #endregion
 
             // ================== Operational Flags =====================

@@ -174,13 +174,13 @@ namespace GSM.Core.Source.Device
 
         API                 INVALID    BASIC   DISCONNECTED   SELECTED   READY   SMS_BLOCKED
         -------------------------------------------------------------------------------------
-        DeviceCountGet         N          Y          Y             Y        Y         Y
         DeviceIdentity         N          Y          N             N        N         N
-        DeviceSelect           N          Y          Y             Y        Y         Y
-        DeviceRefresh          N          N          N             Y        Y         Y
-        DeviceUnselect         N          N          Y             Y        Y         Y
-        SmsSend                N          N          N             N        Y         N
         DeviceNumberChange     N          Y          N             N        N         N
+        DeviceCountGet         N          Y          Y             Y        Y         Y
+        DeviceSelect           N          Y          Y             Y        Y         Y
+        DeviceUnselect         N          N          Y             Y        Y         Y
+        DeviceRefresh          N          N          N             Y        Y         Y
+        SmsSend                N          N          N             N        Y         N
 
         ================================================================================
         5. RECOVERY RULES
