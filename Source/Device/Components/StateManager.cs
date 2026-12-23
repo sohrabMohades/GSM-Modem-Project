@@ -10,6 +10,7 @@ namespace GSM.Core.Source.Device
         /// </summary>
         internal sealed class StateManager
         {
+            private readonly ErrorManager _errorManager;
             private readonly RuntimeStateError _runtimeStateError;
             private readonly RuntimeStateDevice _runtimeStateDevice;
             private readonly RuntimeFlags _runtimeFlags;
@@ -21,8 +22,8 @@ namespace GSM.Core.Source.Device
             /// Initializes the StateManager with the Device runtime state.
             /// </summary>
             /// <param name="RuntimeStateDevice">The runtime state owned by the Device.</param>
-            internal StateManager(RuntimeStateDevice RuntimeStateDevice, RuntimeFlags runtimeFlags, RuntimeInfo runtimeInfo, ConfigurationSMS configurationSMS, RuntimeStateError runtimeStateError)
-            {this._runtimeStateDevice = RuntimeStateDevice; this._runtimeFlags = runtimeFlags; this._runtimeInfo = runtimeInfo; this._configurationSMS = configurationSMS; this._runtimeStateError = runtimeStateError; }
+            internal StateManager(ErrorManager errorManager,RuntimeStateDevice RuntimeStateDevice, RuntimeFlags runtimeFlags, RuntimeInfo runtimeInfo, ConfigurationSMS configurationSMS, RuntimeStateError runtimeStateError)
+            { this._errorManager = errorManager; this._runtimeStateDevice = RuntimeStateDevice; this._runtimeFlags = runtimeFlags; this._runtimeInfo = runtimeInfo; this._configurationSMS = configurationSMS; this._runtimeStateError = runtimeStateError; }
 
             // ================== USB Selection State ==================
             #region USB Selection State
@@ -154,30 +155,35 @@ namespace GSM.Core.Source.Device
             /// </remarks>
             internal bool StatusCheck(string FuncName)
             {
+                bool result = false;
                 STATUS status = this._runtimeStateDevice.Status;
-                if (status == STATUS.INVALID) return false;
-                switch (FuncName)
+                try
                 {
-                    case nameof(Device.DeviceCountGet):
-                    case nameof(Device.DeviceSelect):
-                        return status == STATUS.BASIC_LEVEL || status == STATUS.DISCONNECTED || status == STATUS.DEVICE_SELECTED || status == STATUS.READY || status == STATUS.SMS_BLOCKED;
+                    if (status == STATUS.INVALID) return false;
+                    switch (FuncName)
+                    {
+                        case nameof(Device.DeviceCountGet):
+                        case nameof(Device.DeviceSelect):
+                            return result = (status == STATUS.BASIC_LEVEL || status == STATUS.DISCONNECTED || status == STATUS.DEVICE_SELECTED || status == STATUS.READY || status == STATUS.SMS_BLOCKED);
 
-                    case nameof(Device.DeviceNumberChange):
-                    case nameof(Device.DeviceIdentity):
-                        return status == STATUS.BASIC_LEVEL;
+                        case nameof(Device.DeviceNumberChange):
+                        case nameof(Device.DeviceIdentity):
+                            return result = (status == STATUS.BASIC_LEVEL);
 
-                    case nameof(Device.DeviceUnselect):
-                        return status == STATUS.DISCONNECTED || status == STATUS.DEVICE_SELECTED || status == STATUS.READY || status == STATUS.SMS_BLOCKED;
+                        case nameof(Device.DeviceUnselect):
+                            return result = (status == STATUS.DISCONNECTED || status == STATUS.DEVICE_SELECTED || status == STATUS.READY || status == STATUS.SMS_BLOCKED);
 
-                    case nameof(Device.DeviceRefresh):
-                        return status == STATUS.DEVICE_SELECTED || status == STATUS.READY || status == STATUS.SMS_BLOCKED;
+                        case nameof(Device.DeviceRefresh):
+                            return result = (status == STATUS.DEVICE_SELECTED || status == STATUS.READY || status == STATUS.SMS_BLOCKED);
 
-                    case nameof(Device.SmsSend):
-                        return status == STATUS.READY;
+                        case nameof(Device.SmsSend):
+                            return result = (status == STATUS.READY);
 
-                    default:
-                        return false;
+                        default:
+                            return result = false;
+                    }
                 }
+                finally { if(!result) this._errorManager.ErrorSet(ERROR_CODE.INTERNAL_STATUS, FuncName); }
             }
             #endregion
 
