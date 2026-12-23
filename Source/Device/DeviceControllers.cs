@@ -223,9 +223,7 @@ namespace GSM.Core.Source.Device
         7. IMPLEMENTATION STATUS
         ================================================================================
         The following items are design requirements and are not yet fully integrated into the public API execution flow:
-            - StatusCheck integration.
             - StatusUpdate integration.
-            - API permission enforcement.
             - Final validation of the API permission matrix.
             - SMS_BLOCKED recovery policy.
         ================================================================================
@@ -235,12 +233,12 @@ namespace GSM.Core.Source.Device
         public bool DeviceCountGet() { int deviceCount = CommonDefinitions.NUMBER_INVALID; return this.DeviceCountGet(ref deviceCount); }
         public bool DeviceCountGet(ref int DeviceCount)
         {
-            if (!this._execution.TrySetBusy(nameof(this.DeviceCountGet))) return false;
+            if (!this._execution.TrySetBusy()) return false;
             FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
             try
             {
                 this._logger.FuncStart(nameof(this.DeviceCountGet), FUNC_TYPE.UNCLASSIFIED);
-                if (!this._stateManager.StatusCheck(nameof(this.DeviceCountGet))) return false;
+                if (!this._stateManager.StatusCheck(nameof(this.DeviceCountGet))) { result = FUNC_RESULT.FAIL; return false; }
                 result = this._usbInterface.DeviceCount(ref DeviceCount, InternalValueSet: true);
                 return Helper.FuncResult(result);
             }
@@ -261,12 +259,12 @@ namespace GSM.Core.Source.Device
         }
         public bool DeviceIdentity(int DeviceIndex, ref int DeviceNumber, ref string IMEI)
         {
-            if (!this._execution.TrySetBusy(nameof(this.DeviceIdentity))) return false;
+            if (!this._execution.TrySetBusy()) return false;
             FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
             try
             {
                 this._logger.FuncStart(nameof(this.DeviceIdentity), FUNC_TYPE.UNCLASSIFIED);
-                if (!this._stateManager.StatusCheck(nameof(this.DeviceIdentity))) return false;
+                if (!this._stateManager.StatusCheck(nameof(this.DeviceIdentity))) { result = FUNC_RESULT.FAIL; return false; }
                 result = this._maintenance.DeviceIdentity(DeviceIndex, ref DeviceNumber, ref IMEI);
                 return Helper.FuncResult(result);
             }
@@ -282,12 +280,12 @@ namespace GSM.Core.Source.Device
         //Device Number Change
         public bool DeviceNumberChange(int DeviceNumberNew)
         {
-            if (!this._execution.TrySetBusy(nameof(this.DeviceNumberChange))) return false;
+            if (!this._execution.TrySetBusy()) return false;
             FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
             try
             {
                 this._logger.FuncStart(nameof(this.DeviceNumberChange), FUNC_TYPE.UNCLASSIFIED);
-                if (!this._stateManager.StatusCheck(nameof(this.DeviceNumberChange))) return false;
+                if (!this._stateManager.StatusCheck(nameof(this.DeviceNumberChange))) { result = FUNC_RESULT.FAIL; return false; }
                 result = this._usbInterface.DeviceNumberSet(DeviceNumberNew);
                 return Helper.FuncResult(result);
             }
@@ -309,12 +307,12 @@ namespace GSM.Core.Source.Device
         /// </returns>
         public bool DeviceSelect()
         {
-            if (!this._execution.TrySetBusy(nameof(this.DeviceSelect))) return false;
+            if (!this._execution.TrySetBusy()) return false;
             FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
             try
             {
                 this._logger.FuncStart(nameof(this.DeviceSelect), FUNC_TYPE.UNCLASSIFIED);
-                if (!this._stateManager.StatusCheck(nameof(this.DeviceSelect))) return false;
+                if (!this._stateManager.StatusCheck(nameof(this.DeviceSelect))) { result = FUNC_RESULT.FAIL; return false; }
                 result = this._usbInterface.SelectByDeviceNumber(this._runtime.Properties.USBInterface.DeviceNumber);
                 return Helper.FuncResult(result);
             }
@@ -329,12 +327,12 @@ namespace GSM.Core.Source.Device
         //Device Index Unselect
         public bool DeviceUnselect()
         {
-            if (!this._execution.TrySetBusy(nameof(this.DeviceUnselect))) return false;
+            if (!this._execution.TrySetBusy()) return false;
             FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
             try
             {
                 this._logger.FuncStart(nameof(this.DeviceUnselect), FUNC_TYPE.UNCLASSIFIED);
-                if (!this._stateManager.StatusCheck(nameof(this.DeviceUnselect))) return false;
+                if (!this._stateManager.StatusCheck(nameof(this.DeviceUnselect))) { result = FUNC_RESULT.FAIL; return false; }
                 result = this._usbInterface.DeviceUnselect();
                 return Helper.FuncResult(result);
             }
@@ -349,12 +347,12 @@ namespace GSM.Core.Source.Device
         //Refresh
         public bool DeviceRefresh(bool PowerOnAllow = true)
         {
-            if (!this._execution.TrySetBusy(nameof(this.DeviceRefresh))) return false;
+            if (!this._execution.TrySetBusy()) return false;
             FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
             try
             {
                 this._logger.FuncStart(nameof(this.DeviceRefresh), FUNC_TYPE.UNCLASSIFIED);
-                if (!this._stateManager.StatusCheck(nameof(this.DeviceRefresh))) return false;
+                if (!this._stateManager.StatusCheck(nameof(this.DeviceRefresh))) { result = FUNC_RESULT.FAIL; return false; }
                 result = this._maintenance.DeviceRefresh(PowerOnAllow);
                 return Helper.FuncResult(result);
             }
@@ -369,12 +367,12 @@ namespace GSM.Core.Source.Device
         //SMS Send
         public bool SmsSend(string PhoneNumber, string SmsText, ref List<string> SMSReference)
         {
-            if (!this._execution.TrySetBusy(nameof(this.SmsSend))) return false;
+            if (!this._execution.TrySetBusy()) return false;
             FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
             try
             {
                 this._logger.FuncStart(nameof(this.SmsSend), FUNC_TYPE.UNCLASSIFIED);
-                if (!this._stateManager.StatusCheck(nameof(this.SmsSend))) return false;
+                if (!this._stateManager.StatusCheck(nameof(this.SmsSend))) { result = FUNC_RESULT.FAIL; return false; }
                 result = this._smsSend.Send(PhoneNumber, SmsText, ref SMSReference);
                 return Helper.FuncResult(result);
             }

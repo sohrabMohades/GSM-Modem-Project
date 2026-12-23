@@ -23,10 +23,10 @@ namespace GSM.Core.Source.Device
             /// <returns>
             /// True if the Busy state was acquired; otherwise, false.
             /// </returns>
-            internal bool TrySetBusy(string FuncName) 
+            internal bool TrySetBusy() 
             {
+                if (Interlocked.CompareExchange(ref this._runtimeStateDevice.Busy, 1, 0) != 0) return false;
                 this._errorManager.ErrorReset();
-                if (Interlocked.CompareExchange(ref this._runtimeStateDevice.Busy, 1, 0) == 0) { this._errorManager.ErrorSet(ERROR_CODE.BUSY, FuncName); return false; }
                 return true; 
             }
             /// <summary>

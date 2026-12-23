@@ -151,7 +151,8 @@ namespace GSM.Core.Source.Device
             /// <remarks>
             /// API permissions are defined centrally according to the Device API permission matrix.
             /// The INVALID status and unknown API names are always rejected.
-            /// This method only checks the current status and does not modify it.
+            /// This method does not modify the Device status.
+            /// An INTERNAL_STATUS error is recorded when the specified API is rejected.
             /// </remarks>
             internal bool StatusCheck(string FuncName)
             {
