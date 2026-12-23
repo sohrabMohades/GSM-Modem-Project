@@ -51,6 +51,7 @@ namespace GSM.Core.Source.Device
 
         Allowed operation:
             - DeviceSelect
+            - DeviceUnselect
 
         DeviceSelect is responsible for attempting to select the previously assigned DeviceNumber and restore the connection.
         DeviceIdentity and selection by DeviceIndex are not allowed. The Device must not be rebound to another physical modem.
@@ -62,8 +63,9 @@ namespace GSM.Core.Source.Device
         The device is selected, but a successful Refresh has not yet established the READY condition.
 
         Allowed operations:
-            - DeviceRefresh
+            - DeviceSelect
             - DeviceUnselect
+            - DeviceRefresh
 
         Normal operational functions must wait until READY.
 
@@ -73,8 +75,9 @@ namespace GSM.Core.Source.Device
         The Device is selected and its latest Refresh operation completed successfully. Normal device operations are allowed.
 
         Allowed operations:
-            - DeviceRefresh
+            - DeviceSelect
             - DeviceUnselect
+            - DeviceRefresh
             - SmsSend
             - Other normal device operations
 
@@ -84,9 +87,10 @@ namespace GSM.Core.Source.Device
         The Device is connected and selected, but SMS transmission is blocked because the consecutive SMS failure counter exceeded its configured limit.
 
         Allowed operations:
-            - DeviceRefresh
+            - DeviceSelect
             - DeviceUnselect
-            - Non -SMS Send operations
+            - DeviceRefresh
+            - Non-SMS Send operations
 
         SmsSend is prohibited.
 
