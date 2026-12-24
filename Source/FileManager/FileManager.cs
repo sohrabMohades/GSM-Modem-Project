@@ -44,16 +44,11 @@ namespace GSM.Core.Source.FileManager
             {
                 this.ResetError();
                 this._filePath = AppDomain.CurrentDomain.BaseDirectory;
-                if (result = this.CheckFileExist(this._filePath , this._fileName , this._fileType)) this.DeleteAll(); 
+                if (result = System.IO.File.Exists(Path.Combine(this._filePath, this._fileName + this._fileType))) { this._status = STATUS.READY; this.DeleteAll(); }
                 else FileManagerFail(this._filePath + this._fileName + this._fileType + " NOT Exist");
             }
             catch (Exception ex) { result = false; FileManagerFail(ex.Message); }
             finally { this._status = (result) ? STATUS.READY : STATUS.INVALID; }
-        }
-        private bool CheckFileExist(string FilePath, string FileName, string FileType)
-        {
-            try { return System.IO.File.Exists(Path.Combine(FilePath, FileName + FileType)); }
-            catch (Exception ex) { return this.SetError(ERROR_CODE.EXIST_FILE, ex.Message);}
         }
         private void FileManagerFail(string ErrorMessage)
         {
@@ -82,7 +77,7 @@ namespace GSM.Core.Source.FileManager
                 string mainFile;
                 files = Directory.GetFiles(this._filePath, this._fileName + "*" + this._fileType);
                 mainFile = Path.Combine(this._filePath, this._fileName + this._fileType);
-                foreach (string file in files) if (file != mainFile) System.IO.File.Delete(file);
+                foreach (string file in files) if (!string.Equals(file, mainFile, StringComparison.OrdinalIgnoreCase)) System.IO.File.Delete(file);
                 return true;
             }
             catch (Exception ex) { return this.SetError(ERROR_CODE.DELETE_ALL, ex.Message); }
@@ -123,7 +118,7 @@ namespace GSM.Core.Source.FileManager
         {
             this.ResetError();
             bool result = this.StatusCheck("Invalid status for deleting file");
-            result = (result) ? this.DeleteFileProcess(FileName) : result;
+            result = (result) ? this.DeleteFileProcess(FileName + this._fileType) : result;
             return result;
         }
         private bool DeleteFileProcess(string FileName)
@@ -138,8 +133,8 @@ namespace GSM.Core.Source.FileManager
             string filePath = Path.Combine(this._filePath, FileName);
             // Delete only files in the configured directory.
             if (!System.IO.File.Exists(filePath)) return true;
-            System.IO.File.Delete(filePath);
-            return true;
+            try { System.IO.File.Delete(filePath); return true; }
+            catch (Exception ex) { return this.SetError(ERROR_CODE.DELETE_FILE, ex.Message); }
         }
 
         private bool StatusCheck(string ErrorMessage) { if (this._status == STATUS.READY) return true; return this.SetError(ERROR_CODE.STATUS_INVALID, ErrorMessage); }
