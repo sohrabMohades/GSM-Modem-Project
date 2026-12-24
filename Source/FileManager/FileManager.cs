@@ -186,8 +186,8 @@ namespace GSM.Core.Source.FileManager
         }
         private bool DeleteFileProcess(string FileName)
         {
-            int fileNumber;
-            string prefix = this._fileName, extension = this._fileType, fileNumberText, filePath;
+            //int fileNumber;
+            string prefix = this._fileName, extension = this._fileType, filePath;//,fileNumberText ;
             try
             {
                 // Reject empty file names and paths.
@@ -196,9 +196,9 @@ namespace GSM.Core.Source.FileManager
                 if (!FileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || !FileName.EndsWith(extension, StringComparison.OrdinalIgnoreCase) || FileName.Length <= prefix.Length + extension.Length)
                     return this.SetError(ERROR_CODE.DELETE_FILE, "File name is not allowed.");
 
-                fileNumberText = FileName.Substring(prefix.Length, FileName.Length - prefix.Length - extension.Length);
-                if (!int.TryParse(fileNumberText, NumberStyles.None, CultureInfo.InvariantCulture, out fileNumber) || fileNumber < 0 || fileNumber >= _fileCount || !string.Equals(fileNumberText, fileNumber.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal))
-                    return this.SetError(ERROR_CODE.DELETE_FILE, "File name is not allowed.");
+                //fileNumberText = FileName.Substring(prefix.Length, FileName.Length - prefix.Length - extension.Length);
+                //if (!int.TryParse(fileNumberText, NumberStyles.None, CultureInfo.InvariantCulture, out fileNumber) || fileNumber < 0 || fileNumber >= _fileCount || !string.Equals(fileNumberText, fileNumber.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal))
+                //    return this.SetError(ERROR_CODE.DELETE_FILE, "File name is not allowed.");
 
                 filePath = Path.Combine(this._filePath, FileName);
                 // Delete only files in the configured directory.
