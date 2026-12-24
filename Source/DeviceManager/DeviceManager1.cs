@@ -378,13 +378,13 @@ namespace GSM.Core.Source.DeviceManager
             try
             {
                 this._fileManage = new FileManager.FileManager();
-                if (this._fileManage.Status != FileManager.FileManager.STATUS.READY)
+                if (this._fileManage.IsReady)
                 {
-                    return false;
+                    return true;
                 }
                 else
                 {
-                    return true;
+                    return false;
                 }
             }
             catch (Exception ex)
@@ -395,7 +395,7 @@ namespace GSM.Core.Source.DeviceManager
         }
         private bool MainDllFileName()
         {
-            if (this._fileManage.Status == FileManager.FileManager.STATUS.READY)
+            if (this._fileManage.IsReady)
             {
                 return true;
             }
@@ -495,7 +495,7 @@ namespace GSM.Core.Source.DeviceManager
         }
         private bool NewDllFileName(ref string FileName)
         {
-            if (this._fileManage.Status == FileManager.FileManager.STATUS.READY)
+            if (this._fileManage.IsReady)
             {
                 if (this._fileManage.CreateNewFile(out FileName))
                 {
