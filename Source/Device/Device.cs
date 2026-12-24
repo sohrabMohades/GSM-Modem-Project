@@ -71,6 +71,9 @@ namespace GSM.Core.Source.Device
             set => this._configuration.Network.SignalMinAcceptableValue = (value >= SIGNAL_MIN && value <= SIGNAL_MAX) ? value : this._configuration.Network.SignalMinAcceptableValue;
         }
 
+        public int DeviceIndexMax => Math.Min(DEVICE_INDEX_UNSELECT - 1, Math.Min(DEVICE_INDEX_UNSELECT - 1, DEVICE_NUMBER_MAX));
+        public int DeviceIndexMin => DEVICE_INDEX_MIN;
+
         //constructor
         public Device(FileManager.FileManager fileManager, DEVICE_DLL_MODE DllMode)
         {
