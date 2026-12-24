@@ -93,7 +93,7 @@ namespace GSM.Core.Source.Device
                 //FileManager
                 try
                 {
-                    if(fileManager == null || !fileManager.IsReady) throw new ArgumentException("Invalid File Manager instance.", nameof(fileManager));
+                    if (fileManager == null || !fileManager.IsReady) throw new ArgumentException("Invalid File Manager instance.", nameof(fileManager));
                     if (!Enum.IsDefined(typeof(DEVICE_DLL_MODE), DllMode)) throw new ArgumentException("Invalid DLL mode.", nameof(DllMode));
                     if (DllMode == DEVICE_DLL_MODE.MAIN) { if (!fileManager.MainFileGet(out this._deviceLifecycle._dllFileName)) throw new ArgumentException("Main DLL file not found."); }
                     else { if (!fileManager.CreateNewFile(out this._deviceLifecycle._dllFileName)) throw new ArgumentException("Failed to create new DLL file."); }
@@ -113,6 +113,9 @@ namespace GSM.Core.Source.Device
                 // Initialize Components with DLL Wrapper
                 if (result)
                 {
+                    this._lifecycle = new Lifecycle(null, this._errorManager, this._logger, this._runtime.State.Device, this._deviceLifecycle);
+                    this._stateManager = new StateManager(this._errorManager, this._runtime.State.Device, this._runtime.Flags, this._runtime.Info, this._configuration.SMS, this._runtime.State.Error);
+                    this._execution = new Execution(this._errorManager, this._runtime.Execution, this._runtime.State.Device, this._configuration.Execution);
                     this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, this._dllWrapper, this._errorTracer);
                     this._buffer = new Buffer(this._logger, this._errorManager, this._dllWrapper, this._configuration.Buffer);
                     this._usbInterface = new USBInterface(this._logger, this._errorManager, this._dllWrapper, this._stateManager, this._runtime.Properties.USBInterface, this._configuration);
@@ -122,10 +125,10 @@ namespace GSM.Core.Source.Device
                     this._smsSend = new SMSSend(this._logger, this._stateManager, this._dllWrapper, this._errorManager, this._communicationConfiguration, this._configuration.SMS, this._runtime.Properties.Network);
                     this._aTCommandBasic = new ATCommandBasic(this._logger, this._dllWrapper, this._errorManager, this._runtime.State.ATCommand, this._configuration.ATCommandBasic);
                 }
-                this._stateManager.ConstructorStatusUpdate(result);
             }
             finally
             {
+                this._stateManager.ConstructorStatusUpdate(result);
                 this._logger.FuncEnd(Helper.FuncResult(result));
                 if (!result) this._lifecycle.Dispose();
             }
