@@ -42,5 +42,16 @@ namespace GSM.Core.Source.DeviceManager
                 this._mainDevice = null;
         }
 
+        /// <summary>
+        /// Adds a successfully initialized Device to the managed collection.
+        /// </summary>
+        private bool DeviceAdd(GsmDevice Device)
+        {
+            if (!this._isReady || Device == null) return false;
+            if (Device.ErrorCode != GsmDevice.ERROR_CODE.NO_ERROR) return false;
+            if (this._devices.Contains(Device)) return false;
+            this._devices.Add(Device);
+            return true;
+        }
     }
 }
