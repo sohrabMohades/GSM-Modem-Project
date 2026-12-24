@@ -37,6 +37,7 @@ namespace GSM.Core.Source.Device
             /// </summary>
             internal void Dispose()
             {
+                this._runtimeStateDevice.Status = STATUS.INVALID;
                 if (this._deviceLifecycle._disposed) return;
                 if (this._dllWrapper != null) this._dllWrapper.Dispose();
                 this._logger.Dispose();
