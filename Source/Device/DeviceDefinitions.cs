@@ -57,6 +57,7 @@ namespace GSM.Core.Source.Device
             DEVICE_SELECT_INDEX,            // Failed to select a Device using its DeviceIndex.
             DEVICE_SELECT_NUMBER,           // Failed to select a Device using its DeviceNumber.
             DEVICE_NUMBER,                  // DeviceNumber is invalid or outside the supported range.
+            DEVICE_NUMBER_INVALID_CHANGE,   // DeviceNumber change is invalid.
             EXECUTE_TIMEOUT,                // A Device operation exceeded its allowed execution time.
             BUSY,                           // The Device is busy executing another operation.
             INTERNAL_STATUS,                // The current internal Device status does not allow the operation.

@@ -79,6 +79,7 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.DeviceIdentity), FUNC_TYPE.UNCLASSIFIED);
+                    if(DeviceIndex == DEVICE_INDEX_UNSELECT) return result = FUNC_RESULT.FAIL;
                     RuntimePropertiesReset();
                     if ((result = this._usbInterface.SelectByIndex(DeviceIndex)) == FUNC_RESULT.SUCCESS)
                         if ((result = this._properties.GSMConnectionTest()) == FUNC_RESULT.SUCCESS) result = this._properties.IMEI();
