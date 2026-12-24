@@ -115,6 +115,7 @@ namespace GSM.Core.Source.DeviceManager
                 else status = DEVICE_DETECTION_STATUS.IMEI_FAIL;
                 DiscoveryItems.Add(new DeviceDiscoveryItem(deviceIndex, deviceNumber, imei, status));
             }
+            this._mainDevice.DeviceUnselect();
             return true;
         }
 
