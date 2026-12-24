@@ -60,10 +60,6 @@ namespace GSM.Core.Source.FileManager
         /// </summary>
         public string ErrorMessage { get => this._errorMessage; }
         /// <summary>
-        /// Gets the name of the main DLL file, including its extension.
-        /// </summary>
-        public string MainFile { get => this._fileName + this._fileType; }
-        /// <summary>
         /// Gets the name of the last created DLL file, including its extension.
         /// </summary>
         public string LastCreateFile { get => this._lastFileName + this._fileType;}

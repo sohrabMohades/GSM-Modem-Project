@@ -93,6 +93,7 @@ namespace GSM.Core.Source.Device
                 //FileManager
                 try
                 {
+                    if(fileManager == null || !fileManager.IsReady) throw new ArgumentException("Invalid File Manager instance.", nameof(fileManager));
                     if (!Enum.IsDefined(typeof(DEVICE_DLL_MODE), DllMode)) throw new ArgumentException("Invalid DLL mode.", nameof(DllMode));
                     if (DllMode == DEVICE_DLL_MODE.MAIN) { if (!fileManager.MainFileGet(out this._deviceLifecycle._dllFileName)) throw new ArgumentException("Main DLL file not found."); }
                     else { if (!fileManager.CreateNewFile(out this._deviceLifecycle._dllFileName)) throw new ArgumentException("Failed to create new DLL file."); }
