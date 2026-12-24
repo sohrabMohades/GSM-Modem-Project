@@ -23,12 +23,18 @@ namespace GSM.Core.Source.FileManager
         /// </summary>
         public enum ERROR_CODE
         {
-            NO_ERROR = 0,               // No error occurred.
-            CONSTRUCTOR_FAIL = 1,       // The file manager initialization failed.
-            STATUS_INVALID = 2,         // The file manager is not ready.
-            CREATE_FILE = 3,            // Creating a new DLL file failed.
-            DELETE_ALL = 4,             // Deleting DLL copies failed.
-            DELETE_FILE = 5,            // Deleting the specified DLL file failed.
+            /// <summary>No error occurred.</summary>
+            NO_ERROR = 0,
+            /// <summary>The file manager initialization failed.</summary>
+            CONSTRUCTOR_FAIL = 1,
+            /// <summary>The file manager is not ready.</summary>
+            STATUS_INVALID = 2,
+            /// <summary>Creating a new DLL file failed.</summary>
+            CREATE_FILE = 3,
+            /// <summary>Deleting DLL copies failed.</summary>
+            DELETE_ALL = 4,
+            /// <summary>Deleting the specified DLL file failed.</summary>
+            DELETE_FILE = 5,
         }
 
         private string _fileName = "DllManshoorGSM";
