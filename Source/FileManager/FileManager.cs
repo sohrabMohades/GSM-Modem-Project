@@ -16,10 +16,11 @@ namespace GSM.Core.Source.FileManager
         {
             NO_ERROR = 0,
             CONSTRUCTOR_FAIL = 1,
-            CREATE_FILE = 2,
-            DELETE_ALL = 3,
-            DELETE_FILE = 4,
-            EXIST_FILE = 5
+            STATUS_INVALID = 2,
+            CREATE_FILE = 3,
+            DELETE_ALL = 4,
+            DELETE_FILE = 5,
+            EXIST_FILE = 6
         }
 
         private string _fileName = "DllManshoorGSM";
@@ -38,14 +39,16 @@ namespace GSM.Core.Source.FileManager
 
         public FileManager()
         {
+            bool result = false;
             try
             {
                 this.ResetError();
                 this._filePath = AppDomain.CurrentDomain.BaseDirectory;
-                if (!this.CheckFileExist(this._filePath , this._fileName , this._fileType)) FileManagerFail(this._filePath + this._fileName + this._fileType + " NOT Exist");
-                else this.DeleteAll(); 
+                if (result = this.CheckFileExist(this._filePath , this._fileName , this._fileType)) this.DeleteAll(); 
+                else FileManagerFail(this._filePath + this._fileName + this._fileType + " NOT Exist");
             }
-            catch (Exception ex) { FileManagerFail(ex.Message); }
+            catch (Exception ex) { result = false; FileManagerFail(ex.Message); }
+            finally { this._status = (result) ? STATUS.READY : STATUS.INVALID; }
         }
         private bool CheckFileExist(string FilePath, string FileName, string FileType)
         {
@@ -110,6 +113,7 @@ namespace GSM.Core.Source.FileManager
                     if (!fileFind) { System.IO.File.Copy(sourceFile, destFile, true); FileName = this._fileName + fileNumber.ToString(); }
                     fileNumber++;
                 }
+                if(!fileFind) this.SetError(ERROR_CODE.CREATE_FILE, "Failed to create new file.");
                 return !fileFind;
             }
             catch (Exception ex) { FileName = string.Empty; return this.SetError(ERROR_CODE.CREATE_FILE, ex.Message); }
@@ -138,7 +142,7 @@ namespace GSM.Core.Source.FileManager
             return true;
         }
 
-        private bool StatusCheck(string ErrorMessage) { if (this._status == STATUS.READY) return true; return this.SetError(ERROR_CODE.DELETE_ALL, ErrorMessage); }
+        private bool StatusCheck(string ErrorMessage) { if (this._status == STATUS.READY) return true; return this.SetError(ERROR_CODE.STATUS_INVALID, ErrorMessage); }
         private void ResetError() { this._errorCode = ERROR_CODE.NO_ERROR; this._errorMessage = string.Empty; }
         private bool SetError(ERROR_CODE ErrorCode, string ErrorMessage) { this._errorCode = ErrorCode; this._errorMessage = ErrorMessage; return false; }
     }
