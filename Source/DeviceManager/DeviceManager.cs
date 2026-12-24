@@ -1,7 +1,8 @@
 ﻿
+using System;
+using System.Collections.Generic;
 using GsmDevice = GSM.Core.Source.Device.Device;
 using GsmFileManager = GSM.Core.Source.FileManager.FileManager;
-using System.Collections.Generic;
 
 namespace GSM.Core.Source.DeviceManager
 {
@@ -86,5 +87,35 @@ namespace GSM.Core.Source.DeviceManager
             Device.Dispose();
             return true;
         }
+
+        /// <summary>
+        /// Discovers connected modems and records their identification results.
+        /// </summary>
+        private bool DeviceDiscovery(out List<DeviceDiscoveryItem> DiscoveryItems)
+        {
+            DiscoveryItems = new List<DeviceDiscoveryItem>();
+            if (!this._isReady) return false;
+            // Calculate the supported DeviceIndex range.
+            int deviceIndexMin = this._mainDevice.DeviceIndexMin, deviceIndexMax = this._mainDevice.DeviceIndexMax, deviceCount = 0, lastDeviceIndex = 0, deviceNumber;
+            string imei;
+            DEVICE_DETECTION_STATUS status;
+            // Get connected device count.
+            if (!this._mainDevice.DeviceCountGet(ref deviceCount)) return false;
+            if (deviceCount <= 0) return true;
+            lastDeviceIndex = Math.Min(deviceIndexMin + deviceCount - 1, lastDeviceIndex);
+            // Identify each connected modem.
+            for (int deviceIndex = deviceIndexMin; deviceIndex <= lastDeviceIndex; deviceIndex++)
+            {
+                deviceNumber = -1;
+                imei = string.Empty;
+                bool result = this._mainDevice.DeviceIdentity(deviceIndex, ref deviceNumber, ref imei);
+                if (result) status = DEVICE_DETECTION_STATUS.OK;
+                else if (deviceNumber < 0) status = DEVICE_DETECTION_STATUS.FAIL;
+                else status = DEVICE_DETECTION_STATUS.IMEI_FAIL;
+                DiscoveryItems.Add(new DeviceDiscoveryItem(deviceIndex, deviceNumber, imei, status));
+            }
+            return true;
+        }
+
     }
 }
