@@ -12,9 +12,12 @@ namespace GSM.Core.Source.DeviceManager
     {
         // Shared FileManager instance owned by DeviceManager.
         private readonly GsmFileManager _fileManager;
+        // Dedicated Device instance used exclusively for modem discovery.
         private readonly GsmDevice _mainDevice;
         // Collection of managed Device instances.
         private readonly List<GsmDevice> _devices;
+        // Indicates whether the DeviceManager has been initialized successfully.
+        private bool _isReady = false;
 
         /// <summary>
         /// Gets the managed devices as a read-only collection.
@@ -28,6 +31,19 @@ namespace GSM.Core.Source.DeviceManager
         {
             this._fileManager = new GsmFileManager();
             this._devices = new List<GsmDevice>();
+            try
+            {
+                if (this._fileManager.IsReady)
+                {
+                    this._mainDevice = new GsmDevice(this._fileManager, GsmDevice.DEVICE_DLL_MODE.MAIN);
+                    if (this._mainDevice.ErrorCode != GsmDevice.ERROR_CODE.NO_ERROR) { this._mainDevice.Dispose(); this._mainDevice = null; }
+                    else this._isReady = true;
+                }
+                else
+                    this._mainDevice = null;
+            }
+            catch { this._mainDevice = null; }
         }
+
     }
 }
