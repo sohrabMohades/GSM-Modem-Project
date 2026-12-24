@@ -16,6 +16,7 @@ namespace GSM.Core.Source.Device
         internal sealed partial class Maintenance
         {
             private readonly Logger _logger;
+            private readonly ErrorManager _errorManager;
             private readonly StateManager _stateManager;
             private readonly USBInterface _usbInterface;
             private readonly Properties _properties;
@@ -38,8 +39,8 @@ namespace GSM.Core.Source.Device
             /// The runtime properties instance used to access and reset the device's
             /// stored property values.
             /// </param>
-            internal Maintenance(Logger logger, StateManager stateManager, USBInterface usbInterface, Properties properties, RuntimeProperties runtimeProperties)
-            { this._logger = logger; this._stateManager = stateManager; this._usbInterface = usbInterface; this._properties = properties; this._runtimeProperties = runtimeProperties;}
+            internal Maintenance(Logger logger, ErrorManager errorManager, StateManager stateManager, USBInterface usbInterface, Properties properties, RuntimeProperties runtimeProperties)
+            { this._logger = logger;this._errorManager = errorManager; this._stateManager = stateManager; this._usbInterface = usbInterface; this._properties = properties; this._runtimeProperties = runtimeProperties;}
 
             /// <summary>
             /// Identifies a device by its USB device index.
@@ -79,7 +80,7 @@ namespace GSM.Core.Source.Device
                 try
                 {
                     this._logger.FuncStart(nameof(this.DeviceIdentity), FUNC_TYPE.UNCLASSIFIED);
-                    if(DeviceIndex == DEVICE_INDEX_UNSELECT) return result = FUNC_RESULT.FAIL;
+                    if (DeviceIndex == DEVICE_INDEX_UNSELECT) { this._errorManager.ErrorSet(ERROR_CODE.INVALID_INPUT, "Invalid device index."); return result = FUNC_RESULT.FAIL; }
                     RuntimePropertiesReset();
                     if ((result = this._usbInterface.SelectByIndex(DeviceIndex)) == FUNC_RESULT.SUCCESS)
                         if ((result = this._properties.GSMConnectionTest()) == FUNC_RESULT.SUCCESS) result = this._properties.IMEI();
