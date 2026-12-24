@@ -20,7 +20,6 @@ namespace GSM.Core.Source.FileManager
             CREATE_FILE = 3,
             DELETE_ALL = 4,
             DELETE_FILE = 5,
-            EXIST_FILE = 6
         }
 
         private string _fileName = "DllManshoorGSM";
@@ -89,7 +88,7 @@ namespace GSM.Core.Source.FileManager
             this.ResetError();
             bool result = this.StatusCheck("Invalid status for creating new file");
             result = (result) ? this.CreateNewFileProcess(out FileName) : result;
-            this._lastFileName = (result) ? FileName : string.Empty;
+            this._lastFileName = (result) ? FileName + this._fileType : string.Empty;
             return result;
         }
         private bool CreateNewFileProcess(out string FileName)
@@ -118,7 +117,7 @@ namespace GSM.Core.Source.FileManager
         {
             this.ResetError();
             bool result = this.StatusCheck("Invalid status for deleting file");
-            result = (result) ? this.DeleteFileProcess(FileName + this._fileType) : result;
+            result = (result) ? this.DeleteFileProcess(FileName) : result;
             return result;
         }
         private bool DeleteFileProcess(string FileName)
