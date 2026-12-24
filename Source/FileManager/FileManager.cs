@@ -43,7 +43,7 @@ namespace GSM.Core.Source.FileManager
             {
                 this.ResetError();
                 this._filePath = AppDomain.CurrentDomain.BaseDirectory;
-                if (result = System.IO.File.Exists(Path.Combine(this._filePath, this._fileName + this._fileType))) { this._status = STATUS.READY; this.DeleteAll(); }
+                if (result = File.Exists(Path.Combine(this._filePath, this._fileName + this._fileType))) { this._status = STATUS.READY; this.DeleteAll(); }
                 else FileManagerFail(this._filePath + this._fileName + this._fileType + " NOT Exist");
             }
             catch (Exception ex) { result = false; FileManagerFail(ex.Message); }
@@ -76,7 +76,7 @@ namespace GSM.Core.Source.FileManager
                 string mainFile;
                 files = Directory.GetFiles(this._filePath, this._fileName + "*" + this._fileType);
                 mainFile = Path.Combine(this._filePath, this._fileName + this._fileType);
-                foreach (string file in files) if (!string.Equals(file, mainFile, StringComparison.OrdinalIgnoreCase)) System.IO.File.Delete(file);
+                foreach (string file in files) if (!string.Equals(file, mainFile, StringComparison.OrdinalIgnoreCase)) File.Delete(file);
                 return true;
             }
             catch (Exception ex) { return this.SetError(ERROR_CODE.DELETE_ALL, ex.Message); }
@@ -88,7 +88,8 @@ namespace GSM.Core.Source.FileManager
             this.ResetError();
             bool result = this.StatusCheck("Invalid status for creating new file");
             result = (result) ? this.CreateNewFileProcess(out FileName) : result;
-            this._lastFileName = (result) ? FileName + this._fileType : string.Empty;
+            this._lastFileName = (result) ? FileName : string.Empty;
+            FileName = (result) ? FileName + this._fileType : string.Empty;
             return result;
         }
         private bool CreateNewFileProcess(out string FileName)
@@ -103,8 +104,8 @@ namespace GSM.Core.Source.FileManager
                 while (fileFind && fileNumber < _fileCount)
                 {
                     destFile = Path.Combine(this._filePath, this._fileName + fileNumber.ToString() + this._fileType);
-                    fileFind = System.IO.File.Exists(destFile);
-                    if (!fileFind) { System.IO.File.Copy(sourceFile, destFile, true); FileName = this._fileName + fileNumber.ToString(); }
+                    fileFind = File.Exists(destFile);
+                    if (!fileFind) { File.Copy(sourceFile, destFile, true); FileName = this._fileName + fileNumber.ToString(); }
                     fileNumber++;
                 }
                 if(!fileFind) this.SetError(ERROR_CODE.CREATE_FILE, "Failed to create new file.");
@@ -129,10 +130,13 @@ namespace GSM.Core.Source.FileManager
             string extension = this._fileType;
             if (!FileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || !FileName.EndsWith(extension, StringComparison.OrdinalIgnoreCase) || FileName.Length <= prefix.Length + extension.Length)
                 return this.SetError(ERROR_CODE.DELETE_FILE, "File name is not allowed.");
-            string filePath = Path.Combine(this._filePath, FileName);
-            // Delete only files in the configured directory.
-            if (!System.IO.File.Exists(filePath)) return true;
-            try { System.IO.File.Delete(filePath); return true; }
+            try
+            {
+                string filePath = Path.Combine(this._filePath, FileName);
+                // Delete only files in the configured directory.
+                if (!File.Exists(filePath)) return true;
+                File.Delete(filePath); return true;
+            }
             catch (Exception ex) { return this.SetError(ERROR_CODE.DELETE_FILE, ex.Message); }
         }
 
