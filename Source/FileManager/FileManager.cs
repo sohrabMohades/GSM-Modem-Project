@@ -3,23 +3,32 @@ using System.IO;
 
 namespace GSM.Core.Source.FileManager
 {
+    /// <summary>
+    /// Manages the creation and deletion of modem DLL copies.
+    /// </summary>
     public class FileManager
     {
         private const int _fileCount = 1000;
 
+        /// <summary>
+        /// Defines the operational status of the file manager.
+        /// </summary>
         private enum STATUS
         {
             INVALID = 0,
             READY = 1
         }
+        /// <summary>
+        /// Defines the error codes reported by the file manager.
+        /// </summary>
         public enum ERROR_CODE
         {
-            NO_ERROR = 0,
-            CONSTRUCTOR_FAIL = 1,
-            STATUS_INVALID = 2,
-            CREATE_FILE = 3,
-            DELETE_ALL = 4,
-            DELETE_FILE = 5,
+            NO_ERROR = 0,               // No error occurred.
+            CONSTRUCTOR_FAIL = 1,       // The file manager initialization failed.
+            STATUS_INVALID = 2,         // The file manager is not ready.
+            CREATE_FILE = 3,            // Creating a new DLL file failed.
+            DELETE_ALL = 4,             // Deleting DLL copies failed.
+            DELETE_FILE = 5,            // Deleting the specified DLL file failed.
         }
 
         private string _fileName = "DllManshoorGSM";
@@ -30,12 +39,30 @@ namespace GSM.Core.Source.FileManager
         private ERROR_CODE _errorCode;
         private string _errorMessage;
 
+        /// <summary>
+        /// Gets whether the file manager is ready for operations.
+        /// </summary>
         public bool IsReady { get => this._status == STATUS.READY ? true : false; }
+        /// <summary>
+        /// Gets the last error code.
+        /// </summary>
         public ERROR_CODE ErrorCode { get => this._errorCode; }
+        /// <summary>
+        /// Gets the last error message.
+        /// </summary>
         public string ErrorMessage { get => this._errorMessage; }
+        /// <summary>
+        /// Gets the name of the main DLL file, including its extension.
+        /// </summary>
         public string MainFile { get => this._fileName + this._fileType; }
+        /// <summary>
+        /// Gets the name of the last created DLL file, including its extension.
+        /// </summary>
         public string LastCreateFile { get => this._lastFileName + this._fileType;}
 
+        /// <summary>
+        /// Initializes the file manager and removes previously created DLL copies.
+        /// </summary>
         public FileManager()
         {
             bool result = false;
@@ -61,6 +88,10 @@ namespace GSM.Core.Source.FileManager
         
         ~FileManager() => this.DeleteAll();
 
+        /// <summary>
+        /// Deletes all DLL copies while preserving the main DLL file.
+        /// </summary>
+        /// <returns>True if the operation succeeds; otherwise, false.</returns>
         public bool DeleteAll()
         {
             this.ResetError();
@@ -82,6 +113,13 @@ namespace GSM.Core.Source.FileManager
             catch (Exception ex) { return this.SetError(ERROR_CODE.DELETE_ALL, ex.Message); }
         }
 
+        /// <summary>
+        /// Creates a new DLL copy using an available file name.
+        /// </summary>
+        /// <param name="FileName">
+        /// Returns the complete name of the created DLL file, including its extension.
+        /// </param>
+        /// <returns>True if the file is created successfully; otherwise, false.</returns>
         public bool CreateNewFile(out string FileName)
         {
             FileName = string.Empty;
@@ -94,12 +132,12 @@ namespace GSM.Core.Source.FileManager
         }
         private bool CreateNewFileProcess(out string FileName)
         {
+            FileName = string.Empty;
+            bool fileFind = true;
+            int fileNumber = 0;
+            string sourceFile, destFile;
             try
             {
-                FileName = string.Empty;
-                bool fileFind = true;
-                int fileNumber = 0;
-                string sourceFile, destFile;
                 sourceFile = Path.Combine(this._filePath, this._fileName + this._fileType);
                 while (fileFind && fileNumber < _fileCount)
                 {
@@ -114,6 +152,13 @@ namespace GSM.Core.Source.FileManager
             catch (Exception ex) { FileName = string.Empty; return this.SetError(ERROR_CODE.CREATE_FILE, ex.Message); }
         }
 
+        /// <summary>
+        /// Deletes the specified DLL copy from the configured directory.
+        /// </summary>
+        /// <param name="FileName">
+        /// The complete file name, including its extension.
+        /// </param>
+        /// <returns>True if the file is deleted or does not exist; otherwise, false.</returns>
         public bool DeleteFile(string FileName)
         {
             this.ResetError();
@@ -123,15 +168,15 @@ namespace GSM.Core.Source.FileManager
         }
         private bool DeleteFileProcess(string FileName)
         {
-            // Reject empty file names and paths.
-            if (string.IsNullOrWhiteSpace(FileName) || !string.Equals(FileName, Path.GetFileName(FileName), StringComparison.Ordinal)) return this.SetError(ERROR_CODE.DELETE_FILE, "Invalid file name.");
-            // Only allow files matching DllManshoorGSM*.dll.
             string prefix = this._fileName;
             string extension = this._fileType;
-            if (!FileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || !FileName.EndsWith(extension, StringComparison.OrdinalIgnoreCase) || FileName.Length <= prefix.Length + extension.Length)
-                return this.SetError(ERROR_CODE.DELETE_FILE, "File name is not allowed.");
             try
             {
+                // Reject empty file names and paths.
+                if (string.IsNullOrWhiteSpace(FileName) || !string.Equals(FileName, Path.GetFileName(FileName), StringComparison.Ordinal)) return this.SetError(ERROR_CODE.DELETE_FILE, "Invalid file name.");
+                // Only allow files matching DllManshoorGSM*.dll.
+                if (!FileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || !FileName.EndsWith(extension, StringComparison.OrdinalIgnoreCase) || FileName.Length <= prefix.Length + extension.Length)
+                    return this.SetError(ERROR_CODE.DELETE_FILE, "File name is not allowed.");
                 string filePath = Path.Combine(this._filePath, FileName);
                 // Delete only files in the configured directory.
                 if (!File.Exists(filePath)) return true;
