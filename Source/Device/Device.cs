@@ -93,13 +93,13 @@ namespace GSM.Core.Source.Device
                 //Load DLL
                 try
                 {
-                    if (DllMode == DEVICE_DLL_MODE.MAIN) dllFileName = fileManager.MainFile;
-                    else fileManager.CreateNewFile(out dllFileName);
-                    this._deviceLifecycle._dllFileName = (result = !string.IsNullOrEmpty(dllFileName) && fileManager.ErrorCode == FileManager.FileManager.ERROR_CODE.NO_ERROR) ? dllFileName : string.Empty;
-                    this._dllWrapper = (result) ? new DllWrapper.ManshoorGsmDllWrapper(this._deviceLifecycle._dllFileName) : null;
+                    if (!Enum.IsDefined(typeof(DEVICE_DLL_MODE), DllMode)) throw new ArgumentException("Invalid DLL mode.", nameof(DllMode));
+                    if (DllMode == DEVICE_DLL_MODE.MAIN) { if (!fileManager.MainFileGet(out this._deviceLifecycle._dllFileName)) throw new ArgumentException("Main DLL file not found."); }
+                    else { if (!fileManager.CreateNewFile(out this._deviceLifecycle._dllFileName)) throw new ArgumentException("Failed to create new DLL file."); }
+                    this._dllWrapper = new DllWrapper.ManshoorGsmDllWrapper(this._deviceLifecycle._dllFileName);
                     // Initialize Lifecycle with DLL Wrapper
-                    this._lifecycle = (result) ? new Lifecycle(this._dllWrapper, this._errorManager, this._logger, this._runtime.State.Device, this._deviceLifecycle) : this._lifecycle;
-                    result = (result) ? this._lifecycle.DllLoadCheck() : result;
+                    this._lifecycle = new Lifecycle(this._dllWrapper, this._errorManager, this._logger, this._runtime.State.Device, this._deviceLifecycle);
+                    result = this._lifecycle.DllLoadCheck();
                 }
                 catch (Exception ex)
                 {

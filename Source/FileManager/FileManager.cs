@@ -35,6 +35,8 @@ namespace GSM.Core.Source.FileManager
             DELETE_ALL = 4,
             /// <summary>Deleting the specified DLL file failed.</summary>
             DELETE_FILE = 5,
+            /// <summary>Main DLL file not Exist.</summary>
+            MAIN_FILE = 6,
         }
 
         private string _fileName = "DllManshoorGSM";
@@ -93,6 +95,18 @@ namespace GSM.Core.Source.FileManager
         }
         
         ~FileManager() => this.DeleteAll();
+
+        public bool MainFileGet(out string FileName)
+        {
+            FileName = string.Empty;
+            if (!this.StatusCheck("Invalid status for Main File Get")) return false;
+            try 
+            { 
+                if (File.Exists(Path.Combine(this._filePath, this._fileName + this._fileType))) { FileName = this._fileName + this._fileType; return true; }
+                return this.SetError(ERROR_CODE.MAIN_FILE, "Main file not found.");
+            }
+            catch(Exception ex) { FileName = string.Empty; return this.SetError(ERROR_CODE.MAIN_FILE, ex.Message); }
+        }
 
         /// <summary>
         /// Deletes all DLL copies while preserving the main DLL file.
