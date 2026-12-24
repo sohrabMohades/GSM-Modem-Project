@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Globalization;
 
 namespace GSM.Core.Source.FileManager
 {
@@ -185,8 +186,8 @@ namespace GSM.Core.Source.FileManager
         }
         private bool DeleteFileProcess(string FileName)
         {
-            string prefix = this._fileName;
-            string extension = this._fileType;
+            int fileNumber;
+            string prefix = this._fileName, extension = this._fileType, fileNumberText, filePath;
             try
             {
                 // Reject empty file names and paths.
@@ -194,7 +195,12 @@ namespace GSM.Core.Source.FileManager
                 // Only allow files matching DllManshoorGSM*.dll.
                 if (!FileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || !FileName.EndsWith(extension, StringComparison.OrdinalIgnoreCase) || FileName.Length <= prefix.Length + extension.Length)
                     return this.SetError(ERROR_CODE.DELETE_FILE, "File name is not allowed.");
-                string filePath = Path.Combine(this._filePath, FileName);
+
+                fileNumberText = FileName.Substring(prefix.Length, FileName.Length - prefix.Length - extension.Length);
+                if (!int.TryParse(fileNumberText, NumberStyles.None, CultureInfo.InvariantCulture, out fileNumber) || fileNumber < 0 || fileNumber >= _fileCount || !string.Equals(fileNumberText, fileNumber.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal))
+                    return this.SetError(ERROR_CODE.DELETE_FILE, "File name is not allowed.");
+
+                filePath = Path.Combine(this._filePath, FileName);
                 // Delete only files in the configured directory.
                 if (!File.Exists(filePath)) return true;
                 File.Delete(filePath); return true;
