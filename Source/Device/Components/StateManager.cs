@@ -113,7 +113,7 @@ namespace GSM.Core.Source.Device
             internal void StatusUpdate()
             {
                 if (this._runtimeStateError.ErrorCode == ERROR_CODE.DLL_WRAPPER) { this._runtimeStateDevice.Status = STATUS.INVALID; return; }
-                if (this._runtimeStateError.ErrorCode == ERROR_CODE.DEVICE_NUMBER_INVALID_CHANGE) { this._runtimeStateDevice.Status = STATUS.INVALID; return; }
+                if (this._runtimeStateError.ErrorCode == ERROR_CODE.DEVICE_NUMBER_MISMATCH) { this._runtimeStateDevice.Status = STATUS.INVALID; return; }
                 switch (this._runtimeStateDevice.Status)
                 {
                     case STATUS.INVALID:

@@ -19,11 +19,7 @@ namespace GSM.Core.Source.Device
             get => this._deviceLifecycle._dllFileName;
         }
         public int DeviceCount { get => this._runtime.Properties.USBInterface.DeviceCount; }
-        public int DeviceIndex
-        {
-            get => this._runtime.Properties.USBInterface.DeviceIndex;
-            set => this._runtime.Properties.USBInterface.DeviceIndex = (this._usbInterface.DeviceIndexRangeCheck(value) && value != DEVICE_INDEX_UNSELECT) ? value : this._runtime.Properties.USBInterface.DeviceIndex;
-        }
+        public int DeviceIndex { get => this._runtime.Properties.USBInterface.DeviceIndex; }
         public int DeviceNumber { get => this._runtime.Properties.USBInterface.DeviceNumber; }
         public string IMEI { get => this._runtime.Properties.Hardware.IMEI; }
         public bool GsmPower { get => this._runtime.Properties.Hardware.GsmPower == GSM_POWER_STATUS.ON ? true : false; }

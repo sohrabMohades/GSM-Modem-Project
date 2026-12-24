@@ -292,6 +292,7 @@ namespace GSM.Core.Source.Device
             }
             finally
             {
+                this._stateManager.StatusUpdate();
                 this._logger.FuncEnd(result, new { DeviceNumberNew = DeviceNumberNew });
                 this._execution.BusyDeactivate();
                 //------------OperationCompleted Event

@@ -240,7 +240,7 @@ namespace GSM.Core.Source.Device
                         result = (result == FUNC_RESULT.SUCCESS) ? this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber) : result;
                         this._stateManager.USBSelectedByDeviceNumber(result);
                         result = (result == FUNC_RESULT.SUCCESS && (DeviceNumber != oldDeviceNumber && oldDeviceNumber != CommonDefinitions.NUMBER_INVALID || DeviceNumber != deviceNumber)) ? FUNC_RESULT.MAJOR_ERROR : result;
-                        if (result == FUNC_RESULT.MAJOR_ERROR) this._errorManager.ErrorSet(ERROR_CODE.DEVICE_NUMBER_INVALID_CHANGE,$"Invalid DeviceNumber change from old = {oldDeviceNumber} to new = {DeviceNumber} or Selected Device Number = {DeviceNumber} Not equal to Device Number Get = {deviceNumber}");
+                        if (result == FUNC_RESULT.MAJOR_ERROR) this._errorManager.ErrorSet(ERROR_CODE.DEVICE_NUMBER_MISMATCH, $"Invalid DeviceNumber change from old = {oldDeviceNumber} to new = {DeviceNumber} or Selected Device Number = {DeviceNumber} Not equal to Device Number Get = {deviceNumber}");
                         this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, DeviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);
                         this._stateManager.USBSelectedByDeviceNumberFlagsUpdate(result);
                     }
@@ -408,6 +408,7 @@ namespace GSM.Core.Source.Device
                         result = (result == FUNC_RESULT.SUCCESS) ? this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber) : result;
                         this._stateManager.USBSelectedByIndex(result);
                         result = (result == FUNC_RESULT.SUCCESS && DeviceNumber != deviceNumber) ? FUNC_RESULT.MAJOR_ERROR : result;
+                        if(result == FUNC_RESULT.MAJOR_ERROR) this._errorManager.ErrorSet(ERROR_CODE.DEVICE_NUMBER_SET, $"Invalid DeviceNumber change Targe  = {DeviceNumber} but response = {deviceNumber}");
                         this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, deviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);
                     }
                     //if New Device Number NOT checked then set Device Select Status

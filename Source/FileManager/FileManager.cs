@@ -62,7 +62,7 @@ namespace GSM.Core.Source.FileManager
         /// <summary>
         /// Gets the name of the last created DLL file, including its extension.
         /// </summary>
-        public string LastCreateFile { get => this._lastFileName + this._fileType;}
+        public string LastCreateFile { get => string.IsNullOrEmpty(this._lastFileName) ? string.Empty : this._lastFileName + this._fileType; }
 
         /// <summary>
         /// Initializes the file manager and removes previously created DLL copies.

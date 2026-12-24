@@ -519,7 +519,7 @@ namespace GSM.Core.Source.DeviceManager
             try
             {
                 device = new Device.Device(this._fileManage, Device.Device.DEVICE_DLL_MODE.COPY);
-                device.DeviceIndex = DeviceIndex;
+                //device.DeviceIndex = DeviceIndex;
                 result = device.DeviceNumberChange(DeviceIndex);
                 if (result)
                 {
