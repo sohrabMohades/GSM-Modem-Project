@@ -163,7 +163,7 @@ namespace GSM.Core.Source.FileManager
                     if (!fileFind) { File.Copy(sourceFile, destFile, true); FileName = this._fileName + fileNumber.ToString(); }
                     fileNumber++;
                 }
-                if(!fileFind) this.SetError(ERROR_CODE.CREATE_FILE, "Failed to create new file.");
+                if(fileFind) this.SetError(ERROR_CODE.CREATE_FILE, "Failed to create new file.");
                 return !fileFind;
             }
             catch (Exception ex) { FileName = string.Empty; return this.SetError(ERROR_CODE.CREATE_FILE, ex.Message); }
