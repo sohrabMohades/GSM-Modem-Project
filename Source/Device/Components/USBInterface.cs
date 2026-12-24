@@ -407,8 +407,11 @@ namespace GSM.Core.Source.Device
                         result = this.SelectByIndexExecute(this._runtimeProperties.DeviceIndex, (int)OPERATION_DELAY_MS.AFTER_DEVICE_NUM_CHANGE);
                         result = (result == FUNC_RESULT.SUCCESS) ? this.DeviceNumberGetExecute((int)TRY_COUNT.NORMAL, (int)OPERATION_DELAY_MS.NORMAL_SHORT, ref deviceNumber) : result;
                         this._stateManager.USBSelectedByIndex(result);
-                        result = (result == FUNC_RESULT.SUCCESS && DeviceNumber != deviceNumber) ? FUNC_RESULT.MAJOR_ERROR : result;
-                        if(result == FUNC_RESULT.MAJOR_ERROR) this._errorManager.ErrorSet(ERROR_CODE.DEVICE_NUMBER_SET, $"Invalid DeviceNumber change Targe  = {DeviceNumber} but response = {deviceNumber}");
+                        if (result == FUNC_RESULT.SUCCESS && DeviceNumber != deviceNumber)
+                        {
+                            this._errorManager.ErrorSet(ERROR_CODE.DEVICE_NUMBER_SET, $"Invalid DeviceNumber change Targe  = {DeviceNumber} but response = {deviceNumber}");
+                            result = FUNC_RESULT.MAJOR_ERROR;
+                        }
                         this._runtimeProperties.DeviceNumber = Helper.SetInternalValue(result, InternalValueSet, deviceNumber, CommonDefinitions.NUMBER_INVALID, this._runtimeProperties.DeviceNumber);
                     }
                     //if New Device Number NOT checked then set Device Select Status
