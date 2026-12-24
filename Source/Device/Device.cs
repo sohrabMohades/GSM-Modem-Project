@@ -90,22 +90,25 @@ namespace GSM.Core.Source.Device
             {
                 this._logger.FuncStart("Constructor", FUNC_TYPE.UNCLASSIFIED);
                 this._errorManager.ErrorReset();
-                //Load DLL
+                //FileManager
                 try
                 {
                     if (!Enum.IsDefined(typeof(DEVICE_DLL_MODE), DllMode)) throw new ArgumentException("Invalid DLL mode.", nameof(DllMode));
                     if (DllMode == DEVICE_DLL_MODE.MAIN) { if (!fileManager.MainFileGet(out this._deviceLifecycle._dllFileName)) throw new ArgumentException("Main DLL file not found."); }
                     else { if (!fileManager.CreateNewFile(out this._deviceLifecycle._dllFileName)) throw new ArgumentException("Failed to create new DLL file."); }
-                    this._dllWrapper = new DllWrapper.ManshoorGsmDllWrapper(this._deviceLifecycle._dllFileName);
-                    // Initialize Lifecycle with DLL Wrapper
-                    this._lifecycle = new Lifecycle(this._dllWrapper, this._errorManager, this._logger, this._runtime.State.Device, this._deviceLifecycle);
-                    result = this._lifecycle.DllLoadCheck();
+                    result = true;
                 }
-                catch (Exception ex)
-                {
-                    result = false;
-                    this._errorManager.ErrorSet(ERROR_CODE.DLL_WRAPPER, $"Device Constructor Error : {ex.Message}", ex);
-                }
+                catch (Exception ex) { result = false; this._errorManager.ErrorSet(ERROR_CODE.FILE_MANAGER, $"Device Constructor Error : {ex.Message}", ex); }
+                //Load DLL
+                if (result)
+                    try
+                    {
+                        this._dllWrapper = new DllWrapper.ManshoorGsmDllWrapper(this._deviceLifecycle._dllFileName);
+                        // Initialize Lifecycle with DLL Wrapper
+                        this._lifecycle = new Lifecycle(this._dllWrapper, this._errorManager, this._logger, this._runtime.State.Device, this._deviceLifecycle);
+                        result = this._lifecycle.DllLoadCheck();
+                    }
+                    catch (Exception ex) { result = false; this._errorManager.ErrorSet(ERROR_CODE.DLL_WRAPPER, $"Device Constructor Error : {ex.Message}", ex); }
                 // Initialize Components with DLL Wrapper
                 if (result)
                 {

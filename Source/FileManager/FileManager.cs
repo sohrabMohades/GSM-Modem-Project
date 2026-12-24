@@ -99,6 +99,7 @@ namespace GSM.Core.Source.FileManager
         public bool MainFileGet(out string FileName)
         {
             FileName = string.Empty;
+            this.ResetError();
             if (!this.StatusCheck("Invalid status for Main File Get")) return false;
             try 
             { 

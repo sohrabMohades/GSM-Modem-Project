@@ -21,6 +21,7 @@ namespace GSM.Core.Source.Device
         public enum ERROR_CODE
         {
             NO_ERROR,                       // No error has occurred.
+            FILE_MANAGER,                   // An error occurred in the File Manager layer.
             DLL_WRAPPER,                    // An error occurred in the DLL Wrapper layer.
             INVALID_INPUT,                  // An input parameter has an invalid or unsupported value.
             DEVICE_COUNT,                   // Failed to retrieve or validate the connected Device count.
