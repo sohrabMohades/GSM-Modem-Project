@@ -406,7 +406,7 @@ namespace GSM.Core.Source.DeviceManager
         }
         private bool MainDeviceCreate()
         {
-            this._mainDevice = new Device.Device(this._fileManage.MainFile);
+            this._mainDevice = new Device.Device(this._fileManage , Device.Device.DEVICE_DLL_MODE.MAIN);
             if (this._mainDevice.ErrorCode == Device.Device.ERROR_CODE.NO_ERROR)
             {
                 return true;
@@ -518,7 +518,7 @@ namespace GSM.Core.Source.DeviceManager
             bool result = false;
             try
             {
-                device = new Device.Device(FileName);
+                device = new Device.Device(this._fileManage, Device.Device.DEVICE_DLL_MODE.COPY);
                 device.DeviceIndex = DeviceIndex;
                 result = device.DeviceNumberChange(DeviceIndex);
                 if (result)

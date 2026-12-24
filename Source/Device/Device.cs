@@ -1,4 +1,5 @@
 ﻿using GSM.Core.Source.Common;
+using GSM.Core.Source.FileManager;  
 using System;
 
 namespace GSM.Core.Source.Device
@@ -75,12 +76,10 @@ namespace GSM.Core.Source.Device
         }
 
         //constructor
-        public Device(string DllFileName)
+        public Device(FileManager.FileManager fileManager, DEVICE_DLL_MODE DllMode)
         {
+            string dllFileName = string.Empty;
             bool result = false;
-            //Main Variable Initialize
-            this._deviceLifecycle._dllFileName = DllFileName;
-            //Main Component Initialize
             this._errorTracer = new ErrorTracer();
             this._logger = new Logger();
             this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, null, this._errorTracer);
@@ -94,10 +93,13 @@ namespace GSM.Core.Source.Device
                 //Load DLL
                 try
                 {
-                    this._dllWrapper = new DllWrapper.ManshoorGsmDllWrapper(this._deviceLifecycle._dllFileName);
+                    if (DllMode == DEVICE_DLL_MODE.MAIN) dllFileName = fileManager.MainFile;
+                    else fileManager.CreateNewFile(out dllFileName);
+                    this._deviceLifecycle._dllFileName = (result = !string.IsNullOrEmpty(dllFileName) && fileManager.ErrorCode == FileManager.FileManager.ERROR_CODE.NO_ERROR) ? dllFileName : string.Empty;
+                    this._dllWrapper = (result) ? new DllWrapper.ManshoorGsmDllWrapper(this._deviceLifecycle._dllFileName) : null;
                     // Initialize Lifecycle with DLL Wrapper
-                    this._lifecycle = new Lifecycle(this._dllWrapper, this._errorManager, this._logger, this._runtime.State.Device, this._deviceLifecycle);
-                    result = this._lifecycle.DllLoadCheck();
+                    this._lifecycle = (result) ? new Lifecycle(this._dllWrapper, this._errorManager, this._logger, this._runtime.State.Device, this._deviceLifecycle) : this._lifecycle;
+                    result = (result) ? this._lifecycle.DllLoadCheck() : result;
                 }
                 catch (Exception ex)
                 {

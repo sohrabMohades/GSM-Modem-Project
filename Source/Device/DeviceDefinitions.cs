@@ -4,6 +4,11 @@ namespace GSM.Core.Source.Device
 {
     public partial class Device
     {
+        public enum DEVICE_DLL_MODE
+        {
+            MAIN = 0,
+            COPY = 1
+        }
         //Enum
         //-----------------Incomplete
         public enum DEVICE_OPERATION
