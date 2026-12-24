@@ -53,5 +53,15 @@ namespace GSM.Core.Source.DeviceManager
             this._devices.Add(Device);
             return true;
         }
+        /// <summary>
+        /// Removes a Device from the managed collection and releases its resources.
+        /// </summary>
+        private bool DeviceRemove(GsmDevice Device)
+        {
+            if (Device == null) return false;
+            if (!this._devices.Remove(Device)) return false;
+            Device.Dispose();
+            return true;
+        }
     }
 }
