@@ -10,6 +10,29 @@ namespace GSM.Core.Source.DeviceManager
     /// </summary>
     public class DeviceManager
     {
+        /// <summary>
+        /// Defines the result status of a discovered modem.
+        /// </summary>
+        public enum DEVICE_DETECTION_STATUS
+        {
+            FAIL = 0,
+            IMEI_FAIL = 1,
+            OK = 2
+        }
+
+        /// <summary>
+        /// Stores the identification result of one discovered modem.
+        /// </summary>
+        public class DeviceDiscoveryItem
+        {
+            public int DeviceIndex { get; private set; }
+            public int DeviceNumber { get; private set; }
+            public string IMEI { get; private set; }
+            public DEVICE_DETECTION_STATUS Status { get; private set; }
+            internal DeviceDiscoveryItem(int DeviceIndex, int DeviceNumber, string IMEI, DEVICE_DETECTION_STATUS Status)
+            { this.DeviceIndex = DeviceIndex; this.DeviceNumber = DeviceNumber; this.IMEI = IMEI; this.Status = Status; }
+        }
+
         // Shared FileManager instance owned by DeviceManager.
         private readonly GsmFileManager _fileManager;
         // Dedicated Device instance used exclusively for modem discovery.
