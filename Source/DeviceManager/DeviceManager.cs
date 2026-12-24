@@ -29,10 +29,10 @@ namespace GSM.Core.Source.DeviceManager
         /// </summary>
         public DeviceManager()
         {
-            this._fileManager = new GsmFileManager();
-            this._devices = new List<GsmDevice>();
             try
             {
+                this._fileManager = new GsmFileManager();
+                this._devices = new List<GsmDevice>();
                 if (this._fileManager.IsReady)
                 {
                     this._mainDevice = new GsmDevice(this._fileManager, GsmDevice.DEVICE_DLL_MODE.MAIN);
