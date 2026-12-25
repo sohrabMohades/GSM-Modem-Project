@@ -68,6 +68,14 @@ namespace GSM.Core.Source.DeviceManager
         }
 
         /// <summary>
+        /// Initializes operational devices by discovering and identifying connected modems.
+        /// </summary>
+        public bool DeviceInitialize()
+        {
+            if (!this._isReady) return false;
+            return this.DeviceDiscoveryProcess();
+        }
+        /// <summary>
         /// Processes discovery results and creates operational Device instances.
         /// </summary>
         private bool DeviceDiscoveryProcess()
