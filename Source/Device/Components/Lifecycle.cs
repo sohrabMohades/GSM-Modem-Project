@@ -10,11 +10,13 @@ namespace GSM.Core.Source.Device
         internal sealed class Lifecycle
         {
             private readonly DllWrapper.ManshoorGsmDllWrapper _dllWrapper;
+            private readonly FileManager.FileManager _fileManager;
             private readonly ErrorManager _errorManager;
             private readonly Logger _logger;
             private readonly RuntimeStateDevice _runtimeStateDevice;
             private readonly DeviceLifecycle _deviceLifecycle;
-            internal Lifecycle(DllWrapper.ManshoorGsmDllWrapper dllWrapper, ErrorManager errorManager, Logger logger, RuntimeStateDevice runtimeStateDevice, DeviceLifecycle deviceLifecycle) { this._dllWrapper = dllWrapper; this._errorManager = errorManager; this._logger = logger; this._runtimeStateDevice = runtimeStateDevice; this._deviceLifecycle = deviceLifecycle; }
+            internal Lifecycle(DllWrapper.ManshoorGsmDllWrapper dllWrapper, FileManager.FileManager fileManager, ErrorManager errorManager, Logger logger, RuntimeStateDevice runtimeStateDevice, DeviceLifecycle deviceLifecycle) 
+            { this._dllWrapper = dllWrapper;this._fileManager = fileManager; this._errorManager = errorManager; this._logger = logger; this._runtimeStateDevice = runtimeStateDevice; this._deviceLifecycle = deviceLifecycle; }
 
             /// <summary>
             /// Checks whether the DLL Wrapper was successfully initialized and loaded.
@@ -41,6 +43,7 @@ namespace GSM.Core.Source.Device
                 if (this._deviceLifecycle._disposed) return;
                 if (this._dllWrapper != null) this._dllWrapper.Dispose();
                 this._logger.Dispose();
+                if(this._fileManager != null) this._fileManager.DeleteFile(this._deviceLifecycle._dllFileName);
                 this._deviceLifecycle._disposed = true;
             }
         }

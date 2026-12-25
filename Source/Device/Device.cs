@@ -79,10 +79,11 @@ namespace GSM.Core.Source.Device
         {
             string dllFileName = string.Empty;
             bool result = false;
+            this._fileManager = fileManager;
             this._errorTracer = new ErrorTracer();
             this._logger = new Logger();
             this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, null, this._errorTracer);
-            this._lifecycle = new Lifecycle(null, this._errorManager, this._logger, this._runtime.State.Device, this._deviceLifecycle);
+            this._lifecycle = new Lifecycle(null, this._fileManager, this._errorManager, this._logger, this._runtime.State.Device, this._deviceLifecycle);
             this._stateManager = new StateManager(this._errorManager, this._runtime.State.Device, this._runtime.Flags, this._runtime.Info, this._configuration.SMS, this._runtime.State.Error);
             this._execution = new Execution(this._errorManager, this._runtime.Execution, this._runtime.State.Device, this._configuration.Execution);
             try
@@ -105,7 +106,7 @@ namespace GSM.Core.Source.Device
                     {
                         this._dllWrapper = new DllWrapper.ManshoorGsmDllWrapper(this._deviceLifecycle._dllFileName);
                         // Initialize Lifecycle with DLL Wrapper
-                        this._lifecycle = new Lifecycle(this._dllWrapper, this._errorManager, this._logger, this._runtime.State.Device, this._deviceLifecycle);
+                        this._lifecycle = new Lifecycle(this._dllWrapper, this._fileManager, this._errorManager, this._logger, this._runtime.State.Device, this._deviceLifecycle);
                         result = this._lifecycle.DllLoadCheck();
                     }
                     catch (Exception ex) { result = false; this._errorManager.ErrorSet(ERROR_CODE.DLL_WRAPPER, $"Device Constructor Error : {ex.Message}", ex); }
@@ -113,7 +114,7 @@ namespace GSM.Core.Source.Device
                 if (result)
                 {
                     this._errorManager = new ErrorManager(this._runtime.State.Error, this._logger, this._dllWrapper, this._errorTracer);
-                    this._lifecycle = new Lifecycle(this._dllWrapper, this._errorManager, this._logger, this._runtime.State.Device, this._deviceLifecycle);
+                    this._lifecycle = new Lifecycle(this._dllWrapper, this._fileManager, this._errorManager, this._logger, this._runtime.State.Device, this._deviceLifecycle);
                     this._stateManager = new StateManager(this._errorManager, this._runtime.State.Device, this._runtime.Flags, this._runtime.Info, this._configuration.SMS, this._runtime.State.Error);
                     this._execution = new Execution(this._errorManager, this._runtime.Execution, this._runtime.State.Device, this._configuration.Execution);
                     this._buffer = new Buffer(this._logger, this._errorManager, this._dllWrapper, this._configuration.Buffer);
@@ -138,6 +139,9 @@ namespace GSM.Core.Source.Device
         }
 
         //Dispose
-        public void Dispose() { this._lifecycle.Dispose(); }
+        public void Dispose() 
+        {
+            this._lifecycle.Dispose(); 
+        }
     }
 }
