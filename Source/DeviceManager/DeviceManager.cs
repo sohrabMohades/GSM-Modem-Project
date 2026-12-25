@@ -118,6 +118,30 @@ namespace GSM.Core.Source.DeviceManager
             this._mainDevice.DeviceUnselect();
             return true;
         }
+        /// <summary>
+        /// Creates and validates an operational Device from a discovery result.
+        /// </summary>
+        private bool DeviceCreate(DeviceDiscoveryItem DiscoveryItem)
+        {
+            int deviceNumber = CommonDefinitions.NUMBER_INVALID;
+            string imei = CommonDefinitions.STRING_INVALID;
+            if (!this._isReady || DiscoveryItem == null) return false;
+            if (DiscoveryItem.Status != DEVICE_DETECTION_STATUS.OK) return false;
+            // Create a new Device using a dedicated DLL copy.
+            GsmDevice device = new GsmDevice(this._fileManager, GsmDevice.DEVICE_DLL_MODE.COPY);
+            // Check Device constructor result.
+            if (device.ErrorCode != GsmDevice.ERROR_CODE.NO_ERROR) { device.Dispose(); return false; }
+            // Identify the modem again using the discovered DeviceIndex.
+            if (!device.DeviceIdentity(DiscoveryItem.DeviceIndex, ref deviceNumber, ref imei)) { device.Dispose(); return false; }
+            // Verify that the modem identity has not changed since discovery.
+            if (deviceNumber != DiscoveryItem.DeviceNumber || !string.Equals(imei, DiscoveryItem.IMEI, StringComparison.Ordinal)) { device.Dispose(); return false; }
+            // Select the modem using its verified DeviceNumber.
+            if (!device.DeviceSelect()) { device.Dispose(); return false; }
+            // Add the validated Device to the managed collection.
+            if (!this.DeviceAdd(device))
+            { device.Dispose(); return false; }
+            return true;
+        }
 
     }
 }
