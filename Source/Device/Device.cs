@@ -21,28 +21,42 @@ namespace GSM.Core.Source.Device
         public int DeviceCount { get => this._runtime.Properties.USBInterface.DeviceCount; }
         public int DeviceIndex { get => this._runtime.Properties.USBInterface.DeviceIndex; }
         public int DeviceNumber { get => this._runtime.Properties.USBInterface.DeviceNumber; }
-        public string IMEI { get => this._runtime.Properties.Hardware.IMEI; }
-        public bool GsmPower { get => this._runtime.Properties.Hardware.GsmPower == GSM_POWER_STATUS.ON ? true : false; }
-        public bool GsmConnectionTest { get => this._runtime.Properties.Hardware.GsmConnectionTest == GSM_CONNECTION_STATUS.ON ? true : false; }
-        public string SoftwareModel { get => this._runtime.Properties.Hardware.SoftwareVersion; }
-        public string HardwareModel { get => this._runtime.Properties.Hardware.HardwareModel; }
-        public string GSMDateTime { get => this._runtime.Properties.Hardware.GsmDateTime; }
-        public CommonDefinitions.SIM_STATUS SimStatus { get => this._runtime.Properties.SIM.SIMStatus; }
-        public string SimID { get => this._runtime.Properties.SIM.SIMID; }
-        public string NationalMobileID { get => this._runtime.Properties.SIM.NationalMobileID; }
-        public string MobileNumber { get => this._runtime.Properties.SIM.MobileNumber; }
-        public string SMSCenter { get => this._runtime.Properties.Network.SMSCenter; }
-        public string NetworkName { get => this._runtime.Properties.Network.NetworkName; }
-        public int Signal { get => this._runtime.Properties.Network.ModemSignal; }
-        public int InboxTotalSpace { get => this._runtime.Properties.Inbox.TotalSpace; }
-        public int InboxFreeSpace
+        internal RuntimeProperties PropertiesGet()
         {
-            get => (this._runtime.Properties.Inbox.TotalSpace > CommonDefinitions.NUMBER_INVALID && this._runtime.Properties.Inbox.SMSNumber > CommonDefinitions.NUMBER_INVALID)
-                ? (this._runtime.Properties.Inbox.TotalSpace - this._runtime.Properties.Inbox.SMSNumber) : CommonDefinitions.NUMBER_INVALID;
+            RuntimeProperties properties = new RuntimeProperties();
+
+            // USB Interface
+            properties.USBInterface.DeviceCount = this._runtime.Properties.USBInterface.DeviceCount;
+            properties.USBInterface.DeviceIndex = this._runtime.Properties.USBInterface.DeviceIndex;
+            properties.USBInterface.DeviceNumber = this._runtime.Properties.USBInterface.DeviceNumber;
+
+            // Hardware
+            properties.Hardware.IMEI = this._runtime.Properties.Hardware.IMEI;
+            properties.Hardware.SoftwareVersion = this._runtime.Properties.Hardware.SoftwareVersion;
+            properties.Hardware.HardwareModel = this._runtime.Properties.Hardware.HardwareModel;
+            properties.Hardware.GsmPower = this._runtime.Properties.Hardware.GsmPower;
+            properties.Hardware.GsmConnectionTest = this._runtime.Properties.Hardware.GsmConnectionTest;
+            properties.Hardware.GsmDateTime = this._runtime.Properties.Hardware.GsmDateTime;
+
+            // SIM
+            properties.SIM.SIMStatus = this._runtime.Properties.SIM.SIMStatus;
+            properties.SIM.SIMID = this._runtime.Properties.SIM.SIMID;
+            properties.SIM.NationalMobileID = this._runtime.Properties.SIM.NationalMobileID;
+            properties.SIM.MobileNumber = this._runtime.Properties.SIM.MobileNumber;
+            properties.SIM.RemainBalance = this._runtime.Properties.SIM.RemainBalance;
+
+            // Network
+            properties.Network.ModemSignal = this._runtime.Properties.Network.ModemSignal;
+            properties.Network.NetworkName = this._runtime.Properties.Network.NetworkName;
+            properties.Network.SMSCenter = this._runtime.Properties.Network.SMSCenter;
+
+            // Inbox
+            properties.Inbox.TotalSpace = this._runtime.Properties.Inbox.TotalSpace;
+            properties.Inbox.SMSNumber = this._runtime.Properties.Inbox.SMSNumber;
+
+            return properties;
         }
-        public int InboxSMSNumber { get => this._runtime.Properties.Inbox.SMSNumber; }
-        public CommonDefinitions.SMS_TYPE SMSType { get => this._configuration.Communication.SmsType; }
-        public CommonDefinitions.SMS_CHAR_MODE SMSCharMode { get => this._configuration.Communication.SmsCharMode; }
+       
         public bool SmsSendDeliveryReport
         {
             get => this._configuration.SMS.DeliveryReport;
@@ -63,14 +77,11 @@ namespace GSM.Core.Source.Device
             get => this._configuration.SMS.SmsValidity;
             set => this._configuration.SMS.SmsValidity = Enum.IsDefined(typeof(CommonDefinitions.SMS_VALIDITY), value) ? value : this._configuration.SMS.SmsValidity;
         }
-        public int ATCommandDelay { get => this._configuration.ATCommandBasic.AtCommandDelay; }
-        public bool NewInboxAlarm { get => this._configuration.Inbox.NewInboxAlarm; }
         public int SignalMinValue
         {
             get => this._configuration.Network.SignalMinAcceptableValue;
             set => this._configuration.Network.SignalMinAcceptableValue = (value >= SIGNAL_MIN && value <= SIGNAL_MAX) ? value : this._configuration.Network.SignalMinAcceptableValue;
         }
-
         public int DeviceIndexMax => Math.Min(DEVICE_INDEX_UNSELECT - 1, Math.Min(DEVICE_INDEX_MAX, DEVICE_NUMBER_MAX));
         public int DeviceIndexMin => DEVICE_INDEX_MIN;
 
