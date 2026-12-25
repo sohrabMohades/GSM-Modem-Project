@@ -84,6 +84,8 @@ namespace GSM.Core.Source.DeviceManager
             List<DeviceDiscoveryItem> discoveryItems;
             // Discover connected modems.
             if (!this.DeviceDiscovery(out discoveryItems)) return false;
+            // Remove modems with duplicated DeviceNumbers.
+            this.DeviceDiscoveryDuplicateCheck(discoveryItems);
             // Create an operational Device for each successfully identified modem.
             foreach (DeviceDiscoveryItem item in discoveryItems)
             {
@@ -120,6 +122,22 @@ namespace GSM.Core.Source.DeviceManager
             }
             this._mainDevice.DeviceUnselect();
             return true;
+        }
+        /// <summary>
+        /// Removes all discovery items that have duplicated valid DeviceNumbers.
+        /// </summary>
+        private void DeviceDiscoveryDuplicateCheck(List<DeviceDiscoveryItem> DiscoveryItems)
+        {
+            Dictionary<int, int> deviceNumberCounts = new Dictionary<int, int>();
+            // Count occurrences of each valid DeviceNumber.
+            foreach (DeviceDiscoveryItem item in DiscoveryItems)
+            {
+                if (item.DeviceNumber == CommonDefinitions.NUMBER_INVALID) continue;
+                if (deviceNumberCounts.ContainsKey(item.DeviceNumber)) deviceNumberCounts[item.DeviceNumber]++;
+                else deviceNumberCounts.Add(item.DeviceNumber, 1);
+            }
+            // Remove all items with duplicated DeviceNumbers.
+            DiscoveryItems.RemoveAll(item => item.DeviceNumber != CommonDefinitions.NUMBER_INVALID && deviceNumberCounts[item.DeviceNumber] > 1);
         }
         /// <summary>
         /// Creates and validates an operational Device from a discovery result.
