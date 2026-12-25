@@ -40,6 +40,8 @@ namespace GSM.Core.Source.FileManager
             MAIN_FILE = 6,
         }
 
+        private readonly object _syncRoot = new object();
+
         private string _fileName = "DllManshoorGSM";
         private string _fileType = ".dll";
         private string _lastFileName = string.Empty;
@@ -51,19 +53,19 @@ namespace GSM.Core.Source.FileManager
         /// <summary>
         /// Gets whether the file manager is ready for operations.
         /// </summary>
-        public bool IsReady { get => this._status == STATUS.READY ? true : false; }
+        public bool IsReady { get => this._status == STATUS.READY; }
         /// <summary>
         /// Gets the last error code.
         /// </summary>
-        public ERROR_CODE ErrorCode { get => this._errorCode; }
+        public ERROR_CODE ErrorCode { get { lock (this._syncRoot) return this._errorCode; } }
         /// <summary>
         /// Gets the last error message.
         /// </summary>
-        public string ErrorMessage { get => this._errorMessage; }
+        public string ErrorMessage { get { lock (this._syncRoot) return this._errorMessage; } }
         /// <summary>
         /// Gets the name of the last created DLL file, including its extension.
         /// </summary>
-        public string LastCreateFile { get => string.IsNullOrEmpty(this._lastFileName) ? string.Empty : this._lastFileName + this._fileType; }
+        public string LastCreateFile { get { lock (this._syncRoot) return string.IsNullOrEmpty(this._lastFileName) ? string.Empty : this._lastFileName + this._fileType; } }
 
         /// <summary>
         /// Initializes the file manager and removes previously created DLL copies.
@@ -95,15 +97,18 @@ namespace GSM.Core.Source.FileManager
 
         public bool MainFileGet(out string FileName)
         {
-            FileName = string.Empty;
-            this.ResetError();
-            if (!this.StatusCheck("Invalid status for Main File Get")) return false;
-            try 
-            { 
-                if (File.Exists(Path.Combine(this._filePath, this._fileName + this._fileType))) { FileName = this._fileName + this._fileType; return true; }
-                return this.SetError(ERROR_CODE.MAIN_FILE, "Main file not found.");
+            lock (this._syncRoot)
+            {
+                FileName = string.Empty;
+                this.ResetError();
+                if (!this.StatusCheck("Invalid status for Main File Get")) return false;
+                try
+                {
+                    if (File.Exists(Path.Combine(this._filePath, this._fileName + this._fileType))) { FileName = this._fileName + this._fileType; return true; }
+                    return this.SetError(ERROR_CODE.MAIN_FILE, "Main file not found.");
+                }
+                catch (Exception ex) { FileName = string.Empty; return this.SetError(ERROR_CODE.MAIN_FILE, ex.Message); }
             }
-            catch(Exception ex) { FileName = string.Empty; return this.SetError(ERROR_CODE.MAIN_FILE, ex.Message); }
         }
 
         /// <summary>
@@ -112,10 +117,13 @@ namespace GSM.Core.Source.FileManager
         /// <returns>True if the operation succeeds; otherwise, false.</returns>
         public bool DeleteAll()
         {
-            this.ResetError();
-            bool result = this.StatusCheck("Invalid status for deleting all files");
-            result = (result) ? this.DeleteAllProcess() : result;
-            return result;
+            lock (this._syncRoot)
+            {
+                this.ResetError();
+                bool result = this.StatusCheck("Invalid status for deleting all files");
+                result = (result) ? this.DeleteAllProcess() : result;
+                return result;
+            }
         }
         private bool DeleteAllProcess()
         {
@@ -140,13 +148,16 @@ namespace GSM.Core.Source.FileManager
         /// <returns>True if the file is created successfully; otherwise, false.</returns>
         public bool CreateNewFile(out string FileName)
         {
-            FileName = string.Empty;
-            this.ResetError();
-            bool result = this.StatusCheck("Invalid status for creating new file");
-            result = (result) ? this.CreateNewFileProcess(out FileName) : result;
-            this._lastFileName = (result) ? FileName : string.Empty;
-            FileName = (result) ? FileName + this._fileType : string.Empty;
-            return result;
+            lock (this._syncRoot)
+            {
+                FileName = string.Empty;
+                this.ResetError();
+                bool result = this.StatusCheck("Invalid status for creating new file");
+                result = (result) ? this.CreateNewFileProcess(out FileName) : result;
+                this._lastFileName = (result) ? FileName : string.Empty;
+                FileName = (result) ? FileName + this._fileType : string.Empty;
+                return result;
+            }
         }
         private bool CreateNewFileProcess(out string FileName)
         {
@@ -179,10 +190,13 @@ namespace GSM.Core.Source.FileManager
         /// <returns>True if the file is deleted or does not exist; otherwise, false.</returns>
         public bool DeleteFile(string FileName)
         {
-            this.ResetError();
-            bool result = this.StatusCheck("Invalid status for deleting file");
-            result = (result) ? this.DeleteFileProcess(FileName) : result;
-            return result;
+            lock (this._syncRoot)
+            {
+                this.ResetError();
+                bool result = this.StatusCheck("Invalid status for deleting file");
+                result = (result) ? this.DeleteFileProcess(FileName) : result;
+                return result;
+            }
         }
         private bool DeleteFileProcess(string FileName)
         {
