@@ -68,27 +68,22 @@ namespace GSM.Core.Source.DeviceManager
         }
 
         /// <summary>
-        /// Adds a successfully initialized Device to the managed collection.
+        /// Processes discovery results and creates operational Device instances.
         /// </summary>
-        private bool DeviceAdd(GsmDevice Device)
+        private bool DeviceDiscoveryProcess()
         {
-            if (!this._isReady || Device == null) return false;
-            if (Device.ErrorCode != GsmDevice.ERROR_CODE.NO_ERROR) return false;
-            if (this._devices.Contains(Device)) return false;
-            this._devices.Add(Device);
-            return true;
+            bool result = false;
+            List<DeviceDiscoveryItem> discoveryItems;
+            // Discover connected modems.
+            if (!this.DeviceDiscovery(out discoveryItems)) return false;
+            // Create an operational Device for each successfully identified modem.
+            foreach (DeviceDiscoveryItem item in discoveryItems)
+            {
+                if (item.Status != DEVICE_DETECTION_STATUS.OK) continue;
+                if (this.DeviceCreate(item)) result = true;
+            }
+            return result;
         }
-        /// <summary>
-        /// Removes a Device from the managed collection and releases its resources.
-        /// </summary>
-        private bool DeviceRemove(GsmDevice Device)
-        {
-            if (Device == null) return false;
-            if (!this._devices.Remove(Device)) return false;
-            Device.Dispose();
-            return true;
-        }
-
         /// <summary>
         /// Discovers connected modems and records their identification results.
         /// </summary>
@@ -142,6 +137,26 @@ namespace GSM.Core.Source.DeviceManager
             { device.Dispose(); return false; }
             return true;
         }
-
+        /// <summary>
+        /// Adds a successfully initialized Device to the managed collection.
+        /// </summary>
+        private bool DeviceAdd(GsmDevice Device)
+        {
+            if (!this._isReady || Device == null) return false;
+            if (Device.ErrorCode != GsmDevice.ERROR_CODE.NO_ERROR) return false;
+            if (this._devices.Contains(Device)) return false;
+            this._devices.Add(Device);
+            return true;
+        }
+        /// <summary>
+        /// Removes a Device from the managed collection and releases its resources.
+        /// </summary>
+        private bool DeviceRemove(GsmDevice Device)
+        {
+            if (Device == null) return false;
+            if (!this._devices.Remove(Device)) return false;
+            Device.Dispose();
+            return true;
+        }
     }
 }
