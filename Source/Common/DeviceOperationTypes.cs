@@ -2,7 +2,7 @@
 
 namespace GSM.Core.Source.Common
 {
-    public class DeviceOperationTypes
+    public static class DeviceOperationTypes
     {
         public enum DEVICE_OPERATION
         {
