@@ -14,6 +14,7 @@ namespace GSM.Core.Source.Device
         {
             get => this._runtime.State.Error.ErrorMessage;
         }
+        internal STATUS Status { get => this._runtime.State.Device.Status; }
         public string DllFileName
         {
             get => this._deviceLifecycle._dllFileName;
