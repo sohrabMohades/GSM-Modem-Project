@@ -227,5 +227,27 @@ namespace GSM.Core.Source.DeviceManager
             }
             return true;
         }
+        /// <summary>
+        /// Stops all device operation tasks and waits for their completion.
+        /// </summary>
+        public async Task<bool> DeviceOperationsStopAsync()
+        {
+            if (this._cancellationTokenSource == null) return false;
+            // Request cancellation for all device operation tasks.
+            this._cancellationTokenSource.Cancel();
+            try
+            {
+                // Wait for all device tasks to complete.
+                await Task.WhenAll(this._deviceTasks.Values);
+            }
+            finally
+            {
+                // Release task management resources.
+                this._deviceTasks.Clear();
+                this._cancellationTokenSource.Dispose();
+                this._cancellationTokenSource = null;
+            }
+            return true;
+        }
     }
 }
