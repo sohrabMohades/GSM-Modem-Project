@@ -201,5 +201,31 @@ namespace GSM.Core.Source.DeviceManager
             Device.Dispose();
             return true;
         }
+
+        /// <summary>
+        /// Starts an independent operation task for each managed Device.
+        /// </summary>
+        public bool DeviceOperationsStart()
+        {
+            if (!this._isReady || this._devices.Count == 0) return false;
+            // Prevent starting duplicate operation tasks.
+            if (this._cancellationTokenSource != null || this._deviceTasks.Count > 0) return false;
+            this._cancellationTokenSource = new CancellationTokenSource();
+            CancellationToken cancellationToken = this._cancellationTokenSource.Token;
+            // Start an independent operation loop for each Device.
+            foreach (GsmDevice device in this._devices)
+            {
+                Task task = Task.Run(async () =>
+                {
+                    while (!cancellationToken.IsCancellationRequested)
+                    {
+                        await device.DeviceOperationAsync(DeviceOperationTypes.DEVICE_OPERATION.BASIC_OPERATIONS);
+                        await Task.Delay(DEVICE_TASK_WAIT, cancellationToken);
+                    }
+                });
+                this._deviceTasks.Add(device, task);
+            }
+            return true;
+        }
     }
 }
