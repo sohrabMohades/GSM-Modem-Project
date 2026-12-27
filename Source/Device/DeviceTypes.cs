@@ -473,7 +473,6 @@ namespace GSM.Core.Source.Device
         }
         internal sealed class RuntimeExecutionOperation
         {
-            public DEVICE_OPERATION Operation = DEVICE_OPERATION.UNKNOWN;
             public FUNC_RESULT OperationResult = FUNC_RESULT.UNKNOWN;
             public DateTime OperationTime = DateTime.MinValue;
         }
@@ -701,22 +700,5 @@ namespace GSM.Core.Source.Device
         internal readonly SMSSend _smsSend;
         internal readonly ATCommandBasic _aTCommandBasic;
         internal readonly CommunicationConfiguration _communicationConfiguration;
-
-
-
-
-
-
-
-        //Need reflector
-        private delegate void DeviceOperationCompletedEventHandler(Device sender, DEVICE_OPERATION operation, FUNC_RESULT result);
-        private event DeviceOperationCompletedEventHandler DeviceOperationCompleted;
-        private void OnOperationCompleted(DEVICE_OPERATION operation, FUNC_RESULT result)
-        {
-            this.DeviceOperationCompleted?.Invoke(this, operation, result);
-        }
-        //End : Event definition
-
-        //End : Variable
     }
 }

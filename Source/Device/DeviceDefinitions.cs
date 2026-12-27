@@ -10,11 +10,6 @@ namespace GSM.Core.Source.Device
             COPY = 1
         }
         //Enum
-        //-----------------Incomplete
-        public enum DEVICE_OPERATION
-        {
-            UNKNOWN
-        }
         /// <summary>
         /// Defines error codes reported by the Device component.
         /// </summary>
