@@ -39,7 +39,7 @@ namespace GSM.Core.Source.DeviceManager
   
         
         private bool _isReady = false;                                  // Indicates whether the DeviceManager has been initialized successfully.
-        private const int DEVICE_TASK_WAIT = 5000;                      // Milliseconds to wait for device operation tasks to complete.
+        private const int DEVICE_TASK_WAIT = 5000;                      // Delay between consecutive device operation cycles (milliseconds).
 
         private readonly GsmFileManager _fileManager;                   // Shared FileManager instance owned by DeviceManager.
         private readonly GsmDevice _mainDevice;                         // Dedicated Device instance used exclusively for modem discovery.
