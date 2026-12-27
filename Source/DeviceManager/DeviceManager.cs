@@ -37,19 +37,15 @@ namespace GSM.Core.Source.DeviceManager
             { this.DeviceIndex = DeviceIndex; this.DeviceNumber = DeviceNumber; this.IMEI = IMEI; this.Status = Status; }
         }
   
-        // Indicates whether the DeviceManager has been initialized successfully.
-        private bool _isReady = false;
+        
+        private bool _isReady = false;                                  // Indicates whether the DeviceManager has been initialized successfully.
+        private const int DEVICE_TASK_WAIT = 5000;                      // Milliseconds to wait for device operation tasks to complete.
 
-        // Shared FileManager instance owned by DeviceManager.
-        private readonly GsmFileManager _fileManager;
-        // Dedicated Device instance used exclusively for modem discovery.
-        private readonly GsmDevice _mainDevice;
-        // Collection of managed Device instances.
-        private readonly List<GsmDevice> _devices;
-        // Per-device operation tasks.
-        private readonly Dictionary<GsmDevice, Task> _deviceTasks;
-        // Cancellation source for device operation tasks.
-        private CancellationTokenSource _cancellationTokenSource;
+        private readonly GsmFileManager _fileManager;                   // Shared FileManager instance owned by DeviceManager.
+        private readonly GsmDevice _mainDevice;                         // Dedicated Device instance used exclusively for modem discovery.
+        private readonly List<GsmDevice> _devices;                      // Collection of managed Device instances.
+        private readonly Dictionary<GsmDevice, Task> _deviceTasks;      // Per-device operation tasks.
+        private CancellationTokenSource _cancellationTokenSource;       // Cancellation source for device operation tasks.
 
         public bool IsReady => this._isReady;
         /// <summary>
