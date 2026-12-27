@@ -172,7 +172,7 @@ namespace GSM.Core.Source.Device
                             result = (status == STATUS.BASIC_LEVEL); break;
 
                         case nameof(Device.DeviceUnselect):
-                            result = (status == STATUS.DISCONNECTED || status == STATUS.DEVICE_SELECTED || status == STATUS.READY || status == STATUS.SMS_BLOCKED); break;
+                            result = (status == STATUS.BASIC_LEVEL || status == STATUS.DISCONNECTED || status == STATUS.DEVICE_SELECTED || status == STATUS.READY || status == STATUS.SMS_BLOCKED); break;
 
                         case nameof(Device.DeviceRefresh):
                             result = (status == STATUS.DEVICE_SELECTED || status == STATUS.READY || status == STATUS.SMS_BLOCKED); break;
