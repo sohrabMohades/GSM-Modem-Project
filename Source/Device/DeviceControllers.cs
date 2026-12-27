@@ -1,8 +1,6 @@
 ﻿using GSM.Core.Source.Common;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace GSM.Core.Source.Device
@@ -227,6 +225,23 @@ namespace GSM.Core.Source.Device
             - SMS_BLOCKED recovery policy.
         ================================================================================
         */
+
+        //Device Operation
+        public Task<bool> DeviceOperationAsync(DeviceOperationTypes.DEVICE_OPERATION Operation)
+        {
+            bool result = false;
+            if (Operation != DeviceOperationTypes.DEVICE_OPERATION.BASIC_OPERATIONS) return Task.FromResult(false);
+            switch (this.Status)
+            {
+                case STATUS.READY: result = true; break;
+
+                case STATUS.DISCONNECTED: this.DeviceSelect(); break;
+
+                case STATUS.DEVICE_SELECTED: result = this.DeviceRefresh(); break;
+            }
+
+            return Task.FromResult(result && this.Status == STATUS.READY);
+        }
 
         //Device Count
         public bool DeviceCountGet() { int deviceCount = CommonDefinitions.NUMBER_INVALID; return this.DeviceCountGet(ref deviceCount); }
