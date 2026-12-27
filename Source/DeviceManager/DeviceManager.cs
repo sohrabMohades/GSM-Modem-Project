@@ -77,6 +77,7 @@ namespace GSM.Core.Source.DeviceManager
         public bool DeviceInitialize()
         {
             if (!this._isReady) return false;
+            if (this._cancellationTokenSource != null) return false;
             // Clear all existing operational devices.
             if (!this.DeviceListClear()) return false;
             // Remove any remaining DLL copies.
