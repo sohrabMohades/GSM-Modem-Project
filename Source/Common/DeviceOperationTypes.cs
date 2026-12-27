@@ -20,9 +20,8 @@ namespace GSM.Core.Source.Common
         }
         public abstract class DeviceOperationResult
         {
-            public DEVICE_OPERATION Operation { get; private set; }
             public bool Success { get; private set; }
-            protected DeviceOperationResult(DEVICE_OPERATION Operation, bool Success) { this.Operation = Operation; this.Success = Success; }
+            protected DeviceOperationResult(bool Success) => this.Success = Success;
         }
         public sealed class SmsSendRequest : DeviceOperationRequest
         {
@@ -33,7 +32,7 @@ namespace GSM.Core.Source.Common
         public sealed class SmsSendResult : DeviceOperationResult
         {
             public IReadOnlyList<string> SmsReferences { get; private set; }
-            public SmsSendResult(bool Success, IReadOnlyList<string> SmsReferences) : base(DEVICE_OPERATION.SMS_SEND, Success) => this.SmsReferences = SmsReferences;
+            public SmsSendResult(bool Success, IReadOnlyList<string> SmsReferences) : base(Success) => this.SmsReferences = SmsReferences;
         }
     }
 }
