@@ -1,6 +1,8 @@
 ﻿
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using GsmDevice = GSM.Core.Source.Device.Device;
 using GsmFileManager = GSM.Core.Source.FileManager.FileManager;
 using GSM.Core.Source.Common;
@@ -34,6 +36,9 @@ namespace GSM.Core.Source.DeviceManager
             internal DeviceDiscoveryItem(int DeviceIndex, int DeviceNumber, string IMEI, DEVICE_DETECTION_STATUS Status)
             { this.DeviceIndex = DeviceIndex; this.DeviceNumber = DeviceNumber; this.IMEI = IMEI; this.Status = Status; }
         }
+  
+        // Indicates whether the DeviceManager has been initialized successfully.
+        private bool _isReady = false;
 
         // Shared FileManager instance owned by DeviceManager.
         private readonly GsmFileManager _fileManager;
@@ -41,8 +46,10 @@ namespace GSM.Core.Source.DeviceManager
         private readonly GsmDevice _mainDevice;
         // Collection of managed Device instances.
         private readonly List<GsmDevice> _devices;
-        // Indicates whether the DeviceManager has been initialized successfully.
-        private bool _isReady = false;
+        // Per-device operation tasks.
+        private readonly Dictionary<GsmDevice, Task> _deviceTasks;
+        // Cancellation source for device operation tasks.
+        private CancellationTokenSource _cancellationTokenSource;
 
         public bool IsReady => this._isReady;
         /// <summary>
@@ -57,6 +64,7 @@ namespace GSM.Core.Source.DeviceManager
         {
             this._fileManager = new GsmFileManager();
             this._devices = new List<GsmDevice>();
+            this._deviceTasks = new Dictionary<GsmDevice, Task>();
             if (this._fileManager.IsReady)
             {
                 this._mainDevice = new GsmDevice(this._fileManager, GsmDevice.DEVICE_DLL_MODE.MAIN);
