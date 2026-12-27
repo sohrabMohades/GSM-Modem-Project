@@ -73,7 +73,20 @@ namespace GSM.Core.Source.DeviceManager
         public bool DeviceInitialize()
         {
             if (!this._isReady) return false;
+            // Clear all existing operational devices.
+            if (!this.DeviceListClear()) return false;
+            // Remove any remaining DLL copies.
+            if (!this._fileManager.DeleteAll()) return false;
+            // Discover connected modems and create operational Device instances.
             return this.DeviceDiscoveryProcess();
+        }
+        /// <summary>
+        /// Removes all operational devices and releases their resources.
+        /// </summary>
+        private bool DeviceListClear()
+        {
+            while (this._devices.Count > 0) if (!this.DeviceRemove(this._devices[0])) return false;
+            return true;
         }
         /// <summary>
         /// Processes discovery results and creates operational Device instances.
