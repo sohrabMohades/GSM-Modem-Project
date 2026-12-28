@@ -1,4 +1,4 @@
 <Solution>
-  <Project Path="../../GSM.GSM.HardwareTests/GSM.HardwareTests/GSM.HardwareTests.csproj" Id="1fe8786f-4e83-4f61-a5dd-8945c25c77dc" />
   <Project Path="GSM.Core.csproj" Id="5d90b5e0-ed75-471e-8516-2cba0c43da18" />
+  <Project Path="Tests/GSM.HardwareTests/GSM.HardwareTests.csproj" />
 </Solution>
