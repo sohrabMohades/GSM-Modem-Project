@@ -170,7 +170,6 @@ namespace GSM.Core.Source.DeviceManager
         /// </summary>
         private bool DeviceCreate(DeviceDiscoveryItem DiscoveryItem)
         {
-            bool identityResult = false;
             int deviceNumber = CommonDefinitions.NUMBER_INVALID;
             string imei = CommonDefinitions.STRING_INVALID;
             if (!this._isReady || DiscoveryItem == null) return false;
@@ -181,7 +180,7 @@ namespace GSM.Core.Source.DeviceManager
             if (device.ErrorCode != GsmDevice.ERROR_CODE.NO_ERROR) { device.Dispose(); return false; }
 
             // Verify the DeviceNumber.
-            identityResult = device.DeviceIdentity(DiscoveryItem.DeviceIndex, ref deviceNumber, ref imei);
+            device.DeviceIdentity(DiscoveryItem.DeviceIndex, ref deviceNumber, ref imei);
             if (deviceNumber != DiscoveryItem.DeviceNumber || deviceNumber == CommonDefinitions.NUMBER_INVALID) { device.Dispose(); return false; }
 
             // Select the modem using its verified DeviceNumber.
