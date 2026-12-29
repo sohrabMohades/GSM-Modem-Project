@@ -30,7 +30,6 @@ namespace GSM.Core.Source.DeviceManager
         {
             this._fileManager = new GsmFileManager();
             this._devices = new List<GsmDevice>();
-            this._deviceTasks = new Dictionary<GsmDevice, Task>();
             this._discoveryItems = new List<DeviceDiscoveryItem>();
             this._discoveryDuplicateItems = new List<DeviceDiscoveryItem>();
             if (this._fileManager.IsReady)
@@ -48,60 +47,5 @@ namespace GSM.Core.Source.DeviceManager
         }
 
 
-        /// <summary>
-        /// Starts an independent operation task for each managed Device.
-        /// </summary>
-        public bool DeviceOperationsStart()
-        {
-            if (!this._isReady || this._devices.Count == 0) return false;
-            // Prevent starting duplicate operation tasks.
-            if (this._cancellationTokenSource != null || this._deviceTasks.Count > 0) return false;
-            this._cancellationTokenSource = new CancellationTokenSource();
-            CancellationToken cancellationToken = this._cancellationTokenSource.Token;
-            // Start an independent operation loop for each Device.
-            foreach (GsmDevice device in this._devices)
-            {
-                Task task = Task.Run(async () =>
-                {
-                    while (!cancellationToken.IsCancellationRequested)
-                    {
-                        await device.DeviceOperationAsync(DeviceOperationTypes.DEVICE_OPERATION.BASIC_OPERATIONS);
-                        try
-                        {
-                            await Task.Delay(DEVICE_TASK_WAIT, cancellationToken);
-                        }
-                        catch (OperationCanceledException)
-                        {
-                            break;
-                        }
-
-                    }
-                });
-                this._deviceTasks.Add(device, task);
-            }
-            return true;
-        }
-        /// <summary>
-        /// Stops all device operation tasks and waits for their completion.
-        /// </summary>
-        public async Task<bool> DeviceOperationsStopAsync()
-        {
-            if (this._cancellationTokenSource == null) return false;
-            // Request cancellation for all device operation tasks.
-            this._cancellationTokenSource.Cancel();
-            try
-            {
-                // Wait for all device tasks to complete.
-                await Task.WhenAll(this._deviceTasks.Values);
-            }
-            finally
-            {
-                // Release task management resources.
-                this._deviceTasks.Clear();
-                this._cancellationTokenSource.Dispose();
-                this._cancellationTokenSource = null;
-            }
-            return true;
-        }
     }
 }

@@ -29,8 +29,6 @@ namespace GSM.Core.Source.DeviceManager
         private readonly List<GsmDevice> _devices;                                  // Collection of managed Device instances.
         private readonly List<DeviceDiscoveryItem> _discoveryItems;
         private readonly List<DeviceDiscoveryItem> _discoveryDuplicateItems;
-        private CancellationTokenSource _cancellationTokenSource;                   // Cancellation source for device operation tasks.
-        private readonly Dictionary<GsmDevice, Task> _deviceTasks;                  // Per-device operation tasks.
 
         private readonly Discovery _discovery;
     }

@@ -247,6 +247,7 @@
     <Compile Include="Source\Common\CommonDefinitions.cs" />
     <Compile Include="Source\Common\DeviceOperationTypes.cs" />
     <Compile Include="Source\DeviceManager\Components\Discovery.cs" />
+    <Compile Include="Source\DeviceManager\Components\Operations.cs" />
     <Compile Include="Source\DeviceManager\DeviceManager.cs" />
     <Compile Include="Source\DeviceManager\DeviceManagerController.cs" />
     <Compile Include="Source\DeviceManager\DeviceManagerDefinition.cs" />
