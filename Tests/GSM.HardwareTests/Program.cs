@@ -64,6 +64,6 @@ try
 finally
 {
     Console.WriteLine("Stopping device operation tasks...");
-    await deviceManager.OperationsStop();
+    await deviceManager.OperationsStopAsync();
     Console.WriteLine("Device operation tasks stopped.");
 }

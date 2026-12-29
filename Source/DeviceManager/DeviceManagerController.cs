@@ -25,10 +25,10 @@ namespace GSM.Core.Source.DeviceManager
             return this._operations.DeviceOperationsStart();
         }
 
-        public async Task<bool> OperationsStop()
+        public async Task<bool> OperationsStopAsync()
         {
             if (!this._isReady) return false;
-            return this._operations.DeviceOperationsStopAsync().Result;
+            return await this._operations.DeviceOperationsStopAsync();
         }
     }
 }
