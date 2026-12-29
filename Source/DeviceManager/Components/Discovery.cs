@@ -10,11 +10,11 @@ namespace GSM.Core.Source.DeviceManager
     {
         internal class Discovery
         {
-            GsmFileManager _fileManager;
-            GsmDevice _mainDevice;
-            List <GsmDevice> _devices;
-            List<DeviceDiscoveryItem> _discoveryItems;
-            List<DeviceDiscoveryItem> _discoveryDuplicateItems;
+            private readonly GsmFileManager _fileManager;
+            private readonly GsmDevice _mainDevice;
+            private readonly List<GsmDevice> _devices;
+            private readonly List<DeviceDiscoveryItem> _discoveryItems;
+            private readonly List<DeviceDiscoveryItem> _discoveryDuplicateItems;
 
             public Discovery(GsmFileManager FileManager, GsmDevice MainDevice, List<GsmDevice> Devices, List<DeviceDiscoveryItem> DiscoveryItems, List<DeviceDiscoveryItem> DiscoveryDuplicateItems) 
             { this._fileManager = FileManager; this._mainDevice = MainDevice; this._devices = Devices; this._discoveryItems = DiscoveryItems; this._discoveryDuplicateItems = DiscoveryDuplicateItems; }
@@ -64,23 +64,26 @@ namespace GSM.Core.Source.DeviceManager
                 int deviceIndexMin = this._mainDevice.DeviceIndexMin, deviceIndexMax = this._mainDevice.DeviceIndexMax, deviceCount = 0, lastDeviceIndex = 0, deviceNumber;
                 string imei;
                 DEVICE_DETECTION_STATUS status;
-                // Get connected device count.
-                if (!this._mainDevice.DeviceCountGet(ref deviceCount)) return false;
-                if (deviceCount <= 0) return true;
-                lastDeviceIndex = Math.Min(deviceIndexMin + deviceCount - 1, deviceIndexMax);
-                // Identify each connected modem.
-                for (int deviceIndex = deviceIndexMin; deviceIndex <= lastDeviceIndex; deviceIndex++)
+                try
                 {
-                    deviceNumber = -1;
-                    imei = string.Empty;
-                    bool result = this._mainDevice.DeviceIdentity(deviceIndex, ref deviceNumber, ref imei);
-                    if (result) status = DEVICE_DETECTION_STATUS.OK;
-                    else if (deviceNumber == CommonDefinitions.NUMBER_INVALID) status = DEVICE_DETECTION_STATUS.FAIL;
-                    else status = DEVICE_DETECTION_STATUS.IMEI_FAIL;
-                    this._discoveryItems.Add(new DeviceDiscoveryItem(deviceIndex, deviceNumber, imei, status));
+                    // Get connected device count.
+                    if (!this._mainDevice.DeviceCountGet(ref deviceCount)) return false;
+                    if (deviceCount <= 0) return true;
+                    lastDeviceIndex = Math.Min(deviceIndexMin + deviceCount - 1, deviceIndexMax);
+                    // Identify each connected modem.
+                    for (int deviceIndex = deviceIndexMin; deviceIndex <= lastDeviceIndex; deviceIndex++)
+                    {
+                        deviceNumber = -1;
+                        imei = string.Empty;
+                        bool result = this._mainDevice.DeviceIdentity(deviceIndex, ref deviceNumber, ref imei);
+                        if (result) status = DEVICE_DETECTION_STATUS.OK;
+                        else if (deviceNumber == CommonDefinitions.NUMBER_INVALID) status = DEVICE_DETECTION_STATUS.FAIL;
+                        else status = DEVICE_DETECTION_STATUS.IMEI_FAIL;
+                        this._discoveryItems.Add(new DeviceDiscoveryItem(deviceIndex, deviceNumber, imei, status));
+                    }
+                    return true;
                 }
-                this._mainDevice.DeviceUnselect();
-                return true;
+                finally { this._mainDevice.DeviceUnselect(); }
             }
             /// <summary>
             /// Removes all discovery items that have duplicated valid DeviceNumbers.

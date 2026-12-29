@@ -21,16 +21,16 @@ namespace GSM.Core.Source.DeviceManager
             { this.DeviceIndex = DeviceIndex; this.DeviceNumber = DeviceNumber; this.IMEI = IMEI; this.Status = Status; }
         }
 
-        internal bool _isReady = false;                                             // Indicates whether the DeviceManager has been initialized successfully.
+        private bool _isReady = false;                                              // Indicates whether the DeviceManager has been initialized successfully.
         internal const int DEVICE_TASK_WAIT = 5000;                                 // Delay between consecutive device operation cycles (milliseconds).
 
-        internal readonly GsmFileManager _fileManager;                              // Shared FileManager instance owned by DeviceManager.
-        internal readonly GsmDevice _mainDevice;                                    // Dedicated Device instance used exclusively for modem discovery.
-        internal readonly List<GsmDevice> _devices;                                 // Collection of managed Device instances.
-        internal readonly List<DeviceDiscoveryItem> _discoveryItems;
-        internal readonly List<DeviceDiscoveryItem> _discoveryDuplicateItems;
-        internal CancellationTokenSource _cancellationTokenSource;         // Cancellation source for device operation tasks.
-        internal Dictionary<GsmDevice, Task> _deviceTasks;                          // Per-device operation tasks.
+        private readonly GsmFileManager _fileManager;                               // Shared FileManager instance owned by DeviceManager.
+        private readonly GsmDevice _mainDevice;                                     // Dedicated Device instance used exclusively for modem discovery.
+        private readonly List<GsmDevice> _devices;                                  // Collection of managed Device instances.
+        private readonly List<DeviceDiscoveryItem> _discoveryItems;
+        private readonly List<DeviceDiscoveryItem> _discoveryDuplicateItems;
+        private CancellationTokenSource _cancellationTokenSource;                   // Cancellation source for device operation tasks.
+        private readonly Dictionary<GsmDevice, Task> _deviceTasks;                  // Per-device operation tasks.
 
         internal readonly Discovery _discovery;
     }
