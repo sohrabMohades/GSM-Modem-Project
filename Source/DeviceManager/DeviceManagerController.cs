@@ -8,7 +8,7 @@
         public bool DeviceInitialize()
         {
             if (!this._isReady) return false;
-            if (this._cancellationTokenSource != null) return false;
+            if (!this._operations.CancellationSourceIsNull) return false;
             // Clear all existing operational devices.
             if (!this._discovery.DeviceListClear()) return false;
             // Remove any remaining DLL copies.

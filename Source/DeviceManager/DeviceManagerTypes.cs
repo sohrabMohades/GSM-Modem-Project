@@ -31,5 +31,6 @@ namespace GSM.Core.Source.DeviceManager
         private readonly List<DeviceDiscoveryItem> _discoveryDuplicateItems;
 
         private readonly Discovery _discovery;
+        private readonly Operations _operations;
     }
 }

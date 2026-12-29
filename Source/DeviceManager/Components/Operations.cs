@@ -17,6 +17,8 @@ namespace GSM.Core.Source.DeviceManager
             private CancellationTokenSource _cancellationTokenSource;                   // Cancellation source for device operation tasks.
             private readonly Dictionary<GsmDevice, Task> _deviceTasks;                  // Per-device operation tasks.
 
+            internal bool CancellationSourceIsNull => this._cancellationTokenSource == null;
+
             public Operations(List<GsmDevice> devices) { this._devices = devices; this._deviceTasks = new Dictionary<GsmDevice, Task>(); }
 
             /// <summary>

@@ -48,7 +48,7 @@ else
     foreach (var device in deviceManager.Devices)Console.WriteLine($"Index={device.DeviceIndex} | Number={device.DeviceNumber} | Status={device.Status} | ErrorCode={device.ErrorCode}");
 }
 
-if (!deviceManager.DeviceOperationsStart())
+//if (!deviceManager.DeviceOperationsStart())
 {
     Console.WriteLine("Device operation tasks could not be started.");
     return;
@@ -64,6 +64,6 @@ try
 finally
 {
     Console.WriteLine("Stopping device operation tasks...");
-    await deviceManager.DeviceOperationsStopAsync();
+    //await deviceManager.DeviceOperationsStopAsync();
     Console.WriteLine("Device operation tasks stopped.");
 }
