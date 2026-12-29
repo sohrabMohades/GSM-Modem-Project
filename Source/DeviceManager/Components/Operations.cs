@@ -17,7 +17,7 @@ namespace GSM.Core.Source.DeviceManager
             private CancellationTokenSource _cancellationTokenSource;                   // Cancellation source for device operation tasks.
             private readonly Dictionary<GsmDevice, Task> _deviceTasks;                  // Per-device operation tasks.
 
-            internal bool CancellationSourceIsNull => this._cancellationTokenSource == null;
+            internal bool IsRunning => this._cancellationTokenSource != null || this._deviceTasks.Count > 0;
 
             public Operations(List<GsmDevice> devices) { this._devices = devices; this._deviceTasks = new Dictionary<GsmDevice, Task>(); }
 
@@ -26,9 +26,7 @@ namespace GSM.Core.Source.DeviceManager
             /// </summary>
             internal bool DeviceOperationsStart()
             {
-                if (this._devices.Count == 0) return false;
-                // Prevent starting duplicate operation tasks.
-                if (this._cancellationTokenSource != null || this._deviceTasks.Count > 0) return false;
+                if (this._devices.Count == 0 || this._cancellationTokenSource != null || this._deviceTasks.Count > 0) return false;
                 this._cancellationTokenSource = new CancellationTokenSource();
                 CancellationToken cancellationToken = this._cancellationTokenSource.Token;
                 // Start an independent operation loop for each Device.
@@ -41,8 +39,7 @@ namespace GSM.Core.Source.DeviceManager
                             await device.DeviceOperationAsync(DeviceOperationTypes.DEVICE_OPERATION.BASIC_OPERATIONS);
                             try { await Task.Delay(DEVICE_TASK_WAIT, cancellationToken); } catch (OperationCanceledException) { break; }
                         }
-                    });
-                    this._deviceTasks.Add(device, task);
+                    }); this._deviceTasks.Add(device, task);
                 }
                 return true;
             }
