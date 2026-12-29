@@ -180,12 +180,9 @@ namespace GSM.Core.Source.DeviceManager
             // Check Device constructor result.
             if (device.ErrorCode != GsmDevice.ERROR_CODE.NO_ERROR) { device.Dispose(); return false; }
 
-            // Identify the modem again using the discovered DeviceIndex.
-            identityResult = device.DeviceIdentity(DiscoveryItem.DeviceIndex, ref deviceNumber, ref imei);
             // Verify the DeviceNumber.
-            if (deviceNumber != DiscoveryItem.DeviceNumber) { device.Dispose(); return false; }
-            // Verify the IMEI only when it was successfully identified during discovery.
-            if (deviceNumber == CommonDefinitions.NUMBER_INVALID) { device.Dispose(); return false; }
+            identityResult = device.DeviceIdentity(DiscoveryItem.DeviceIndex, ref deviceNumber, ref imei);
+            if (deviceNumber != DiscoveryItem.DeviceNumber || deviceNumber == CommonDefinitions.NUMBER_INVALID) { device.Dispose(); return false; }
 
             // Select the modem using its verified DeviceNumber.
             if (!device.DeviceSelect()) { device.Dispose(); return false; }
