@@ -32,6 +32,6 @@ namespace GSM.Core.Source.DeviceManager
         private CancellationTokenSource _cancellationTokenSource;                   // Cancellation source for device operation tasks.
         private readonly Dictionary<GsmDevice, Task> _deviceTasks;                  // Per-device operation tasks.
 
-        internal readonly Discovery _discovery;
+        private readonly Discovery _discovery;
     }
 }
