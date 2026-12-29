@@ -66,7 +66,7 @@ namespace GSM.Core.Source.Device
         /// Defines the operational status of a GSM device and determines
         /// which operations are permitted at each stage of the device lifecycle.
         /// </summary>
-        internal enum STATUS
+        public enum STATUS
         {
             INVALID = 0,          // The device is unusable and must be disposed and recreated.
             BASIC_LEVEL = 1,      // The device is initialized but not bound to a specific DeviceNumber.

@@ -1,5 +1,4 @@
-﻿using GSM.Core.Source.Common;
-using System;
+﻿using System;
 
 namespace GSM.Core.Source.Device
 {

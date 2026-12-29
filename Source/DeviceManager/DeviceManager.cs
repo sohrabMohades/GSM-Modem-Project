@@ -36,8 +36,7 @@ namespace GSM.Core.Source.DeviceManager
             internal DeviceDiscoveryItem(int DeviceIndex, int DeviceNumber, string IMEI, DEVICE_DETECTION_STATUS Status)
             { this.DeviceIndex = DeviceIndex; this.DeviceNumber = DeviceNumber; this.IMEI = IMEI; this.Status = Status; }
         }
-  
-        
+
         private bool _isReady = false;                                  // Indicates whether the DeviceManager has been initialized successfully.
         private const int DEVICE_TASK_WAIT = 5000;                      // Delay between consecutive device operation cycles (milliseconds).
 
@@ -46,12 +45,18 @@ namespace GSM.Core.Source.DeviceManager
         private readonly List<GsmDevice> _devices;                      // Collection of managed Device instances.
         private readonly Dictionary<GsmDevice, Task> _deviceTasks;      // Per-device operation tasks.
         private CancellationTokenSource _cancellationTokenSource;       // Cancellation source for device operation tasks.
+        private List<DeviceDiscoveryItem> _discoveryItems;
+        private List<DeviceDiscoveryItem> _discoveryDuplicateItems;
 
         public bool IsReady => this._isReady;
         /// <summary>
         /// Gets the managed devices as a read-only collection.
         /// </summary>
         public IReadOnlyList<GsmDevice> Devices => this._devices.AsReadOnly();
+
+        public int DeviceCount => this._mainDevice.DeviceCount;
+        public IReadOnlyList<DeviceDiscoveryItem> DiscoveryItems => this._discoveryItems.AsReadOnly();
+        public IReadOnlyList<DeviceDiscoveryItem> DiscoveryDuplicateItems => this._discoveryDuplicateItems.AsReadOnly();
 
         /// <summary>
         /// Initializes the DeviceManager and its owned resources.
@@ -61,6 +66,8 @@ namespace GSM.Core.Source.DeviceManager
             this._fileManager = new GsmFileManager();
             this._devices = new List<GsmDevice>();
             this._deviceTasks = new Dictionary<GsmDevice, Task>();
+            this._discoveryItems = new List<DeviceDiscoveryItem>();
+            this._discoveryDuplicateItems = new List<DeviceDiscoveryItem>();
             if (this._fileManager.IsReady)
             {
                 this._mainDevice = new GsmDevice(this._fileManager, GsmDevice.DEVICE_DLL_MODE.MAIN);
@@ -90,6 +97,8 @@ namespace GSM.Core.Source.DeviceManager
         /// </summary>
         private bool DeviceListClear()
         {
+            this._discoveryItems = new List<DeviceDiscoveryItem>();
+            this._discoveryDuplicateItems = new List<DeviceDiscoveryItem>();
             while (this._devices.Count > 0) if (!this.DeviceRemove(this._devices[0])) return false;
             return true;
         }
@@ -99,13 +108,12 @@ namespace GSM.Core.Source.DeviceManager
         private bool DeviceDiscoveryProcess()
         {
             bool result = false;
-            List<DeviceDiscoveryItem> discoveryItems;
             // Discover connected modems.
-            if (!this.DeviceDiscovery(out discoveryItems)) return false;
+            if (!this.DeviceDiscovery(out this._discoveryItems)) return false;
             // Remove modems with duplicated DeviceNumbers.
-            this.DeviceDiscoveryDuplicateCheck(discoveryItems);
+            this.DeviceDiscoveryDuplicateCheck(this._discoveryItems, this._discoveryDuplicateItems);
             // Create an operational Device for each successfully identified modem.
-            foreach (DeviceDiscoveryItem item in discoveryItems)
+            foreach (DeviceDiscoveryItem item in _discoveryItems)
             {
                 if (item.Status != DEVICE_DETECTION_STATUS.OK) continue;
                 if (this.DeviceCreate(item)) result = true;
@@ -144,7 +152,7 @@ namespace GSM.Core.Source.DeviceManager
         /// <summary>
         /// Removes all discovery items that have duplicated valid DeviceNumbers.
         /// </summary>
-        private void DeviceDiscoveryDuplicateCheck(List<DeviceDiscoveryItem> DiscoveryItems)
+        private void DeviceDiscoveryDuplicateCheck(List<DeviceDiscoveryItem> DiscoveryItems, List<DeviceDiscoveryItem> DiscoveryDuplicateItems)
         {
             Dictionary<int, int> deviceNumberCounts = new Dictionary<int, int>();
             // Count occurrences of each valid DeviceNumber.
@@ -155,6 +163,7 @@ namespace GSM.Core.Source.DeviceManager
                 else deviceNumberCounts.Add(item.DeviceNumber, 1);
             }
             // Remove all items with duplicated DeviceNumbers.
+            DiscoveryDuplicateItems.AddRange(DiscoveryItems.FindAll(item => item.DeviceNumber != CommonDefinitions.NUMBER_INVALID && deviceNumberCounts[item.DeviceNumber] > 1));
             DiscoveryItems.RemoveAll(item => item.DeviceNumber != CommonDefinitions.NUMBER_INVALID && deviceNumberCounts[item.DeviceNumber] > 1);
         }
         /// <summary>
