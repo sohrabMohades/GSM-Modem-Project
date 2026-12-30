@@ -54,6 +54,56 @@ namespace GSM.Core.Source.Device
 
             return properties;
         }
+        internal RuntimeFlags FlagsGet()
+        {
+            RuntimeFlags flags = new RuntimeFlags();
+
+            //Execution
+            flags.Execution.TimeoutConsecutive = this._runtime.Flags.Execution.TimeoutConsecutive;
+
+            //GSM
+            flags.GSM.ModemReady = this._runtime.Flags.GSM.ModemReady;
+            flags.GSM.ModemStartup = this._runtime.Flags.GSM.ModemStartup;
+
+            //Inbox
+            flags.Inbox.NewInboxNotification = this._runtime.Flags.Inbox.NewInboxNotification;
+
+            //Refresh
+            flags.Refresh.RefreshFailConsecutive = this._runtime.Flags.Refresh.RefreshFailConsecutive;
+            flags.Refresh.Status = this._runtime.Flags.Refresh.Status;
+
+            //SIM
+            flags.SIM.LowCredit = this._runtime.Flags.SIM.LowCredit;
+            flags.SIM.NeedSimChange = this._runtime.Flags.SIM.NeedSimChange;
+
+            //SMS
+            flags.Sms.SmsSendFailConsecutive = this._runtime.Flags.Sms.SmsSendFailConsecutive;
+            flags.Sms.SmsSendSuccessToday = this._runtime.Flags.Sms.SmsSendSuccessToday;
+
+            //USB Interface
+            flags.USBInterface.DeviceSelectFailConsecutive = this._runtime.Flags.USBInterface.DeviceSelectFailConsecutive;
+
+            return flags;
+        }
+        internal RuntimeInfo InfoGet()
+        {
+            RuntimeInfo info = new RuntimeInfo();
+
+            //Counters
+            info.Counters.RefreshFailTotal = this._runtime.Info.Counters.RefreshFailTotal;
+            info.Counters.SmsSendFailTotal = this._runtime.Info.Counters.SmsSendFailTotal;
+            info.Counters.TimeoutTotal = this._runtime.Info.Counters.TimeoutTotal;
+
+            //Timestamps
+            info.Timestamps.CreateDateTime = this._runtime.Info.Timestamps.CreateDateTime;
+            info.Timestamps.LastInboxReadTime = this._runtime.Info.Timestamps.LastInboxReadTime;
+            info.Timestamps.LastRecoveryTime = this._runtime.Info.Timestamps.LastRecoveryTime;
+            info.Timestamps.LastRefreshTime = this._runtime.Info.Timestamps.LastRefreshTime;
+            info.Timestamps.LastSmsSendTime = this._runtime.Info.Timestamps.LastSmsSendTime;
+
+            return info;
+        }
+
 
         internal bool SmsSendDeliveryReport
         {

@@ -323,11 +323,14 @@ namespace GSM.Core.Source.DeviceManager
             }
             private void DeviceExecutionReportDeviceAdd(GsmDevice device)
             {
+                RuntimeProperties properties = device.PropertiesGet();
+                RuntimeFlags flags = device.FlagsGet();
+                RuntimeInfo runtimeInfo = device.InfoGet();
                 DeviceExecutionReportModel report = new DeviceExecutionReportModel();
                 // General device information.
                 report.DeviceIndex = device.DeviceIndex >= 0 ? device.DeviceIndex : (int?)null;
                 report.DeviceNumber = device.DeviceNumber >= 0 ? device.DeviceNumber : (int?)null;
-                report.IMEI = string.IsNullOrWhiteSpace(device._runtime.Properties.Hardware.IMEI) ? null : device._runtime.Properties.Hardware.IMEI;
+                report.IMEI = string.IsNullOrWhiteSpace(properties.Hardware.IMEI) ? null : device._runtime.Properties.Hardware.IMEI;
                 report.Source = DeviceReportSource.DEVICE_LIST;
                 switch (device.Status)
                 {
@@ -339,16 +342,16 @@ namespace GSM.Core.Source.DeviceManager
                     case GsmDevice.STATUS.SMS_BLOCKED: report.Status = DeviceReportStatus.SMS_BLOCKED; break;
                 }
                 // SMS execution counters.
-                report.SmsSendSuccessTodayCount = device._runtime.Flags.Sms.SmsSendSuccessToday;
-                report.SmsSendFailCount = device._runtime.Info.Counters.SmsSendFailTotal;
-                report.SmsSendFailConsecutiveCount = device._runtime.Flags.Sms.SmsSendFailConsecutive;
+                report.SmsSendSuccessTodayCount = flags.Sms.SmsSendSuccessToday;
+                report.SmsSendFailCount = runtimeInfo.Counters.SmsSendFailTotal;
+                report.SmsSendFailConsecutiveCount = flags.Sms.SmsSendFailConsecutive;
                 // Refresh execution counters.
-                report.RefreshFailCount = device._runtime.Info.Counters.RefreshFailTotal;
-                report.RefreshFailConsecutiveCount = device._runtime.Flags.Refresh.RefreshFailConsecutive;
+                report.RefreshFailCount = runtimeInfo.Counters.RefreshFailTotal;
+                report.RefreshFailConsecutiveCount = flags.Refresh.RefreshFailConsecutive;
                 // Last operation timestamps.
-                report.LastRefreshTime = device._runtime.Info.Timestamps.LastRefreshTime != System.DateTime.MinValue ? device._runtime.Info.Timestamps.LastRefreshTime : (System.DateTime?)null;
-                report.LastSmsSendTime = device._runtime.Info.Timestamps.LastSmsSendTime != System.DateTime.MinValue ? device._runtime.Info.Timestamps.LastSmsSendTime : (System.DateTime?)null;
-                report.LastInboxReadTime = device._runtime.Info.Timestamps.LastInboxReadTime != System.DateTime.MinValue ? device._runtime.Info.Timestamps.LastInboxReadTime : (System.DateTime?)null;
+                report.LastRefreshTime = runtimeInfo.Timestamps.LastRefreshTime != System.DateTime.MinValue ? runtimeInfo.Timestamps.LastRefreshTime : (System.DateTime?)null;
+                report.LastSmsSendTime = runtimeInfo.Timestamps.LastSmsSendTime != System.DateTime.MinValue ? runtimeInfo.Timestamps.LastSmsSendTime : (System.DateTime?)null;
+                report.LastInboxReadTime = runtimeInfo.Timestamps.LastInboxReadTime != System.DateTime.MinValue ? runtimeInfo.Timestamps.LastInboxReadTime : (System.DateTime?)null;
                 this._deviceExecutionReport.Add(report);
             }
             private void DeviceExecutionReportDiscoveryAdd(DeviceDiscoveryItem item)

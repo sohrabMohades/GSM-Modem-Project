@@ -282,33 +282,33 @@ namespace GSM.Core.Source.DeviceManager
             /// The count is maintained by the device runtime.
             /// Returns null if the value is unavailable.
             /// </summary>
-            public long? SmsSendSuccessTodayCount { get; set; }
+            public int? SmsSendSuccessTodayCount { get; set; }
             /// <summary>
             /// Gets or sets the total number of failed SMS send operations
             /// since the device was initialized.
             /// This value represents the cumulative count, not consecutive failures.
             /// Returns null if the value is unavailable.
             /// </summary>
-            public long? SmsSendFailCount { get; set; }
+            public int? SmsSendFailCount { get; set; }
             /// <summary>
             /// Gets or sets the number of consecutive failed SMS send operations.
             /// This count is reset when an SMS send operation succeeds.
             /// Returns null if the value is unavailable.
             /// </summary>
-            public long? SmsSendFailConsecutiveCount { get; set; }
+            public int? SmsSendFailConsecutiveCount { get; set; }
             /// <summary>
             /// Gets or sets the total number of failed Refresh operations
             /// since the device was initialized.
             /// This value represents the cumulative count, not consecutive failures.
             /// Returns null if the value is unavailable.
             /// </summary>
-            public long? RefreshFailCount { get; set; }
+            public int? RefreshFailCount { get; set; }
             /// <summary>
             /// Gets or sets the number of consecutive failed Refresh operations.
             /// This count is reset when a Refresh operation succeeds.
             /// Returns null if the value is unavailable.
             /// </summary>
-            public long? RefreshFailConsecutiveCount { get; set; }
+            public int? RefreshFailConsecutiveCount { get; set; }
             /// <summary>
             /// Gets or sets the date and time of the most recent Refresh operation.
             /// The timestamp represents the operation attempt, regardless of its result.
