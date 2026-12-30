@@ -33,5 +33,24 @@ namespace GSM.Core.Source.DeviceManager
         private readonly Discovery _discovery;
         private readonly Operations _operations;
         private readonly Reporting _reporting;
+
+        //======================= Report Model ===================================
+        public enum DeviceReportSource
+        {
+            UNKNOWN = 0,
+            DEVICE_LIST = 1,
+            DISCOVERED_NOT_ADDED = 2,
+            DISCOVERY_DUPLICATE = 3
+        }
+
+        public class DeviceReportModel
+        {
+            public int? DeviceIndex { get; set; }
+            public int? DeviceNumber { get; set; }
+            public string IMEI { get; set; }
+            public DeviceReportSource Source { get; set; }
+            public GsmDevice.STATUS? Status { get; set; }
+            public GsmDevice.ERROR_CODE? ErrorCode { get; set; }
+        }
     }
 }
