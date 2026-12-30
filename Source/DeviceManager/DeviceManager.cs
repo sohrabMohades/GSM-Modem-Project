@@ -40,6 +40,7 @@ namespace GSM.Core.Source.DeviceManager
                 {
                     this._discovery = new Discovery(this._fileManager, this._mainDevice, this._devices, this._discoveryItems, this._discoveryDuplicateItems);
                     this._operations = new Operations(this._devices);
+                    this._reporting = new Reporting();
                     this._isReady = true;
                 }
             }

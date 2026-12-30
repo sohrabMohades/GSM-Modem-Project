@@ -32,5 +32,6 @@ namespace GSM.Core.Source.DeviceManager
 
         private readonly Discovery _discovery;
         private readonly Operations _operations;
+        private readonly Reporting _reporting;
     }
 }
