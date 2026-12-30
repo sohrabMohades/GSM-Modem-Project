@@ -274,12 +274,12 @@ namespace GSM.Core.Source.DeviceManager
         public class DeviceExecutionReportModel : DeviceReportModel
         {
             /// <summary>
-            /// Gets or sets the total number of successful SMS send operations
+            /// Gets or sets the total number of successful SMS send today
             /// since the device was initialized.
             /// This value represents the cumulative count, not consecutive successes.
             /// Returns null if the value is unavailable.
             /// </summary>
-            public long? SmsSendSuccessCount { get; set; }
+            public long? SmsSendSuccessTodayCount { get; set; }
             /// <summary>
             /// Gets or sets the total number of failed SMS send operations
             /// since the device was initialized.
@@ -293,13 +293,6 @@ namespace GSM.Core.Source.DeviceManager
             /// Returns null if the value is unavailable.
             /// </summary>
             public long? SmsSendFailConsecutiveCount { get; set; }
-            /// <summary>
-            /// Gets or sets the total number of successful Refresh operations
-            /// since the device was initialized.
-            /// This value represents the cumulative count.
-            /// Returns null if the value is unavailable.
-            /// </summary>
-            public long? RefreshSuccessCount { get; set; }
             /// <summary>
             /// Gets or sets the total number of failed Refresh operations
             /// since the device was initialized.
