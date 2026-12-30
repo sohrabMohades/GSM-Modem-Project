@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using GsmDevice = GSM.Core.Source.Device.Device;
 using GsmFileManager = GSM.Core.Source.FileManager.FileManager;
-using GSM.Core.Source.Common;
 
 namespace GSM.Core.Source.DeviceManager
 {
@@ -12,12 +11,6 @@ namespace GSM.Core.Source.DeviceManager
     public partial class DeviceManager
     {
         public bool IsReady => this._isReady;
-        /// <summary>
-        /// Gets the managed devices as a read-only collection.
-        /// </summary>
-        internal IReadOnlyList<GsmDevice> Devices => this._devices.AsReadOnly();
-        public int DeviceCount => this._mainDevice.DeviceCount;
-        public IReadOnlyList<DeviceDiscoveryItem> DiscoveryItems => this._discoveryItems.AsReadOnly();
 
         /// <summary>
         /// Initializes the DeviceManager and its owned resources.
@@ -46,7 +39,5 @@ namespace GSM.Core.Source.DeviceManager
             else
                 this._mainDevice = null;
         }
-
-
     }
 }

@@ -31,19 +31,18 @@ else
     // Discovery summary
     Console.WriteLine();
     Console.WriteLine("========== DISCOVERY SUMMARY ==========");
-    Console.WriteLine($"Connected Device Count : {deviceManager.DeviceCount}");
-    Console.WriteLine($"Discovery Items Count  : {deviceManager.DiscoveryItems.Count}");
-    Console.WriteLine($"Duplicate Items Count  : {deviceManager.DiscoveryItems.Count(item => item.Status == DeviceManager.DEVICE_DETECTION_STATUS.DUPLICATE)}");
+    //Console.WriteLine($"Connected Device Count : {deviceManager.DeviceCount}");
+    //Console.WriteLine($"Discovery Items Count  : {deviceManager.DiscoveryItems.Count}");
+    //Console.WriteLine($"Duplicate Items Count  : {deviceManager.DiscoveryItems.Count(item => item.Status == DeviceManager.DEVICE_DETECTION_STATUS.DUPLICATE)}");
     //Console.WriteLine($"Created Devices Count  : {deviceManager.Devices.Count}");
     // Discovery items
     Console.WriteLine();
     Console.WriteLine("========== DISCOVERY ITEMS ==========");
-    foreach (var item in deviceManager.DiscoveryItems) Console.WriteLine($"Index={item.DeviceIndex} | Number={item.DeviceNumber} | IMEI={item.IMEI} | Status={item.Status}");
+    //foreach (var item in deviceManager.DiscoveryItems) Console.WriteLine($"Index={item.DeviceIndex} | Number={item.DeviceNumber} | IMEI={item.IMEI} | Status={item.Status}");
     // Duplicate discovery items
     Console.WriteLine();
     Console.WriteLine("========== DUPLICATE DISCOVERY ITEMS ==========");
-    foreach (var item in deviceManager.DiscoveryItems)
-        if (item.Status == DeviceManager.DEVICE_DETECTION_STATUS.DUPLICATE) Console.WriteLine($"Index={item.DeviceIndex} | Number={item.DeviceNumber} | IMEI={item.IMEI} | Status={item.Status}");
+    //foreach (var item in deviceManager.DiscoveryItems) if (item.Status == DeviceManager.DEVICE_DETECTION_STATUS.DUPLICATE) Console.WriteLine($"Index={item.DeviceIndex} | Number={item.DeviceNumber} | IMEI={item.IMEI} | Status={item.Status}");
     // Created operational devices
     Console.WriteLine();
     Console.WriteLine("========== CREATED DEVICES ==========");

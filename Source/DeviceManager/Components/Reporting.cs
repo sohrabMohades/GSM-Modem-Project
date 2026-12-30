@@ -182,7 +182,7 @@ namespace GSM.Core.Source.DeviceManager
             /// <summary>
             /// Generates the detailed report for all discovered and managed devices.
             /// Includes hardware, SIM, network, and inbox information for operational devices.
-            /// iscovery records that are not operational contain only general identification information.
+            /// Discovery records that are not operational contain only general identification information.
             /// Previous report data is cleared before generating the new report.
             /// </summary>
             internal void DeviceDetailedReportGet()

@@ -251,6 +251,7 @@
     <Compile Include="Source\DeviceManager\DeviceManager.cs" />
     <Compile Include="Source\DeviceManager\DeviceManagerController.cs" />
     <Compile Include="Source\DeviceManager\DeviceManagerDefinition.cs" />
+    <Compile Include="Source\DeviceManager\DeviceManagerReporting.cs" />
     <Compile Include="Source\DeviceManager\DeviceManagerTypes.cs" />
     <Compile Include="Source\DeviceManager\Components\Reporting.cs" />
     <Compile Include="Source\Device\Components\ATCommandBasic.cs" />

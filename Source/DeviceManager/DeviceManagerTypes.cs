@@ -10,7 +10,7 @@ namespace GSM.Core.Source.DeviceManager
         /// <summary>
         /// Stores the identification result of one discovered modem.
         /// </summary>
-        public class DeviceDiscoveryItem
+        internal class DeviceDiscoveryItem
         {
             public int DeviceIndex { get; private set; }
             public int DeviceNumber { get; private set; }
@@ -32,10 +32,10 @@ namespace GSM.Core.Source.DeviceManager
         private readonly Operations _operations;
         private readonly Reporting _reporting;
 
-        public readonly List<DeviceReportModel> _deviceReport;
-        public readonly List<DeviceDetailedReportModel> _deviceDetailedReport;
-        public readonly List<DeviceExecutionReportModel> _deviceExecutionReport;
-        public readonly DeviceManagerReportModel _deviceManagerReport;
+        private readonly List<DeviceReportModel> _deviceReport;
+        private readonly List<DeviceDetailedReportModel> _deviceDetailedReport;
+        private readonly List<DeviceExecutionReportModel> _deviceExecutionReport;
+        private readonly DeviceManagerReportModel _deviceManagerReport;
 
         //======================= Report Model ===================================
 
@@ -116,26 +116,26 @@ namespace GSM.Core.Source.DeviceManager
             /// Gets or sets the USB device index assigned during device discovery.
             /// Returns null if the device index is unavailable or invalid.
             /// </summary>
-            public int? DeviceIndex { get; set; }
+            public int? DeviceIndex { get; internal set; }
             /// <summary>
             /// Gets or sets the logical device number assigned to the modem.
             /// Returns null if the device number is unavailable or invalid.
             /// </summary>
-            public int? DeviceNumber { get; set; }
+            public int? DeviceNumber { get; internal set; }
             /// <summary>
             /// Gets or sets the International Mobile Equipment Identity (IMEI) of the device.
             /// Returns null if the IMEI is unavailable or invalid.
             /// </summary>
-            public string IMEI { get; set; }
+            public string IMEI { get; internal set; }
             /// <summary>
             /// Gets or sets the source from which the device information was obtained.
             /// </summary>
-            public DeviceReportSource Source { get; set; }
+            public DeviceReportSource Source { get; internal set; }
             /// <summary>
             /// Gets or sets the current operational status of the device.
             /// Returns null if the status is unavailable or invalid.
             /// </summary>
-            public DeviceReportStatus? Status { get; set; }
+            public DeviceReportStatus? Status { get; internal set; }
         }
 
         /// <summary>
@@ -151,19 +151,19 @@ namespace GSM.Core.Source.DeviceManager
             /// <summary>
             /// Gets or sets the hardware-related information of the modem.
             /// </summary>
-            public HardwareReport Hardware { get; set; }
+            public HardwareReport Hardware { get; internal set; }
             /// <summary>
             /// Gets or sets the SIM card information.
             /// </summary>
-            public SIMReport SIM { get; set; }
+            public SIMReport SIM { get; internal set; }
             /// <summary>
             /// Gets or sets the mobile network information.
             /// </summary>
-            public NetworkReport Network { get; set; }
+            public NetworkReport Network { get; internal set; }
             /// <summary>
             /// Gets or sets the inbox information.
             /// </summary>
-            public InboxReport Inbox { get; set; }
+            public InboxReport Inbox { get; internal set; }
 
             /// <summary>
             /// Contains hardware and modem identification properties.
@@ -174,32 +174,32 @@ namespace GSM.Core.Source.DeviceManager
                 /// Gets or sets the International Mobile Equipment Identity (IMEI).
                 /// Returns null if the IMEI is unavailable or invalid.
                 /// </summary>
-                public string IMEI { get; set; }
+                public string IMEI { get; internal set; }
                 /// <summary>
                 /// Gets or sets the modem software version.
                 /// Returns null if the software version is unavailable or invalid.
                 /// </summary>
-                public string SoftwareVersion { get; set; }
+                public string SoftwareVersion { get; internal set; }
                 /// <summary>
                 /// Gets or sets the modem hardware model.
                 /// Returns null if the hardware model is unavailable or invalid.
                 /// </summary>
-                public string HardwareModel { get; set; }
+                public string HardwareModel { get; internal set; }
                 /// <summary>
                 /// Gets or sets the current GSM power state.
                 /// Returns null if the power state is unavailable or unknown.
                 /// </summary>
-                public DeviceReportGsmPowerStatus? GsmPower { get; set; }
+                public DeviceReportGsmPowerStatus? GsmPower { get; internal set; }
                 /// <summary>
                 /// Gets or sets the result of the GSM connection test.
                 /// Returns null if the connection test result is unavailable or unknown.
                 /// </summary>
-                public DeviceReportGsmConnectionStatus? GsmConnectionTest { get; set; }
+                public DeviceReportGsmConnectionStatus? GsmConnectionTest { get; internal set; }
                 /// <summary>
                 /// Gets or sets the date and time reported by the GSM modem.
                 /// Returns null if the date and time are unavailable or invalid.
                 /// </summary>
-                public string GsmDateTime { get; set; }
+                public string GsmDateTime { get; internal set; }
             }
             /// <summary>
             /// Contains information obtained from the SIM card.
@@ -211,27 +211,27 @@ namespace GSM.Core.Source.DeviceManager
                 /// Gets or sets the current SIM card status.
                 /// Returns null if the SIM status is unavailable or unknown.
                 /// </summary>
-                public DeviceReportSimStatus? SIMStatus { get; set; }
+                public DeviceReportSimStatus? SIMStatus { get; internal set; }
                 /// <summary>
                 /// Gets or sets the SIM card identifier.
                 /// Returns null if the SIM identifier is unavailable or invalid.
                 /// </summary>
-                public string SIMID { get; set; }
+                public string SIMID { get; internal set; }
                 /// <summary>
                 /// Gets or sets the National Mobile Identification Number.
                 /// Returns null if the value is unavailable or invalid.
                 /// </summary>
-                public string NationalMobileID { get; set; }
+                public string NationalMobileID { get; internal set; }
                 /// <summary>
                 /// Gets or sets the mobile phone number associated with the SIM card.
                 /// Returns null if the phone number is unavailable or invalid.
                 /// </summary>
-                public string MobileNumber { get; set; }
+                public string MobileNumber { get; internal set; }
                 /// <summary>
                 /// Gets or sets the remaining SIM card balance.
                 /// Returns null if the balance is unavailable or invalid.
                 /// </summary>
-                public decimal? RemainBalance { get; set; }
+                public decimal? RemainBalance { get; internal set; }
             }
             /// <summary>
             /// Contains mobile network properties obtained from the modem.
@@ -242,17 +242,17 @@ namespace GSM.Core.Source.DeviceManager
                 /// Gets or sets the current modem signal strength.
                 /// Returns null if the signal value is unavailable or invalid.
                 /// </summary>
-                public int? ModemSignal { get; set; }
+                public int? ModemSignal { get; internal set; }
                 /// <summary>
                 /// Gets or sets the name of the connected mobile network.
                 /// Returns null if the network name is unavailable or invalid.
                 /// </summary>
-                public string NetworkName { get; set; }
+                public string NetworkName { get; internal set; }
                 /// <summary>
                 /// Gets or sets the SMS service center number.
                 /// Returns null if the SMS center number is unavailable or invalid.
                 /// </summary>
-                public string SMSCenter { get; set; }
+                public string SMSCenter { get; internal set; }
             }
             /// <summary>
             /// Contains information about the modem inbox.
@@ -263,12 +263,12 @@ namespace GSM.Core.Source.DeviceManager
                 /// Gets or sets the total available inbox storage capacity.
                 /// Returns null if the storage capacity is unavailable or invalid.
                 /// </summary>
-                public int? TotalSpace { get; set; }
+                public int? TotalSpace { get; internal set; }
                 /// <summary>
                 /// Gets or sets the current number of SMS messages in the inbox.
                 /// Returns null if the message count is unavailable or invalid.
                 /// </summary>
-                public int? SMSNumber { get; set; }
+                public int? SMSNumber { get; internal set; }
             }
         }
 
@@ -289,51 +289,51 @@ namespace GSM.Core.Source.DeviceManager
             /// and does not represent the cumulative number of successful SMS operations.
             /// Returns null if the value is unavailable.
             /// </summary>
-            public int? SmsSendSuccessTodayCount { get; set; }
+            public int? SmsSendSuccessTodayCount { get; internal set; }
             /// <summary>
             /// Gets or sets the total number of failed SMS send operations
             /// since the device was initialized.
             /// This value represents the cumulative count, not consecutive failures.
             /// Returns null if the value is unavailable.
             /// </summary>
-            public int? SmsSendFailCount { get; set; }
+            public int? SmsSendFailCount { get; internal set; }
             /// <summary>
             /// Gets or sets the number of consecutive failed SMS send operations.
             /// This count is reset when an SMS send operation succeeds.
             /// Returns null if the value is unavailable.
             /// </summary>
-            public int? SmsSendFailConsecutiveCount { get; set; }
+            public int? SmsSendFailConsecutiveCount { get; internal set; }
             /// <summary>
             /// Gets or sets the total number of failed Refresh operations
             /// since the device was initialized.
             /// This value represents the cumulative count, not consecutive failures.
             /// Returns null if the value is unavailable.
             /// </summary>
-            public int? RefreshFailCount { get; set; }
+            public int? RefreshFailCount { get; internal set; }
             /// <summary>
             /// Gets or sets the number of consecutive failed Refresh operations.
             /// This count is reset when a Refresh operation succeeds.
             /// Returns null if the value is unavailable.
             /// </summary>
-            public int? RefreshFailConsecutiveCount { get; set; }
+            public int? RefreshFailConsecutiveCount { get; internal set; }
             /// <summary>
             /// Gets or sets the date and time of the most recent Refresh operation.
             /// The timestamp represents the operation attempt, regardless of its result.
             /// Returns null if no Refresh operation has been performed or the value is unavailable.
             /// </summary>
-            public DateTime? LastRefreshTime { get; set; }
+            public DateTime? LastRefreshTime { get; internal set; }
             /// <summary>
             /// Gets or sets the date and time of the most recent SMS send operation.
             /// The timestamp represents the operation attempt, regardless of its result.
             /// Returns null if no SMS send operation has been performed or the value is unavailable.
             /// </summary>
-            public DateTime? LastSmsSendTime { get; set; }
+            public DateTime? LastSmsSendTime { get; internal set; }
             /// <summary>
             /// Gets or sets the date and time of the most recent inbox read operation.
             /// The timestamp represents the operation attempt, regardless of its result.
             /// Returns null if no inbox read operation has been performed or the value is unavailable.
             /// </summary>
-            public DateTime? LastInboxReadTime { get; set; }
+            public DateTime? LastInboxReadTime { get; internal set; }
         }
 
         /// <summary>
@@ -347,43 +347,43 @@ namespace GSM.Core.Source.DeviceManager
             /// Gets or sets the total number of devices reported by the main modem interface.
             /// Returns null if the device count is unavailable.
             /// </summary>
-            public int? DeviceCount { get; set; }
+            public int? DeviceCount { get; internal set; }
             /// <summary>
             /// Gets or sets the total number of devices detected during the latest discovery process.
             /// Includes devices that were successfully added and devices that were not added.
             /// Returns null if discovery information is unavailable.
             /// </summary>
-            public int? DiscoveryCount { get; set; }
+            public int? DiscoveryCount { get; internal set; }
             /// <summary>
             /// Gets or sets the number of duplicate devices detected during the latest discovery process.
             /// Returns null if duplicate discovery information is unavailable.
             /// </summary>
-            public int? DiscoveryDuplicateCount { get; set; }
+            public int? DiscoveryDuplicateCount { get; internal set; }
             /// <summary>
             /// Gets or sets the number of devices currently present in the DeviceManager's operational device list.
             /// Returns null if the device list information is unavailable.
             /// </summary>
-            public int? DeviceListCount { get; set; }
+            public int? DeviceListCount { get; internal set; }
             /// <summary>
             /// Gets or sets the number of managed devices currently in the READY status.
             /// Returns null if device status information is unavailable.
             /// </summary>
-            public int? ReadyCount { get; set; }
+            public int? ReadyCount { get; internal set; }
             /// <summary>
             /// Gets or sets the number of managed devices currently in the DISCONNECTED status.
             /// Returns null if device status information is unavailable.
             /// </summary>
-            public int? DisconnectedCount { get; set; }
+            public int? DisconnectedCount { get; internal set; }
             /// <summary>
             /// Gets or sets the number of managed devices currently in the INVALID status.
             /// Returns null if device status information is unavailable.
             /// </summary>
-            public int? InvalidCount { get; set; }
+            public int? InvalidCount { get; internal set; }
             /// <summary>
             /// Gets or sets the number of managed devices currently in the SMS_BLOCKED status.
             /// Returns null if device status information is unavailable.
             /// </summary>
-            public int? SmsBlockedCount { get; set; }
+            public int? SmsBlockedCount { get; internal set; }
         }
     }
 }
