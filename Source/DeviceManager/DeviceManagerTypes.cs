@@ -36,9 +36,7 @@ namespace GSM.Core.Source.DeviceManager
 
         //======================= Report Model ===================================
       
-        /// <summary>
-        /// Specifies the source from which a device report is generated.
-        /// </summary>
+        /// <summary> Specifies the source from which a device report is generated. </summary>
         public enum DeviceReportSource
         {
             /// <summary> The source of the device information is unknown or has not been specified. </summary>
@@ -50,14 +48,21 @@ namespace GSM.Core.Source.DeviceManager
             /// <summary> The device information is obtained from the list of duplicate devices detected during discovery. </summary>
             DISCOVERY_DUPLICATE = 3
         }
+        /// <summary> Defines the operational status of a device reported by DeviceManager. </summary>
         public enum DeviceReportStatus
         {
-            // Report status values
-        }
-
-        public enum DeviceReportErrorCode
-        {
-            // Report error values
+            /// <summary> The device is unusable and must be disposed and recreated. </summary>
+            INVALID = 0,
+            /// <summary> The device is initialized but not bound to a specific DeviceNumber. </summary>
+            BASIC_LEVEL = 1,
+            /// <summary> The device was previously identified but is currently disconnected. </summary>
+            DISCONNECTED = 2,
+            /// <summary> The device is selected and verified by its assigned DeviceNumber. </summary>
+            DEVICE_SELECTED = 3,
+            /// <summary> The device has completed a successful refresh and is ready for normal operations. </summary>
+            READY = 4,
+            /// <summary> SMS sending is blocked, while other permitted operations remain available. </summary>
+            SMS_BLOCKED = 5
         }
         public class DeviceReportModel
         {
@@ -66,8 +71,6 @@ namespace GSM.Core.Source.DeviceManager
             public string IMEI { get; set; }
             public DeviceReportSource Source { get; set; }
             public DeviceReportStatus? Status { get; set; }
-            public DeviceReportErrorCode? ErrorCode { get; set; }
-
         }
         public class DeviceDetailedReportModel : DeviceReportModel
         {
