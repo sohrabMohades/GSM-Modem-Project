@@ -32,8 +32,13 @@ namespace GSM.Core.Source.DeviceManager
         private readonly Operations _operations;
         private readonly Reporting _reporting;
 
+        public readonly List<DeviceReportModel> _deviceReport;
+        public readonly List<DeviceDetailedReportModel> _deviceDetailedReport;
+        public readonly List<DeviceExecutionReportModel> _deviceExecutionReport;
+        public readonly DeviceManagerReportModel _deviceManagerReport;
+
         //======================= Report Model ===================================
-      
+
         /// <summary> Specifies the source from which a device report is generated. </summary>
         public enum DeviceReportSource
         {

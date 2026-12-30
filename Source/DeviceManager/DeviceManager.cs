@@ -1,8 +1,5 @@
 ﻿
-using System;
 using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
 using GsmDevice = GSM.Core.Source.Device.Device;
 using GsmFileManager = GSM.Core.Source.FileManager.FileManager;
 using GSM.Core.Source.Common;
@@ -30,6 +27,10 @@ namespace GSM.Core.Source.DeviceManager
             this._fileManager = new GsmFileManager();
             this._devices = new List<GsmDevice>();
             this._discoveryItems = new List<DeviceDiscoveryItem>();
+            this._deviceReport = new List<DeviceReportModel>();
+            this._deviceDetailedReport = new List<DeviceDetailedReportModel>();
+            this._deviceExecutionReport = new List<DeviceExecutionReportModel>();
+            this._deviceManagerReport = new DeviceManagerReportModel();
             if (this._fileManager.IsReady)
             {
                 this._mainDevice = new GsmDevice(this._fileManager, GsmDevice.DEVICE_DLL_MODE.MAIN);
@@ -38,7 +39,7 @@ namespace GSM.Core.Source.DeviceManager
                 {
                     this._discovery = new Discovery(this._fileManager, this._mainDevice, this._devices, this._discoveryItems);
                     this._operations = new Operations(this._devices);
-                    this._reporting = new Reporting();
+                    this._reporting = new Reporting(this._devices, this._discoveryItems, this._deviceReport, this._deviceDetailedReport, this._deviceExecutionReport, this._deviceManagerReport);
                     this._isReady = true;
                 }
             }
