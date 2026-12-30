@@ -83,7 +83,7 @@ namespace GSM.Core.Source.DeviceManager
         private Dictionary<Device.Device, DeviceRuntime> _devices = new Dictionary<Device.Device, DeviceRuntime>();
         private SMSManager.SMSManager _smsManager = new SMSManager.SMSManager();
         //if UI or Test want see devices result
-        public IReadOnlyList<Device.Device> Devices => _devices.Keys.ToList();
+        internal IReadOnlyList<Device.Device> Devices => _devices.Keys.ToList();
         //Helper : List manger
         private DeviceRuntime GetDeviceRuntime(Device.Device device)
         {
@@ -559,11 +559,11 @@ namespace GSM.Core.Source.DeviceManager
 
         //test
         bool _test = true;
-        public void SendSMSTest(Device.Device sender, string PhoneNumber, string SmsText)
+        internal void SendSMSTest(Device.Device sender, string PhoneNumber, string SmsText)
         {
             this.SmsSendAsync(sender, PhoneNumber, SmsText);
         }
-        public void RefreshTest(Device.Device sender)
+        internal void RefreshTest(Device.Device sender)
         {
             this.DeviceRefreshAsync(sender);
         }

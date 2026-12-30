@@ -18,7 +18,7 @@ namespace GSM.Core.Source.DeviceManager
         /// <summary>
         /// Gets the managed devices as a read-only collection.
         /// </summary>
-        public IReadOnlyList<GsmDevice> Devices => this._devices.AsReadOnly();
+        internal IReadOnlyList<GsmDevice> Devices => this._devices.AsReadOnly();
         public int DeviceCount => this._mainDevice.DeviceCount;
         public IReadOnlyList<DeviceDiscoveryItem> DiscoveryItems => this._discoveryItems.AsReadOnly();
         public IReadOnlyList<DeviceDiscoveryItem> DiscoveryDuplicateItems => this._discoveryDuplicateItems.AsReadOnly();

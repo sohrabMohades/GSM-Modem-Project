@@ -33,7 +33,7 @@ else
     Console.WriteLine($"Connected Device Count : {deviceManager.DeviceCount}");
     Console.WriteLine($"Discovery Items Count  : {deviceManager.DiscoveryItems.Count}");
     Console.WriteLine($"Duplicate Items Count  : {deviceManager.DiscoveryDuplicateItems.Count}");
-    Console.WriteLine($"Created Devices Count  : {deviceManager.Devices.Count}");
+    //Console.WriteLine($"Created Devices Count  : {deviceManager.Devices.Count}");
     // Discovery items
     Console.WriteLine();
     Console.WriteLine("========== DISCOVERY ITEMS ==========");
@@ -45,7 +45,7 @@ else
     // Created operational devices
     Console.WriteLine();
     Console.WriteLine("========== CREATED DEVICES ==========");
-    foreach (var device in deviceManager.Devices)Console.WriteLine($"Index=device.DeviceIndex | Number=device.DeviceNumber | Status=device.Status | ErrorCode=device.ErrorCode");
+    //foreach (var device in deviceManager.Devices)Console.WriteLine($"Index=device.DeviceIndex | Number=device.DeviceNumber | Status=device.Status | ErrorCode=device.ErrorCode");
 }
 
 if (!deviceManager.OperationsStart())
