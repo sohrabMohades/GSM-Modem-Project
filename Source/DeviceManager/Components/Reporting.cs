@@ -288,6 +288,96 @@ namespace GSM.Core.Source.DeviceManager
                     default: return null;
                 }
             }
+
+            /// <summary>
+            /// Generates the execution report for all discovered and managed devices.
+            /// Includes execution statistics and timestamps for operational devices.
+            /// Previous report data is cleared before generating the new report.
+            /// </summary>
+            internal void DeviceExecutionReportGet()
+            {
+                // Clear the previous report.
+                this._deviceExecutionReport.Clear();
+                // Generate reports for operational devices.
+                foreach (GsmDevice device in this._devices) this.DeviceExecutionReportDeviceAdd(device);
+                // Generate reports for discovered devices that were not added.
+                foreach (DeviceDiscoveryItem item in this._discoveryItems) this.DeviceExecutionReportDiscoveryAdd(item);
+            }
+            internal void DeviceExecutionReportDeviceIndexGet(int DeviceIndex)
+            {
+                // Clear the previous report.
+                this._deviceExecutionReport.Clear();
+                // Generate reports for operational devices.
+                foreach (GsmDevice device in this._devices.Where(d => d.DeviceIndex == DeviceIndex)) this.DeviceExecutionReportDeviceAdd(device);
+                // Generate reports for discovered devices that were not added.
+                foreach (DeviceDiscoveryItem item in this._discoveryItems.Where(i => i.DeviceIndex == DeviceIndex)) this.DeviceExecutionReportDiscoveryAdd(item);
+            }
+            internal void DeviceExecutionReportDeviceNumberGet(int DeviceNumber)
+            {
+                // Clear the previous report.
+                this._deviceExecutionReport.Clear();
+                // Generate reports for operational devices.
+                foreach (GsmDevice device in this._devices.Where(d => d.DeviceNumber == DeviceNumber)) this.DeviceExecutionReportDeviceAdd(device);
+                // Generate reports for discovered devices that were not added.
+                foreach (DeviceDiscoveryItem item in this._discoveryItems.Where(i => i.DeviceNumber == DeviceNumber)) this.DeviceExecutionReportDiscoveryAdd(item);
+            }
+            private void DeviceExecutionReportDeviceAdd(GsmDevice device)
+            {
+                DeviceExecutionReportModel report = new DeviceExecutionReportModel();
+                // General device information.
+                report.DeviceIndex = device.DeviceIndex >= 0 ? device.DeviceIndex : (int?)null;
+                report.DeviceNumber = device.DeviceNumber >= 0 ? device.DeviceNumber : (int?)null;
+                report.IMEI = string.IsNullOrWhiteSpace(device._runtime.Properties.Hardware.IMEI) ? null : device._runtime.Properties.Hardware.IMEI;
+                report.Source = DeviceReportSource.DEVICE_LIST;
+                switch (device.Status)
+                {
+                    case GsmDevice.STATUS.INVALID: report.Status = DeviceReportStatus.INVALID; break;
+                    case GsmDevice.STATUS.BASIC_LEVEL: report.Status = DeviceReportStatus.BASIC_LEVEL; break;
+                    case GsmDevice.STATUS.DISCONNECTED: report.Status = DeviceReportStatus.DISCONNECTED; break;
+                    case GsmDevice.STATUS.DEVICE_SELECTED: report.Status = DeviceReportStatus.DEVICE_SELECTED; break;
+                    case GsmDevice.STATUS.READY: report.Status = DeviceReportStatus.READY; break;
+                    case GsmDevice.STATUS.SMS_BLOCKED: report.Status = DeviceReportStatus.SMS_BLOCKED; break;
+                }
+                // SMS execution counters.
+                report.SmsSendSuccessTodayCount = device._runtime.Flags.Sms.SmsSendSuccessToday;
+                report.SmsSendFailCount = device._runtime.Info.Counters.SmsSendFailTotal;
+                report.SmsSendFailConsecutiveCount = device._runtime.Flags.Sms.SmsSendFailConsecutive;
+                // Refresh execution counters.
+                report.RefreshFailCount = device._runtime.Info.Counters.RefreshFailTotal;
+                report.RefreshFailConsecutiveCount = device._runtime.Flags.Refresh.RefreshFailConsecutive;
+                // Last operation timestamps.
+                report.LastRefreshTime = device._runtime.Info.Timestamps.LastRefreshTime != System.DateTime.MinValue ? device._runtime.Info.Timestamps.LastRefreshTime : (System.DateTime?)null;
+                report.LastSmsSendTime = device._runtime.Info.Timestamps.LastSmsSendTime != System.DateTime.MinValue ? device._runtime.Info.Timestamps.LastSmsSendTime : (System.DateTime?)null;
+                report.LastInboxReadTime = device._runtime.Info.Timestamps.LastInboxReadTime != System.DateTime.MinValue ? device._runtime.Info.Timestamps.LastInboxReadTime : (System.DateTime?)null;
+                this._deviceExecutionReport.Add(report);
+            }
+            private void DeviceExecutionReportDiscoveryAdd(DeviceDiscoveryItem item)
+            {
+                // Duplicate devices are reported separately.
+                if (item.Status == DEVICE_DETECTION_STATUS.DUPLICATE)
+                {
+                    this._deviceExecutionReport.Add(new DeviceExecutionReportModel
+                    {
+                        DeviceIndex = item.DeviceIndex >= 0 ? item.DeviceIndex : (int?)null,
+                        DeviceNumber = item.DeviceNumber >= 0 ? item.DeviceNumber : (int?)null,
+                        IMEI = string.IsNullOrWhiteSpace(item.IMEI) ? null : item.IMEI,
+                        Source = DeviceReportSource.DISCOVERY_DUPLICATE,
+                        Status = null
+                    });
+                    return;
+                }
+                // Skip devices that already exist in the operational device list.
+                if (this._devices.Any(device => device.DeviceIndex == item.DeviceIndex)) return;
+                // Add devices that were discovered but not added to the operational list.
+                this._deviceExecutionReport.Add(new DeviceExecutionReportModel
+                {
+                    DeviceIndex = item.DeviceIndex >= 0 ? item.DeviceIndex : (int?)null,
+                    DeviceNumber = item.DeviceNumber >= 0 ? item.DeviceNumber : (int?)null,
+                    IMEI = string.IsNullOrWhiteSpace(item.IMEI) ? null : item.IMEI,
+                    Source = DeviceReportSource.DISCOVERED_NOT_ADDED,
+                    Status = null
+                });
+            }
         }
     }
 }
