@@ -332,16 +332,54 @@ namespace GSM.Core.Source.DeviceManager
             /// </summary>
             public DateTime? LastInboxReadTime { get; set; }
         }
-        
+
+        /// <summary>
+        /// Represents summary statistics of the DeviceManager,
+        /// including discovered devices, managed devices,
+        /// and their current operational status distribution.
+        /// </summary>
         public class DeviceManagerReportModel
         {
+            /// <summary>
+            /// Gets or sets the total number of devices reported by the main modem interface.
+            /// Returns null if the device count is unavailable.
+            /// </summary>
             public int? DeviceCount { get; set; }
+            /// <summary>
+            /// Gets or sets the total number of devices detected during the latest discovery process.
+            /// Includes devices that were successfully added and devices that were not added.
+            /// Returns null if discovery information is unavailable.
+            /// </summary>
             public int? DiscoveryCount { get; set; }
+            /// <summary>
+            /// Gets or sets the number of duplicate devices detected during the latest discovery process.
+            /// Returns null if duplicate discovery information is unavailable.
+            /// </summary>
             public int? DiscoveryDuplicateCount { get; set; }
+            /// <summary>
+            /// Gets or sets the number of devices currently present in the DeviceManager's operational device list.
+            /// Returns null if the device list information is unavailable.
+            /// </summary>
             public int? DeviceListCount { get; set; }
+            /// <summary>
+            /// Gets or sets the number of managed devices currently in the READY status.
+            /// Returns null if device status information is unavailable.
+            /// </summary>
             public int? ReadyCount { get; set; }
+            /// <summary>
+            /// Gets or sets the number of managed devices currently in the DISCONNECTED status.
+            /// Returns null if device status information is unavailable.
+            /// </summary>
             public int? DisconnectedCount { get; set; }
+            /// <summary>
+            /// Gets or sets the number of managed devices currently in the INVALID status.
+            /// Returns null if device status information is unavailable.
+            /// </summary>
             public int? InvalidCount { get; set; }
+            /// <summary>
+            /// Gets or sets the number of managed devices currently in the SMS_BLOCKED status.
+            /// Returns null if device status information is unavailable.
+            /// </summary>
             public int? SmsBlockedCount { get; set; }
         }
     }
