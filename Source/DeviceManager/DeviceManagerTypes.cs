@@ -142,6 +142,9 @@ namespace GSM.Core.Source.DeviceManager
         /// Represents detailed information about a single device.
         /// Extends the general device report with hardware, SIM, network,
         /// and inbox properties obtained from the modem.
+        /// Detailed properties are populated only for operational devices.
+        /// Discovery records that have not been added to the operational device list
+        /// contain only general device identification information.
         /// </summary>
         public class DeviceDetailedReportModel : DeviceReportModel
         {
@@ -274,12 +277,16 @@ namespace GSM.Core.Source.DeviceManager
         /// for a single managed device.
         /// Extends the general device report with SMS sending and device
         /// operation execution information.
+        /// Execution statistics are populated only for operational devices.
+        /// Discovery records that have not been added to the operational device list
+        /// contain only general device identification information.
         /// </summary>
         public class DeviceExecutionReportModel : DeviceReportModel
         {
             /// <summary>
-            /// Gets or sets the number of successful SMS send operations today.
-            /// The count is maintained by the device runtime.
+            /// Gets or sets the number of successful SMS send operations recorded today.
+            /// This value is a daily counter maintained by the device runtime
+            /// and does not represent the cumulative number of successful SMS operations.
             /// Returns null if the value is unavailable.
             /// </summary>
             public int? SmsSendSuccessTodayCount { get; set; }

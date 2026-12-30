@@ -10,6 +10,11 @@ namespace GSM.Core.Source.DeviceManager
 {
     public partial class DeviceManager
     {
+        /// <summary>
+        /// Generates general, detailed, execution, and summary reports
+        /// using the current DeviceManager and Device discovery information.
+        /// Each report is stored in its dedicated output resource.
+        /// </summary>
         internal class Reporting
         {
             // Reporting resources
@@ -22,9 +27,25 @@ namespace GSM.Core.Source.DeviceManager
             private readonly List<DeviceExecutionReportModel> _deviceExecutionReport;
             private readonly DeviceManagerReportModel _deviceManagerReport;
 
+            /// <summary>
+            /// Initializes the Reporting component with the DeviceManager data sources
+            /// and dedicated report output resources.
+            /// </summary>
+            /// <param name="mainDevice">The main Device instance used to retrieve the connected device count.</param>
+            /// <param name="devices">The collection of operational Device instances.</param>
+            /// <param name="discoveryItems">The collection of devices identified during discovery.</param>
+            /// <param name="deviceReport">The output collection for general device reports.</param>
+            /// <param name="deviceDetailedReport">The output collection for detailed device reports.</param>
+            /// <param name="deviceExecutionReport">The output collection for device execution reports.</param>
+            /// <param name="deviceManagerReport">The output model for DeviceManager summary statistics.</param>
             internal Reporting(GsmDevice mainDevice, List<GsmDevice> devices, List<DeviceDiscoveryItem> discoveryItems, List<DeviceReportModel> deviceReport, List<DeviceDetailedReportModel> deviceDetailedReport, List<DeviceExecutionReportModel> deviceExecutionReport, DeviceManagerReportModel deviceManagerReport)
             { this._mainDevice = mainDevice; this._devices = devices; this._discoveryItems = discoveryItems; this._deviceReport = deviceReport; this._deviceDetailedReport = deviceDetailedReport; this._deviceExecutionReport = deviceExecutionReport; this._deviceManagerReport = deviceManagerReport; }
 
+            /// <summary>
+            /// Generates summary statistics for the current DeviceManager state,
+            /// including connected devices, discovery results, and operational device statuses.
+            /// Previous report values are reset before generating the new report.
+            /// </summary>
             internal void DeviceManagerReportGet()
             {
                 int deviceCount = 0, readyCount = 0, disconnectedCount = 0, invalidCount = 0, smsBlockedCount = 0;
@@ -81,6 +102,12 @@ namespace GSM.Core.Source.DeviceManager
                 // Generate reports for discovered devices that were not added.
                 foreach (DeviceDiscoveryItem item in this._discoveryItems) this.DeviceReportDiscoveryAdd(item);
             }
+            /// <summary>
+            /// Generates a general report for devices matching the specified USB device index.
+            /// Includes matching operational and discovery records.
+            /// Previous report data is cleared before generating the new report.
+            /// </summary>
+            /// <param name="DeviceIndex">The USB device index used to filter the report.</param>
             internal void DeviceReportDeviceIndexGet(int DeviceIndex)
             {
                 // Clear the previous report.
@@ -90,6 +117,12 @@ namespace GSM.Core.Source.DeviceManager
                 // Generate reports for discovered devices that were not added.
                 foreach (DeviceDiscoveryItem item in this._discoveryItems.Where(i => i.DeviceIndex == DeviceIndex)) this.DeviceReportDiscoveryAdd(item);
             }
+            /// <summary>
+            /// Generates a general report for devices matching the specified logical device number.
+            /// Includes matching operational and discovery records.
+            /// Previous report data is cleared before generating the new report.
+            /// </summary>
+            /// <param name="DeviceNumber">The logical device number used to filter the report.</param>
             internal void DeviceReportDeviceNumberGet(int DeviceNumber)
             {
                 // Clear the previous report.
@@ -149,6 +182,7 @@ namespace GSM.Core.Source.DeviceManager
             /// <summary>
             /// Generates the detailed report for all discovered and managed devices.
             /// Includes hardware, SIM, network, and inbox information for operational devices.
+            /// iscovery records that are not operational contain only general identification information.
             /// Previous report data is cleared before generating the new report.
             /// </summary>
             internal void DeviceDetailedReportGet()
@@ -160,6 +194,12 @@ namespace GSM.Core.Source.DeviceManager
                 // Generate reports for discovered devices that were not added.
                 foreach (DeviceDiscoveryItem item in this._discoveryItems) this.DeviceDetailedReportDiscoveryAdd(item);
             }
+            /// <summary>
+            /// Generates detailed reports for devices matching the specified USB device index.
+            /// Detailed properties are available only for operational devices.
+            /// Previous report data is cleared before generating the new report.
+            /// </summary>
+            /// <param name="DeviceIndex">The USB device index used to filter the report.</param>
             internal void DeviceDetailedReportDeviceIndexGet(int DeviceIndex)
             {
                 // Clear the previous report.
@@ -169,6 +209,12 @@ namespace GSM.Core.Source.DeviceManager
                 // Generate reports for discovered devices that were not added.
                 foreach (DeviceDiscoveryItem item in this._discoveryItems.Where(i => i.DeviceIndex == DeviceIndex)) this.DeviceDetailedReportDiscoveryAdd(item);
             }
+            /// <summary>
+            /// Generates detailed reports for devices matching the specified logical device number.
+            /// Detailed properties are available only for operational devices.
+            /// Previous report data is cleared before generating the new report.
+            /// </summary>
+            /// <param name="DeviceNumber">The logical device number used to filter the report.</param>
             internal void DeviceDetailedReportDeviceNumberGet(int DeviceNumber)
             {
                 // Clear the previous report.
@@ -303,6 +349,12 @@ namespace GSM.Core.Source.DeviceManager
                 // Generate reports for discovered devices that were not added.
                 foreach (DeviceDiscoveryItem item in this._discoveryItems) this.DeviceExecutionReportDiscoveryAdd(item);
             }
+            /// <summary>
+            /// Generates execution reports for devices matching the specified USB device index.
+            /// Execution statistics are available only for operational devices.
+            /// Previous report data is cleared before generating the new report.
+            /// </summary>
+            /// <param name="DeviceIndex">The USB device index used to filter the report.</param>
             internal void DeviceExecutionReportDeviceIndexGet(int DeviceIndex)
             {
                 // Clear the previous report.
@@ -312,6 +364,12 @@ namespace GSM.Core.Source.DeviceManager
                 // Generate reports for discovered devices that were not added.
                 foreach (DeviceDiscoveryItem item in this._discoveryItems.Where(i => i.DeviceIndex == DeviceIndex)) this.DeviceExecutionReportDiscoveryAdd(item);
             }
+            /// <summary>
+            /// Generates execution reports for devices matching the specified logical device number.
+            /// Execution statistics are available only for operational devices.
+            /// Previous report data is cleared before generating the new report.
+            /// </summary>
+            /// <param name="DeviceNumber">The logical device number used to filter the report.</param>
             internal void DeviceExecutionReportDeviceNumberGet(int DeviceNumber)
             {
                 // Clear the previous report.
@@ -330,7 +388,7 @@ namespace GSM.Core.Source.DeviceManager
                 // General device information.
                 report.DeviceIndex = device.DeviceIndex >= 0 ? device.DeviceIndex : (int?)null;
                 report.DeviceNumber = device.DeviceNumber >= 0 ? device.DeviceNumber : (int?)null;
-                report.IMEI = string.IsNullOrWhiteSpace(properties.Hardware.IMEI) ? null : device._runtime.Properties.Hardware.IMEI;
+                report.IMEI = string.IsNullOrWhiteSpace(properties.Hardware.IMEI) ? null : properties.Hardware.IMEI;
                 report.Source = DeviceReportSource.DEVICE_LIST;
                 switch (device.Status)
                 {
