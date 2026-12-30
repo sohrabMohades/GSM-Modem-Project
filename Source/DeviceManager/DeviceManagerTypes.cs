@@ -35,11 +35,19 @@ namespace GSM.Core.Source.DeviceManager
         private readonly Reporting _reporting;
 
         //======================= Report Model ===================================
+      
+        /// <summary>
+        /// Specifies the source from which a device report is generated.
+        /// </summary>
         public enum DeviceReportSource
         {
+            /// <summary> The source of the device information is unknown or has not been specified. </summary>
             UNKNOWN = 0,
+            /// <summary> The device information is obtained from the DeviceManager's operational device list. </summary>
             DEVICE_LIST = 1,
+            /// <summary> The device was discovered but was not added to the operational device list. </summary>
             DISCOVERED_NOT_ADDED = 2,
+            /// <summary> The device information is obtained from the list of duplicate devices detected during discovery. </summary>
             DISCOVERY_DUPLICATE = 3
         }
         public enum DeviceReportStatus
@@ -72,19 +80,15 @@ namespace GSM.Core.Source.DeviceManager
         {
             public long? SmsSendSuccessCount { get; set; }
             public long? SmsSendFailCount { get; set; }
-
             public long? RefreshSuccessCount { get; set; }
             public long? RefreshFailCount { get; set; }
         }
         public class DeviceManagerReportModel
         {
             public int? DeviceCount { get; set; }
-
             public int? DiscoveryCount { get; set; }
             public int? DiscoveryDuplicateCount { get; set; }
-
             public int? DeviceListCount { get; set; }
-
             public int? ReadyCount { get; set; }
             public int? DisconnectedCount { get; set; }
             public int? InvalidCount { get; set; }
