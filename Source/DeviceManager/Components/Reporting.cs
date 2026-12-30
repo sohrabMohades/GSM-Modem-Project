@@ -24,15 +24,15 @@ namespace GSM.Core.Source.DeviceManager
 
             internal void DeviceManagerReportGet()
             {
-                int duplicateCount = 0, readyCount = 0, disconnectedCount = 0, invalidCount = 0, smsBlockedCount = 0;
+                int deviceCount = 0,readyCount = 0, disconnectedCount = 0, invalidCount = 0, smsBlockedCount = 0;
                 // Reset the previous report values.
                 this.DeviceManagerReportResetValue();
                 // Get the current connected device count.
-                if (this._mainDevice.DeviceCount >= 0) this._deviceManagerReport.DeviceCount = this._mainDevice.DeviceCount; else this._deviceManagerReport.DeviceCount = null;
+                deviceCount = this._mainDevice.DeviceCount;
+                if (deviceCount >= 0) this._deviceManagerReport.DeviceCount = deviceCount; else this._deviceManagerReport.DeviceCount = null;
                 // Get discovery statistics.
                 this._deviceManagerReport.DiscoveryCount = this._discoveryItems.Count;
-                duplicateCount = this._discoveryItems.Count(item => item.Status == DEVICE_DETECTION_STATUS.DUPLICATE);
-                if (duplicateCount >= 0) this._deviceManagerReport.DiscoveryDuplicateCount = duplicateCount; else this._deviceManagerReport.DiscoveryDuplicateCount = null;
+                this._deviceManagerReport.DiscoveryDuplicateCount = this._discoveryItems.Count(item => item.Status == DEVICE_DETECTION_STATUS.DUPLICATE);
                 // Get operational device statistics.
                 this._deviceManagerReport.DeviceListCount = this._devices.Count;
                 foreach (GsmDevice device in this._devices)
