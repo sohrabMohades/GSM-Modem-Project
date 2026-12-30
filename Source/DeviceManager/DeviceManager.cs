@@ -39,7 +39,7 @@ namespace GSM.Core.Source.DeviceManager
                 {
                     this._discovery = new Discovery(this._fileManager, this._mainDevice, this._devices, this._discoveryItems);
                     this._operations = new Operations(this._devices);
-                    this._reporting = new Reporting(this._devices, this._discoveryItems, this._deviceReport, this._deviceDetailedReport, this._deviceExecutionReport, this._deviceManagerReport);
+                    this._reporting = new Reporting(this._mainDevice, this._devices, this._discoveryItems, this._deviceReport, this._deviceDetailedReport, this._deviceExecutionReport, this._deviceManagerReport);
                     this._isReady = true;
                 }
             }
