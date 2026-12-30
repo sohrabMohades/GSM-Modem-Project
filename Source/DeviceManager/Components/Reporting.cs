@@ -1,4 +1,5 @@
 ﻿
+using GSM.Core.Source.Common;
 using GSM.Core.Source.Device;
 using System.Collections.Generic;
 using System.Linq;
@@ -98,7 +99,6 @@ namespace GSM.Core.Source.DeviceManager
                 // Generate reports for discovered devices that were not added.
                 foreach (DeviceDiscoveryItem item in this._discoveryItems.Where(i => i.DeviceNumber == DeviceNumber)) this.DeviceReportDiscoveryAdd(item);
             }
-
             private void DeviceReportDeviceAdd(GsmDevice device)
             {
                 RuntimeProperties properties = device.PropertiesGet();
@@ -146,6 +146,148 @@ namespace GSM.Core.Source.DeviceManager
                 });
             }
 
+            /// <summary>
+            /// Generates the detailed report for all discovered and managed devices.
+            /// Includes hardware, SIM, network, and inbox information for operational devices.
+            /// Previous report data is cleared before generating the new report.
+            /// </summary>
+            internal void DeviceDetailedReportGet()
+            {
+                // Clear the previous report.
+                this._deviceDetailedReport.Clear();
+                // Generate detailed reports for operational devices.
+                foreach (GsmDevice device in this._devices) this.DeviceDetailedReportDeviceAdd(device);
+                // Generate reports for discovered devices that were not added.
+                foreach (DeviceDiscoveryItem item in this._discoveryItems) this.DeviceDetailedReportDiscoveryAdd(item);
+            }
+            internal void DeviceDetailedReportDeviceIndexGet(int DeviceIndex)
+            {
+                // Clear the previous report.
+                this._deviceDetailedReport.Clear();
+                // Generate detailed reports for operational devices.
+                foreach (GsmDevice device in this._devices.Where(d => d.DeviceIndex == DeviceIndex)) this.DeviceDetailedReportDeviceAdd(device);
+                // Generate reports for discovered devices that were not added.
+                foreach (DeviceDiscoveryItem item in this._discoveryItems.Where(i => i.DeviceIndex == DeviceIndex)) this.DeviceDetailedReportDiscoveryAdd(item);
+            }
+            internal void DeviceDetailedReportDeviceNumberGet(int DeviceNumber)
+            {
+                // Clear the previous report.
+                this._deviceDetailedReport.Clear();
+                // Generate detailed reports for operational devices.
+                foreach (GsmDevice device in this._devices.Where(d => d.DeviceNumber == DeviceNumber)) this.DeviceDetailedReportDeviceAdd(device);
+                // Generate reports for discovered devices that were not added.
+                foreach (DeviceDiscoveryItem item in this._discoveryItems.Where(i => i.DeviceNumber == DeviceNumber)) this.DeviceDetailedReportDiscoveryAdd(item);
+            }
+            private void DeviceDetailedReportDeviceAdd(GsmDevice device)
+            {
+                RuntimeProperties properties = device.PropertiesGet();
+                DeviceDetailedReportModel report = new DeviceDetailedReportModel();
+                // General device information.
+                report.DeviceIndex = device.DeviceIndex >= 0 ? device.DeviceIndex : (int?)null;
+                report.DeviceNumber = device.DeviceNumber >= 0 ? device.DeviceNumber : (int?)null;
+                report.IMEI = string.IsNullOrWhiteSpace(properties.Hardware.IMEI) ? null : properties.Hardware.IMEI;
+                report.Source = DeviceReportSource.DEVICE_LIST;
+                switch (device.Status)
+                {
+                    case GsmDevice.STATUS.INVALID: report.Status = DeviceReportStatus.INVALID; break;
+                    case GsmDevice.STATUS.BASIC_LEVEL: report.Status = DeviceReportStatus.BASIC_LEVEL; break;
+                    case GsmDevice.STATUS.DISCONNECTED: report.Status = DeviceReportStatus.DISCONNECTED; break;
+                    case GsmDevice.STATUS.DEVICE_SELECTED: report.Status = DeviceReportStatus.DEVICE_SELECTED; break;
+                    case GsmDevice.STATUS.READY: report.Status = DeviceReportStatus.READY; break;
+                    case GsmDevice.STATUS.SMS_BLOCKED: report.Status = DeviceReportStatus.SMS_BLOCKED; break;
+                }
+                // Hardware information.
+                report.Hardware = new DeviceDetailedReportModel.HardwareReport
+                {
+                    IMEI = string.IsNullOrWhiteSpace(properties.Hardware.IMEI) ? null : properties.Hardware.IMEI,
+                    SoftwareVersion = string.IsNullOrWhiteSpace(properties.Hardware.SoftwareVersion) ? null : properties.Hardware.SoftwareVersion,
+                    HardwareModel = string.IsNullOrWhiteSpace(properties.Hardware.HardwareModel) ? null : properties.Hardware.HardwareModel,
+                    GsmPower = this.DeviceDetailedReportGsmPowerGet(properties.Hardware.GsmPower),
+                    GsmConnectionTest = this.DeviceDetailedReportGsmConnectionGet(properties.Hardware.GsmConnectionTest),
+                    GsmDateTime = string.IsNullOrWhiteSpace(properties.Hardware.GsmDateTime) ? null : properties.Hardware.GsmDateTime
+                };
+                // SIM information.
+                report.SIM = new DeviceDetailedReportModel.SIMReport
+                {
+                    SIMStatus = this.DeviceDetailedReportSimStatusGet(properties.SIM.SIMStatus),
+                    SIMID = string.IsNullOrWhiteSpace(properties.SIM.SIMID) ? null : properties.SIM.SIMID,
+                    NationalMobileID = string.IsNullOrWhiteSpace(properties.SIM.NationalMobileID) ? null : properties.SIM.NationalMobileID,
+                    MobileNumber = string.IsNullOrWhiteSpace(properties.SIM.MobileNumber) ? null : properties.SIM.MobileNumber,
+                    RemainBalance = properties.SIM.RemainBalance >= 0 ? properties.SIM.RemainBalance : (decimal?)null
+                };
+                // Network information.
+                report.Network = new DeviceDetailedReportModel.NetworkReport
+                {
+                    ModemSignal = properties.Network.ModemSignal >= 0 ? properties.Network.ModemSignal : (int?)null,
+                    NetworkName = string.IsNullOrWhiteSpace(properties.Network.NetworkName) ? null : properties.Network.NetworkName,
+                    SMSCenter = string.IsNullOrWhiteSpace(properties.Network.SMSCenter) ? null : properties.Network.SMSCenter
+                };
+                // Inbox information.
+                report.Inbox = new DeviceDetailedReportModel.InboxReport
+                {
+                    TotalSpace = properties.Inbox.TotalSpace >= 0 ? properties.Inbox.TotalSpace : (int?)null,
+                    SMSNumber = properties.Inbox.SMSNumber >= 0 ? properties.Inbox.SMSNumber : (int?)null
+                };
+                this._deviceDetailedReport.Add(report);
+            }
+            private void DeviceDetailedReportDiscoveryAdd(DeviceDiscoveryItem item)
+            {
+                // Duplicate devices are reported separately.
+                if (item.Status == DEVICE_DETECTION_STATUS.DUPLICATE)
+                {
+                    this._deviceDetailedReport.Add(new DeviceDetailedReportModel
+                    {
+                        DeviceIndex = item.DeviceIndex >= 0 ? item.DeviceIndex : (int?)null,
+                        DeviceNumber = item.DeviceNumber >= 0 ? item.DeviceNumber : (int?)null,
+                        IMEI = string.IsNullOrWhiteSpace(item.IMEI) ? null : item.IMEI,
+                        Source = DeviceReportSource.DISCOVERY_DUPLICATE,
+                        Status = null
+                    });
+                    return;
+                }
+                // Skip devices that already exist in the operational device list.
+                if (this._devices.Any(device => device.DeviceIndex == item.DeviceIndex)) return;
+                // Add devices that were discovered but not added to the operational list.
+                this._deviceDetailedReport.Add(new DeviceDetailedReportModel
+                {
+                    DeviceIndex = item.DeviceIndex >= 0 ? item.DeviceIndex : (int?)null,
+                    DeviceNumber = item.DeviceNumber >= 0 ? item.DeviceNumber : (int?)null,
+                    IMEI = string.IsNullOrWhiteSpace(item.IMEI) ? null : item.IMEI,
+                    Source = DeviceReportSource.DISCOVERED_NOT_ADDED,
+                    Status = null
+                });
+            }
+            private DeviceReportGsmPowerStatus? DeviceDetailedReportGsmPowerGet(GSM_POWER_STATUS status)
+            {
+                switch (status)
+                {
+                    case GSM_POWER_STATUS.FAIL: return DeviceReportGsmPowerStatus.FAIL;
+                    case GSM_POWER_STATUS.OFF: return DeviceReportGsmPowerStatus.OFF;
+                    case GSM_POWER_STATUS.STARTUP: return DeviceReportGsmPowerStatus.STARTUP;
+                    case GSM_POWER_STATUS.ON: return DeviceReportGsmPowerStatus.ON;
+                    default: return null;
+                }
+            }
+            private DeviceReportGsmConnectionStatus? DeviceDetailedReportGsmConnectionGet(GSM_CONNECTION_STATUS status)
+            {
+                switch (status)
+                {
+                    case GSM_CONNECTION_STATUS.OFF: return DeviceReportGsmConnectionStatus.OFF;
+                    case GSM_CONNECTION_STATUS.STARTUP: return DeviceReportGsmConnectionStatus.STARTUP;
+                    case GSM_CONNECTION_STATUS.ON: return DeviceReportGsmConnectionStatus.ON;
+                    default: return null;
+                }
+            }
+            private DeviceReportSimStatus? DeviceDetailedReportSimStatusGet(CommonDefinitions.SIM_STATUS status)
+            {
+                switch (status)
+                {
+                    case CommonDefinitions.SIM_STATUS.IDENTITY_ERROR: return DeviceReportSimStatus.IDENTITY_ERROR;
+                    case CommonDefinitions.SIM_STATUS.PIN_PUK_ERROR: return DeviceReportSimStatus.PIN_PUK_ERROR;
+                    case CommonDefinitions.SIM_STATUS.READY: return DeviceReportSimStatus.READY;
+                    default: return null;
+                }
+            }
         }
     }
 }
