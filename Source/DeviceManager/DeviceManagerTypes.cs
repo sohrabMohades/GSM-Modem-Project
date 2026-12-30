@@ -64,12 +64,35 @@ namespace GSM.Core.Source.DeviceManager
             /// <summary> SMS sending is blocked, while other permitted operations remain available. </summary>
             SMS_BLOCKED = 5
         }
+        /// <summary>
+        /// Represents the general report information of a single device.
+        /// Contains the device identity, information source, and current operational status.
+        /// </summary>
         public class DeviceReportModel
         {
+            /// <summary>
+            /// Gets or sets the USB device index assigned during device discovery.
+            /// Returns null if the device index is unavailable or invalid.
+            /// </summary>
             public int? DeviceIndex { get; set; }
+            /// <summary>
+            /// Gets or sets the logical device number assigned to the modem.
+            /// Returns null if the device number is unavailable or invalid.
+            /// </summary>
             public int? DeviceNumber { get; set; }
+            /// <summary>
+            /// Gets or sets the International Mobile Equipment Identity (IMEI) of the device.
+            /// Returns null if the IMEI is unavailable or invalid.
+            /// </summary>
             public string IMEI { get; set; }
+            /// <summary>
+            /// Gets or sets the source from which the device information was obtained.
+            /// </summary>
             public DeviceReportSource Source { get; set; }
+            /// <summary>
+            /// Gets or sets the current operational status of the device.
+            /// Returns null if the status is unavailable or invalid.
+            /// </summary>
             public DeviceReportStatus? Status { get; set; }
         }
         public class DeviceDetailedReportModel : DeviceReportModel
