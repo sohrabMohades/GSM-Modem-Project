@@ -7,7 +7,7 @@ namespace GSM.Core.Source.FileManager
     /// <summary>
     /// Manages the creation and deletion of modem DLL copies.
     /// </summary>
-    public class FileManager
+    internal class FileManager
     {
         private const int _fileCount = 1000;
 
@@ -22,7 +22,7 @@ namespace GSM.Core.Source.FileManager
         /// <summary>
         /// Defines the error codes reported by the file manager.
         /// </summary>
-        public enum ERROR_CODE
+        internal enum ERROR_CODE
         {
             /// <summary>No error occurred.</summary>
             NO_ERROR = 0,
@@ -53,24 +53,24 @@ namespace GSM.Core.Source.FileManager
         /// <summary>
         /// Gets whether the file manager is ready for operations.
         /// </summary>
-        public bool IsReady { get => this._status == STATUS.READY; }
+        internal bool IsReady { get => this._status == STATUS.READY; }
         /// <summary>
         /// Gets the last error code.
         /// </summary>
-        public ERROR_CODE ErrorCode { get { lock (this._syncRoot) return this._errorCode; } }
+        internal ERROR_CODE ErrorCode { get { lock (this._syncRoot) return this._errorCode; } }
         /// <summary>
         /// Gets the last error message.
         /// </summary>
-        public string ErrorMessage { get { lock (this._syncRoot) return this._errorMessage; } }
+        internal string ErrorMessage { get { lock (this._syncRoot) return this._errorMessage; } }
         /// <summary>
         /// Gets the name of the last created DLL file, including its extension.
         /// </summary>
-        public string LastCreateFile { get { lock (this._syncRoot) return string.IsNullOrEmpty(this._lastFileName) ? string.Empty : this._lastFileName + this._fileType; } }
+        internal string LastCreateFile { get { lock (this._syncRoot) return string.IsNullOrEmpty(this._lastFileName) ? string.Empty : this._lastFileName + this._fileType; } }
 
         /// <summary>
         /// Initializes the file manager and removes previously created DLL copies.
         /// </summary>
-        public FileManager()
+        internal FileManager()
         {
             bool result = false;
             try
@@ -95,7 +95,7 @@ namespace GSM.Core.Source.FileManager
         
         ~FileManager() => this.DeleteAll();
 
-        public bool MainFileGet(out string FileName)
+        internal bool MainFileGet(out string FileName)
         {
             lock (this._syncRoot)
             {
@@ -115,7 +115,7 @@ namespace GSM.Core.Source.FileManager
         /// Deletes all DLL copies while preserving the main DLL file.
         /// </summary>
         /// <returns>True if the operation succeeds; otherwise, false.</returns>
-        public bool DeleteAll()
+        internal bool DeleteAll()
         {
             lock (this._syncRoot)
             {
@@ -146,7 +146,7 @@ namespace GSM.Core.Source.FileManager
         /// Returns the complete name of the created DLL file, including its extension.
         /// </param>
         /// <returns>True if the file is created successfully; otherwise, false.</returns>
-        public bool CreateNewFile(out string FileName)
+        internal bool CreateNewFile(out string FileName)
         {
             lock (this._syncRoot)
             {
@@ -188,7 +188,7 @@ namespace GSM.Core.Source.FileManager
         /// The complete file name, including its extension.
         /// </param>
         /// <returns>True if the file is deleted or does not exist; otherwise, false.</returns>
-        public bool DeleteFile(string FileName)
+        internal bool DeleteFile(string FileName)
         {
             lock (this._syncRoot)
             {
