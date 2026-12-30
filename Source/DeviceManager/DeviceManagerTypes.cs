@@ -16,7 +16,6 @@ namespace GSM.Core.Source.DeviceManager
             public int DeviceNumber { get; private set; }
             public string IMEI { get; private set; }
             public DEVICE_DETECTION_STATUS Status { get; internal set; }
-            /// <summary> Gets whether the discovered device has a duplicated DeviceNumber. </summary>
             internal DeviceDiscoveryItem(int DeviceIndex, int DeviceNumber, string IMEI, DEVICE_DETECTION_STATUS Status)
             { this.DeviceIndex = DeviceIndex; this.DeviceNumber = DeviceNumber; this.IMEI = IMEI; this.Status = Status; }
         }
@@ -44,7 +43,7 @@ namespace GSM.Core.Source.DeviceManager
             DEVICE_LIST = 1,
             /// <summary> The device was discovered but was not added to the operational device list. </summary>
             DISCOVERED_NOT_ADDED = 2,
-            /// <summary> The device information is obtained from the list of duplicate devices detected during discovery. </summary>
+            /// <summary> The device was identified during discovery as having a duplicated DeviceNumber. </summary>
             DISCOVERY_DUPLICATE = 3
         }
         /// <summary> Defines the operational status of a device reported by DeviceManager. </summary>

@@ -3,7 +3,7 @@
     public partial class DeviceManager
     {
         /// <summary>
-        /// Defines the result status of a discovered modem.
+        /// Defines the identification and validation status of a discovered modem.
         /// </summary>
         public enum DEVICE_DETECTION_STATUS
         {
