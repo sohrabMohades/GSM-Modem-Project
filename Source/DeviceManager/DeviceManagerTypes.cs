@@ -65,6 +65,45 @@ namespace GSM.Core.Source.DeviceManager
             /// <summary> SMS sending is blocked, while other permitted operations remain available. </summary>
             SMS_BLOCKED = 5
         }
+        /// <summary> Defines the GSM modem power state reported by DeviceManager. </summary>
+        public enum DeviceReportGsmPowerStatus
+        {
+            /// <summary> The power state is unknown or unavailable. </summary>
+            UNKNOWN = -1,
+            /// <summary> The modem power state operation has failed. </summary>
+            FAIL = 0,
+            /// <summary> The modem is confirmed to be powered off. </summary>
+            OFF = 1,
+            /// <summary> The modem is starting up. </summary>
+            STARTUP = 2,
+            /// <summary> The modem is powered on. </summary>
+            ON = 3
+        }
+        /// <summary> Defines the GSM modem connection state reported by DeviceManager. </summary>
+        public enum DeviceReportGsmConnectionStatus
+        {
+            /// <summary> The connection state is unknown or unavailable. </summary>
+            UNKNOWN = -1,
+            /// <summary> The modem is disconnected or powered off. </summary>
+            OFF = 0,
+            /// <summary> The modem is starting up. </summary>
+            STARTUP = 1,
+            /// <summary> The modem connection is established. </summary>
+            ON = 2
+        }
+        /// <summary> Defines the SIM card status reported by DeviceManager. </summary>
+        public enum DeviceReportSimStatus
+        {
+            /// <summary> The SIM card status is unknown or unavailable. </summary>
+            UNKNOWN = 0,
+            /// <summary> An error occurred while identifying the SIM card. </summary>
+            IDENTITY_ERROR = 1,
+            /// <summary> The SIM card requires PIN or PUK authentication, or the authentication has failed. </summary>
+            PIN_PUK_ERROR = 2,
+            /// <summary> The SIM card is ready for normal operation. </summary>
+            READY = 3
+        }
+
         /// <summary>
         /// Represents the general report information of a single device.
         /// Contains the device identity, information source, and current operational status.
@@ -145,12 +184,12 @@ namespace GSM.Core.Source.DeviceManager
                 /// Gets or sets the current GSM power state.
                 /// Returns null if the power state is unavailable or unknown.
                 /// </summary>
-    //public CommonDefinitions.GSM_POWER_STATUS? GsmPower { get; set; }
+                public DeviceReportGsmPowerStatus? GsmPower { get; set; }
                 /// <summary>
                 /// Gets or sets the result of the GSM connection test.
                 /// Returns null if the connection test result is unavailable or unknown.
                 /// </summary>
-    //public CommonDefinitions.GSM_CONNECTION_STATUS? GsmConnectionTest { get; set; }
+                public DeviceReportGsmConnectionStatus? GsmConnectionTest { get; set; }
                 /// <summary>
                 /// Gets or sets the date and time reported by the GSM modem.
                 /// Returns null if the date and time are unavailable or invalid.
@@ -162,11 +201,12 @@ namespace GSM.Core.Source.DeviceManager
             /// </summary>
             public class SIMReport
             {
+
                 /// <summary>
                 /// Gets or sets the current SIM card status.
                 /// Returns null if the SIM status is unavailable or unknown.
                 /// </summary>
-    //public CommonDefinitions.SIM_STATUS? SIMStatus { get; set; }
+                public DeviceReportSimStatus? SIMStatus { get; set; }
                 /// <summary>
                 /// Gets or sets the SIM card identifier.
                 /// Returns null if the SIM identifier is unavailable or invalid.
