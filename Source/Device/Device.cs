@@ -4,24 +4,21 @@ using System;
 
 namespace GSM.Core.Source.Device
 {
-    public partial class Device : IDisposable
+    internal partial class Device : IDisposable
     {
-        public ERROR_CODE ErrorCode
-        {
-            get => this._runtime.State.Error.ErrorCode;
-        }
-        public string ErrorMessage
+        internal ERROR_CODE ErrorCode { get => this._runtime.State.Error.ErrorCode; }
+        internal string ErrorMessage
         {
             get => this._runtime.State.Error.ErrorMessage;
         }
-        public STATUS Status { get => this._runtime.State.Device.Status; }
-        public string DllFileName
+        internal STATUS Status { get => this._runtime.State.Device.Status; }
+        internal string DllFileName
         {
             get => this._deviceLifecycle._dllFileName;
         }
-        public int DeviceCount { get => this._runtime.Properties.USBInterface.DeviceCount; }
-        public int DeviceIndex { get => this._runtime.Properties.USBInterface.DeviceIndex; }
-        public int DeviceNumber { get => this._runtime.Properties.USBInterface.DeviceNumber; }
+        internal int DeviceCount { get => this._runtime.Properties.USBInterface.DeviceCount; }
+        internal int DeviceIndex { get => this._runtime.Properties.USBInterface.DeviceIndex; }
+        internal int DeviceNumber { get => this._runtime.Properties.USBInterface.DeviceNumber; }
         internal RuntimeProperties PropertiesGet()
         {
             RuntimeProperties properties = new RuntimeProperties();
@@ -57,37 +54,37 @@ namespace GSM.Core.Source.Device
 
             return properties;
         }
-       
-        public bool SmsSendDeliveryReport
+
+        internal bool SmsSendDeliveryReport
         {
             get => this._configuration.SMS.DeliveryReport;
             set => this._configuration.SMS.DeliveryReport = value;
         }
-        public int SmsSendSendInterval
+        internal int SmsSendSendInterval
         {
             get => this._configuration.SMS.SendInterval;
             set => this._configuration.SMS.SendInterval = (value >= SMS_SEND_SEND_INTERVAL_MIN && value <= SMS_SEND_SEND_INTERVAL_MAX) ? value : this._configuration.SMS.SendInterval;
         }
-        public int SmsSendRetryTimes
+        internal int SmsSendRetryTimes
         {
             get => this._configuration.SMS.RetryTimes;
             set => this._configuration.SMS.RetryTimes = (value >= SMS_SEND_RETRY_TIMES_MIN && value <= SMS_SEND_RETRY_TIMES_MAX) ? value : this._configuration.SMS.RetryTimes;
         }
-        public CommonDefinitions.SMS_VALIDITY SmsSendSmsValidity
+        internal CommonDefinitions.SMS_VALIDITY SmsSendSmsValidity
         {
             get => this._configuration.SMS.SmsValidity;
             set => this._configuration.SMS.SmsValidity = Enum.IsDefined(typeof(CommonDefinitions.SMS_VALIDITY), value) ? value : this._configuration.SMS.SmsValidity;
         }
-        public int SignalMinValue
+        internal int SignalMinValue
         {
             get => this._configuration.Network.SignalMinAcceptableValue;
             set => this._configuration.Network.SignalMinAcceptableValue = (value >= SIGNAL_MIN && value <= SIGNAL_MAX) ? value : this._configuration.Network.SignalMinAcceptableValue;
         }
-        public int DeviceIndexMax => Math.Min(DEVICE_INDEX_UNSELECT - 1, Math.Min(DEVICE_INDEX_MAX, DEVICE_NUMBER_MAX));
-        public int DeviceIndexMin => DEVICE_INDEX_MIN;
+        internal int DeviceIndexMax => Math.Min(DEVICE_INDEX_UNSELECT - 1, Math.Min(DEVICE_INDEX_MAX, DEVICE_NUMBER_MAX));
+        internal int DeviceIndexMin => DEVICE_INDEX_MIN;
 
         //constructor
-        public Device(FileManager.FileManager fileManager, DEVICE_DLL_MODE DllMode)
+        internal Device(FileManager.FileManager fileManager, DEVICE_DLL_MODE DllMode)
         {
             string dllFileName = string.Empty;
             bool result = false;

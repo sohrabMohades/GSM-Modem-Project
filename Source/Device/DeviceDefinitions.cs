@@ -1,10 +1,11 @@
 ﻿using GSM.Core.Source.Common;
+using System;
 
 namespace GSM.Core.Source.Device
 {
-    public partial class Device
+    internal partial class Device : IDisposable
     {
-        public enum DEVICE_DLL_MODE
+        internal enum DEVICE_DLL_MODE
         {
             MAIN = 0,
             COPY = 1
@@ -13,7 +14,7 @@ namespace GSM.Core.Source.Device
         /// <summary>
         /// Defines error codes reported by the Device component.
         /// </summary>
-        public enum ERROR_CODE
+        internal enum ERROR_CODE
         {
             NO_ERROR,                       // No error has occurred.
             FILE_MANAGER,                   // An error occurred in the File Manager layer.
@@ -66,7 +67,7 @@ namespace GSM.Core.Source.Device
         /// Defines the operational status of a GSM device and determines
         /// which operations are permitted at each stage of the device lifecycle.
         /// </summary>
-        public enum STATUS
+        internal enum STATUS
         {
             INVALID = 0,          // The device is unusable and must be disposed and recreated.
             BASIC_LEVEL = 1,      // The device is initialized but not bound to a specific DeviceNumber.
@@ -150,7 +151,7 @@ namespace GSM.Core.Source.Device
             TRUE = 1,
         }
         //-----------------Incomplete
-        public enum GSM_STATUS
+        internal enum GSM_STATUS
         {
             UNKNOWN = -1,
             OFF = 0,            //Nothing

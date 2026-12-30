@@ -3,7 +3,7 @@ using System.Threading;
 
 namespace GSM.Core.Source.Device
 {
-    public partial class Device : IDisposable
+    internal partial class Device : IDisposable
     {
         /// <summary>
         /// Manages device operation execution state and timeout tracking.

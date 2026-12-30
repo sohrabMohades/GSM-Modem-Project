@@ -8,7 +8,7 @@ using GSM.Core.Source.DllWrapper;
 
 namespace GSM.Core.Source.Device
 {
-    public partial class Device : IDisposable
+    internal partial class Device : IDisposable
     {
         internal partial class Buffer
         {

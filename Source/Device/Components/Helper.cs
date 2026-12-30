@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace GSM.Core.Source.Device
 {
-    public partial class Device : IDisposable
+    internal partial class Device : IDisposable
     {
         /// <summary>
         /// Provides general-purpose helper methods for Device components.

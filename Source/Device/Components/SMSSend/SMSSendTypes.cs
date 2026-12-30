@@ -3,7 +3,7 @@ using GSM.Core.Source.Common;
 
 namespace GSM.Core.Source.Device
 {
-    public partial class Device : IDisposable
+    internal partial class Device : IDisposable
     {
         internal sealed partial class SMSSend
         {

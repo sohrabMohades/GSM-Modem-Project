@@ -42,15 +42,53 @@ namespace GSM.Core.Source.DeviceManager
             DISCOVERED_NOT_ADDED = 2,
             DISCOVERY_DUPLICATE = 3
         }
+        public enum DeviceReportStatus
+        {
+            // Report status values
+        }
 
+        public enum DeviceReportErrorCode
+        {
+            // Report error values
+        }
         public class DeviceReportModel
         {
             public int? DeviceIndex { get; set; }
             public int? DeviceNumber { get; set; }
             public string IMEI { get; set; }
             public DeviceReportSource Source { get; set; }
-            public GsmDevice.STATUS? Status { get; set; }
-            public GsmDevice.ERROR_CODE? ErrorCode { get; set; }
+            public DeviceReportStatus? Status { get; set; }
+            public DeviceReportErrorCode? ErrorCode { get; set; }
+
+        }
+        public class DeviceDetailedReportModel : DeviceReportModel
+        {
+            // SIM Information
+            // Modem Information
+            // Signal Information
+            // Battery Information
+        }
+        public class DeviceExecutionReportModel : DeviceReportModel
+        {
+            public long? SmsSendSuccessCount { get; set; }
+            public long? SmsSendFailCount { get; set; }
+
+            public long? RefreshSuccessCount { get; set; }
+            public long? RefreshFailCount { get; set; }
+        }
+        public class DeviceManagerReportModel
+        {
+            public int? DeviceCount { get; set; }
+
+            public int? DiscoveryCount { get; set; }
+            public int? DiscoveryDuplicateCount { get; set; }
+
+            public int? DeviceListCount { get; set; }
+
+            public int? ReadyCount { get; set; }
+            public int? DisconnectedCount { get; set; }
+            public int? InvalidCount { get; set; }
+            public int? SmsBlockedCount { get; set; }
         }
     }
 }

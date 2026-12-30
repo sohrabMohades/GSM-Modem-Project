@@ -2,7 +2,7 @@
 
 namespace GSM.Core.Source.Device
 {
-    public partial class Device : IDisposable
+    internal partial class Device : IDisposable
     {
         /// <summary>
         /// Manages the device lifecycle, including DLL initialization and resource disposal.

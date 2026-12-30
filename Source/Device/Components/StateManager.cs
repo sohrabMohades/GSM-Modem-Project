@@ -2,7 +2,7 @@
 
 namespace GSM.Core.Source.Device
 {
-    public partial class Device : IDisposable
+    internal partial class Device : IDisposable
     {
         /// <summary>
         /// Manages Device status evaluation, status updates, and operational flags.

@@ -10,7 +10,7 @@ using System.Text;
 
 namespace GSM.Core.Source.Device
 {
-    public partial class Device
+    internal partial class Device : IDisposable
     {
         /// <summary>
         /// Central logger for Device operations

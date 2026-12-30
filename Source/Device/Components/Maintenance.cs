@@ -3,7 +3,7 @@ using System;
 
 namespace GSM.Core.Source.Device
 {
-    public partial class Device : IDisposable
+    internal partial class Device : IDisposable
     {
         /// <summary>
         /// Coordinates device identification, refresh, and recovery workflows.

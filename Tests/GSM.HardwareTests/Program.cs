@@ -45,7 +45,7 @@ else
     // Created operational devices
     Console.WriteLine();
     Console.WriteLine("========== CREATED DEVICES ==========");
-    foreach (var device in deviceManager.Devices)Console.WriteLine($"Index={device.DeviceIndex} | Number={device.DeviceNumber} | Status={device.Status} | ErrorCode={device.ErrorCode}");
+    foreach (var device in deviceManager.Devices)Console.WriteLine($"Index=device.DeviceIndex | Number=device.DeviceNumber | Status=device.Status | ErrorCode=device.ErrorCode");
 }
 
 if (!deviceManager.OperationsStart())

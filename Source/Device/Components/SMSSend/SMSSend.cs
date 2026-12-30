@@ -7,7 +7,7 @@ using System.Threading;
 
 namespace GSM.Core.Source.Device
 {
-    public partial class Device : IDisposable
+    internal partial class Device : IDisposable
     {
         internal sealed partial class SMSSend
         {

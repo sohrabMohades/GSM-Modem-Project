@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 namespace GSM.Core.Source.Device
 {
-    public partial class Device : IDisposable
+    internal partial class Device : IDisposable
     {
 
         /*
@@ -227,7 +227,7 @@ namespace GSM.Core.Source.Device
         */
 
         //Device Operation
-        public Task<bool> DeviceOperationAsync(DeviceOperationTypes.DEVICE_OPERATION Operation)
+        internal Task<bool> DeviceOperationAsync(DeviceOperationTypes.DEVICE_OPERATION Operation)
         {
             bool result = false;
             if (Operation != DeviceOperationTypes.DEVICE_OPERATION.BASIC_OPERATIONS) return Task.FromResult(false);
@@ -244,8 +244,8 @@ namespace GSM.Core.Source.Device
         }
 
         //Device Count
-        public bool DeviceCountGet() { int deviceCount = CommonDefinitions.NUMBER_INVALID; return this.DeviceCountGet(ref deviceCount); }
-        public bool DeviceCountGet(ref int DeviceCount)
+        internal bool DeviceCountGet() { int deviceCount = CommonDefinitions.NUMBER_INVALID; return this.DeviceCountGet(ref deviceCount); }
+        internal bool DeviceCountGet(ref int DeviceCount)
         {
             if (!this._execution.TrySetBusy()) return false;
             FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
@@ -266,13 +266,13 @@ namespace GSM.Core.Source.Device
         }
 
         //Device Identity
-        public bool DeviceIdentity(int DeviceIndex)
+        internal bool DeviceIdentity(int DeviceIndex)
         {
             int DeviceNumber = CommonDefinitions.NUMBER_INVALID;
             string IMEI = CommonDefinitions.STRING_INVALID;
             return this.DeviceIdentity(DeviceIndex, ref DeviceNumber, ref IMEI);
         }
-        public bool DeviceIdentity(int DeviceIndex, ref int DeviceNumber, ref string IMEI)
+        internal bool DeviceIdentity(int DeviceIndex, ref int DeviceNumber, ref string IMEI)
         {
             if (!this._execution.TrySetBusy()) return false;
             FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
@@ -294,7 +294,7 @@ namespace GSM.Core.Source.Device
 
         //-------------------------Incomplete----------------------------------
         //Device Number Change
-        public bool DeviceNumberChange(int DeviceNumberNew)
+        internal bool DeviceNumberChange(int DeviceNumberNew)
         {
             if (!this._execution.TrySetBusy()) return false;
             FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
@@ -322,7 +322,7 @@ namespace GSM.Core.Source.Device
         /// <see langword="true"/> if the device is successfully selected and verified;
         /// otherwise, <see langword="false"/>.
         /// </returns>
-        public bool DeviceSelect()
+        internal bool DeviceSelect()
         {
             if (!this._execution.TrySetBusy()) return false;
             FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
@@ -343,7 +343,7 @@ namespace GSM.Core.Source.Device
         }
 
         //Device Index Unselect
-        public bool DeviceUnselect()
+        internal bool DeviceUnselect()
         {
             if (!this._execution.TrySetBusy()) return false;
             FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
@@ -364,7 +364,7 @@ namespace GSM.Core.Source.Device
         }
 
         //Refresh
-        public bool DeviceRefresh(bool PowerOnAllow = true)
+        internal bool DeviceRefresh(bool PowerOnAllow = true)
         {
             if (!this._execution.TrySetBusy()) return false;
             FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
@@ -385,7 +385,7 @@ namespace GSM.Core.Source.Device
         }
 
         //SMS Send
-        public bool SmsSend(string PhoneNumber, string SmsText, ref List<string> SMSReference)
+        internal bool SmsSend(string PhoneNumber, string SmsText, ref List<string> SMSReference)
         {
             if (!this._execution.TrySetBusy()) return false;
             FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
