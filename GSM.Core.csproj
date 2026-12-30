@@ -252,6 +252,8 @@
     <Compile Include="Source\DeviceManager\DeviceManagerController.cs" />
     <Compile Include="Source\DeviceManager\DeviceManagerDefinition.cs" />
     <Compile Include="Source\DeviceManager\DeviceManagerTypes.cs" />
+    <Compile Include="Source\DeviceManager\Report\Reporting.cs" />
+    <Compile Include="Source\DeviceManager\Report\ReportTypes.cs" />
     <Compile Include="Source\Device\Components\ATCommandBasic.cs" />
     <Compile Include="Source\Device\Components\Buffer\BufferTypes.cs" />
     <Compile Include="Source\Device\Components\Buffer\StringAnalyzer\StringAnalyzer.cs" />
