@@ -9,7 +9,8 @@
         {
             FAIL = 0,
             IMEI_FAIL = 1,
-            OK = 2
+            OK = 2,
+            DUPLICATE = 3
         }
     }
 }

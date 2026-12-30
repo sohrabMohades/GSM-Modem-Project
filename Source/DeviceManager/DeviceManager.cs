@@ -21,7 +21,6 @@ namespace GSM.Core.Source.DeviceManager
         internal IReadOnlyList<GsmDevice> Devices => this._devices.AsReadOnly();
         public int DeviceCount => this._mainDevice.DeviceCount;
         public IReadOnlyList<DeviceDiscoveryItem> DiscoveryItems => this._discoveryItems.AsReadOnly();
-        public IReadOnlyList<DeviceDiscoveryItem> DiscoveryDuplicateItems => this._discoveryDuplicateItems.AsReadOnly();
 
         /// <summary>
         /// Initializes the DeviceManager and its owned resources.
@@ -31,14 +30,13 @@ namespace GSM.Core.Source.DeviceManager
             this._fileManager = new GsmFileManager();
             this._devices = new List<GsmDevice>();
             this._discoveryItems = new List<DeviceDiscoveryItem>();
-            this._discoveryDuplicateItems = new List<DeviceDiscoveryItem>();
             if (this._fileManager.IsReady)
             {
                 this._mainDevice = new GsmDevice(this._fileManager, GsmDevice.DEVICE_DLL_MODE.MAIN);
                 if (this._mainDevice.ErrorCode != GsmDevice.ERROR_CODE.NO_ERROR) { this._mainDevice.Dispose(); this._mainDevice = null; }
                 else
                 {
-                    this._discovery = new Discovery(this._fileManager, this._mainDevice, this._devices, this._discoveryItems, this._discoveryDuplicateItems);
+                    this._discovery = new Discovery(this._fileManager, this._mainDevice, this._devices, this._discoveryItems);
                     this._operations = new Operations(this._devices);
                     this._reporting = new Reporting();
                     this._isReady = true;

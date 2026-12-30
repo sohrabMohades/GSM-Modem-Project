@@ -14,10 +14,9 @@ namespace GSM.Core.Source.DeviceManager
             private readonly GsmDevice _mainDevice;
             private readonly List<GsmDevice> _devices;
             private readonly List<DeviceDiscoveryItem> _discoveryItems;
-            private readonly List<DeviceDiscoveryItem> _discoveryDuplicateItems;
 
-            public Discovery(GsmFileManager FileManager, GsmDevice MainDevice, List<GsmDevice> Devices, List<DeviceDiscoveryItem> DiscoveryItems, List<DeviceDiscoveryItem> DiscoveryDuplicateItems) 
-            { this._fileManager = FileManager; this._mainDevice = MainDevice; this._devices = Devices; this._discoveryItems = DiscoveryItems; this._discoveryDuplicateItems = DiscoveryDuplicateItems; }
+            public Discovery(GsmFileManager FileManager, GsmDevice MainDevice, List<GsmDevice> Devices, List<DeviceDiscoveryItem> DiscoveryItems) 
+            { this._fileManager = FileManager; this._mainDevice = MainDevice; this._devices = Devices; this._discoveryItems = DiscoveryItems;}
 
             /// <summary>
             /// Removes all operational devices and releases their resources.
@@ -25,7 +24,6 @@ namespace GSM.Core.Source.DeviceManager
             internal bool DeviceListClear()
             {
                 this._discoveryItems.Clear();
-                this._discoveryDuplicateItems.Clear();
                 while (this._devices.Count > 0) if (!this.DeviceRemove(this._devices[0])) return false;
                 return true;
             }
@@ -51,7 +49,10 @@ namespace GSM.Core.Source.DeviceManager
                 // Remove modems with duplicated DeviceNumbers.
                 this.DeviceDiscoveryDuplicateCheck();
                 // Create an operational Device for each successfully identified modem.
-                foreach (DeviceDiscoveryItem item in _discoveryItems) if (this.DeviceCreate(item)) result = true;
+                foreach (DeviceDiscoveryItem item in _discoveryItems)
+                {
+                    if (this.DeviceCreate(item)) result = true;
+                }
                 return result;
             }
             /// <summary>
@@ -86,21 +87,25 @@ namespace GSM.Core.Source.DeviceManager
                 finally { this._mainDevice.DeviceUnselect(); }
             }
             /// <summary>
-            /// Removes all discovery items that have duplicated valid DeviceNumbers.
+            /// Identifies all discovery items that have duplicated valid DeviceNumbers.
+            /// Duplicate items remain in the discovery collection and are marked accordingly.
             /// </summary>
             private void DeviceDiscoveryDuplicateCheck()
             {
                 Dictionary<int, int> deviceNumberCounts = new Dictionary<int, int>();
-                // Count occurrences of each valid DeviceNumber.
+                // Reset duplicate flags and count occurrences of each valid DeviceNumber.
                 foreach (DeviceDiscoveryItem item in this._discoveryItems)
                 {
                     if (item.DeviceNumber == CommonDefinitions.NUMBER_INVALID) continue;
                     if (deviceNumberCounts.ContainsKey(item.DeviceNumber)) deviceNumberCounts[item.DeviceNumber]++;
                     else deviceNumberCounts.Add(item.DeviceNumber, 1);
                 }
-                // Remove all items with duplicated DeviceNumbers.
-                this._discoveryDuplicateItems.AddRange(this._discoveryItems.FindAll(item => item.DeviceNumber != CommonDefinitions.NUMBER_INVALID && deviceNumberCounts[item.DeviceNumber] > 1));
-                this._discoveryItems.RemoveAll(item => item.DeviceNumber != CommonDefinitions.NUMBER_INVALID && deviceNumberCounts[item.DeviceNumber] > 1);
+                // Mark all items with duplicated valid DeviceNumbers.
+                foreach (DeviceDiscoveryItem item in this._discoveryItems)
+                {
+                    if (item.DeviceNumber == CommonDefinitions.NUMBER_INVALID) continue;
+                    if (deviceNumberCounts[item.DeviceNumber] > 1) item.Status = DEVICE_DETECTION_STATUS.DUPLICATE;
+                }
             }
             /// <summary>
             /// Creates and validates an operational Device from a discovery result.

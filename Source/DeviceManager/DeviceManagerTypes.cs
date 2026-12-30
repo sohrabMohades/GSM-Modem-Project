@@ -15,7 +15,8 @@ namespace GSM.Core.Source.DeviceManager
             public int DeviceIndex { get; private set; }
             public int DeviceNumber { get; private set; }
             public string IMEI { get; private set; }
-            public DEVICE_DETECTION_STATUS Status { get; private set; }
+            public DEVICE_DETECTION_STATUS Status { get; internal set; }
+            /// <summary> Gets whether the discovered device has a duplicated DeviceNumber. </summary>
             internal DeviceDiscoveryItem(int DeviceIndex, int DeviceNumber, string IMEI, DEVICE_DETECTION_STATUS Status)
             { this.DeviceIndex = DeviceIndex; this.DeviceNumber = DeviceNumber; this.IMEI = IMEI; this.Status = Status; }
         }
@@ -27,7 +28,6 @@ namespace GSM.Core.Source.DeviceManager
         private readonly GsmDevice _mainDevice;                                     // Dedicated Device instance used exclusively for modem discovery.
         private readonly List<GsmDevice> _devices;                                  // Collection of managed Device instances.
         private readonly List<DeviceDiscoveryItem> _discoveryItems;
-        private readonly List<DeviceDiscoveryItem> _discoveryDuplicateItems;
 
         private readonly Discovery _discovery;
         private readonly Operations _operations;
@@ -274,9 +274,8 @@ namespace GSM.Core.Source.DeviceManager
         public class DeviceExecutionReportModel : DeviceReportModel
         {
             /// <summary>
-            /// Gets or sets the total number of successful SMS send today
-            /// since the device was initialized.
-            /// This value represents the cumulative count, not consecutive successes.
+            /// Gets or sets the number of successful SMS send operations today.
+            /// The count is maintained by the device runtime.
             /// Returns null if the value is unavailable.
             /// </summary>
             public long? SmsSendSuccessTodayCount { get; set; }

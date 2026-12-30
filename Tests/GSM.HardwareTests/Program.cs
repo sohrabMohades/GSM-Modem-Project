@@ -1,6 +1,7 @@
 ﻿
 using GSM.Core.Source.DeviceManager;
 using System.Diagnostics;
+using System.Linq;
 
 bool result = false;
 DeviceManager deviceManager = new DeviceManager();
@@ -32,7 +33,7 @@ else
     Console.WriteLine("========== DISCOVERY SUMMARY ==========");
     Console.WriteLine($"Connected Device Count : {deviceManager.DeviceCount}");
     Console.WriteLine($"Discovery Items Count  : {deviceManager.DiscoveryItems.Count}");
-    Console.WriteLine($"Duplicate Items Count  : {deviceManager.DiscoveryDuplicateItems.Count}");
+    Console.WriteLine($"Duplicate Items Count  : {deviceManager.DiscoveryItems.Count(item => item.Status == DeviceManager.DEVICE_DETECTION_STATUS.DUPLICATE)}");
     //Console.WriteLine($"Created Devices Count  : {deviceManager.Devices.Count}");
     // Discovery items
     Console.WriteLine();
@@ -41,7 +42,8 @@ else
     // Duplicate discovery items
     Console.WriteLine();
     Console.WriteLine("========== DUPLICATE DISCOVERY ITEMS ==========");
-    foreach (var item in deviceManager.DiscoveryDuplicateItems) Console.WriteLine($"Index={item.DeviceIndex} | Number={item.DeviceNumber} | IMEI={item.IMEI} | Status={item.Status}");
+    foreach (var item in deviceManager.DiscoveryItems)
+        if (item.Status == DeviceManager.DEVICE_DETECTION_STATUS.DUPLICATE) Console.WriteLine($"Index={item.DeviceIndex} | Number={item.DeviceNumber} | IMEI={item.IMEI} | Status={item.Status}");
     // Created operational devices
     Console.WriteLine();
     Console.WriteLine("========== CREATED DEVICES ==========");
