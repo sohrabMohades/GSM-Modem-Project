@@ -1,7 +1,5 @@
-﻿using GSM.Core.Source.Common;
+﻿using System;
 using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
 using GsmDevice = GSM.Core.Source.Device.Device;
 using GsmFileManager = GSM.Core.Source.FileManager.FileManager;
 
@@ -267,13 +265,74 @@ namespace GSM.Core.Source.DeviceManager
             }
         }
 
+        /// <summary>
+        /// Represents execution statistics and the latest operation timestamps
+        /// for a single managed device.
+        /// Extends the general device report with SMS sending and device
+        /// operation execution information.
+        /// </summary>
         public class DeviceExecutionReportModel : DeviceReportModel
         {
+            /// <summary>
+            /// Gets or sets the total number of successful SMS send operations
+            /// since the device was initialized.
+            /// This value represents the cumulative count, not consecutive successes.
+            /// Returns null if the value is unavailable.
+            /// </summary>
             public long? SmsSendSuccessCount { get; set; }
+            /// <summary>
+            /// Gets or sets the total number of failed SMS send operations
+            /// since the device was initialized.
+            /// This value represents the cumulative count, not consecutive failures.
+            /// Returns null if the value is unavailable.
+            /// </summary>
             public long? SmsSendFailCount { get; set; }
+            /// <summary>
+            /// Gets or sets the number of consecutive failed SMS send operations.
+            /// This count is reset when an SMS send operation succeeds.
+            /// Returns null if the value is unavailable.
+            /// </summary>
+            public long? SmsSendFailConsecutiveCount { get; set; }
+            /// <summary>
+            /// Gets or sets the total number of successful Refresh operations
+            /// since the device was initialized.
+            /// This value represents the cumulative count.
+            /// Returns null if the value is unavailable.
+            /// </summary>
             public long? RefreshSuccessCount { get; set; }
+            /// <summary>
+            /// Gets or sets the total number of failed Refresh operations
+            /// since the device was initialized.
+            /// This value represents the cumulative count, not consecutive failures.
+            /// Returns null if the value is unavailable.
+            /// </summary>
             public long? RefreshFailCount { get; set; }
+            /// <summary>
+            /// Gets or sets the number of consecutive failed Refresh operations.
+            /// This count is reset when a Refresh operation succeeds.
+            /// Returns null if the value is unavailable.
+            /// </summary>
+            public long? RefreshFailConsecutiveCount { get; set; }
+            /// <summary>
+            /// Gets or sets the date and time of the most recent Refresh operation.
+            /// The timestamp represents the operation attempt, regardless of its result.
+            /// Returns null if no Refresh operation has been performed or the value is unavailable.
+            /// </summary>
+            public DateTime? LastRefreshTime { get; set; }
+            /// <summary>
+            /// Gets or sets the date and time of the most recent SMS send operation.
+            /// The timestamp represents the operation attempt, regardless of its result.
+            /// Returns null if no SMS send operation has been performed or the value is unavailable.
+            /// </summary>
+            public DateTime? LastSmsSendTime { get; set; }
+            /// <summary>
+            /// Gets or sets the date and time of the most recent inbox read operation.
+            /// The timestamp represents the operation attempt, regardless of its result.
+            /// Returns null if no inbox read operation has been performed or the value is unavailable.
+            /// </summary>
+            public DateTime? LastInboxReadTime { get; set; }
         }
+        
         public class DeviceManagerReportModel
         {
             public int? DeviceCount { get; set; }
