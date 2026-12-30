@@ -6,22 +6,22 @@ using System.Threading.Tasks;
 
 namespace GSM.Core.Source.Common
 {
-    public class CommonDefinitions
+    internal class CommonDefinitions
     {
-        public enum SIM_STATUS
+        internal enum SIM_STATUS
         {
             UNKNOWN = 0,
             IDENTITY_ERROR = 1,
             PIN_PUK_ERROR = 2,
             READY = 3,
         }
-        public enum SMS_TYPE
+        internal enum SMS_TYPE
         {
             UNKHOWN = 0,
             ENGLISH = 1,
             PERSIAN = 2
         }
-        public enum SMS_CHAR_MODE
+        internal enum SMS_CHAR_MODE
         {
             UNKHOWN = 0,
             GSM = 1,
@@ -31,7 +31,7 @@ namespace GSM.Core.Source.Common
             _8859_1 = 5,
             UCS2 = 6
         }
-        public enum SMS_VALIDITY
+        internal enum SMS_VALIDITY
         {
             _1HOUR = 1,
             _3HOUR = 2,
@@ -41,7 +41,7 @@ namespace GSM.Core.Source.Common
             _1WEEK = 6,
             MAX = 7
         }
-        public enum SMS_DELETE_TYPE
+        internal enum SMS_DELETE_TYPE
         {
             SMS_INDEX = 0,
             SMS_READED = 1,
@@ -49,8 +49,8 @@ namespace GSM.Core.Source.Common
             SMS_READED_SENDED_UNSENDED = 3,
             ALL_SMS = 4
         }
-        
-        public const int NUMBER_INVALID = -1;
-        public const string STRING_INVALID = "";
+
+        internal const int NUMBER_INVALID = -1;
+        internal const string STRING_INVALID = "";
     }
 }

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using GSM.Core.Source.Common;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using GsmDevice = GSM.Core.Source.Device.Device;
@@ -95,13 +96,137 @@ namespace GSM.Core.Source.DeviceManager
             /// </summary>
             public DeviceReportStatus? Status { get; set; }
         }
+
+        /// <summary>
+        /// Represents detailed information about a single device.
+        /// Extends the general device report with hardware, SIM, network,
+        /// and inbox properties obtained from the modem.
+        /// </summary>
         public class DeviceDetailedReportModel : DeviceReportModel
         {
-            // SIM Information
-            // Modem Information
-            // Signal Information
-            // Battery Information
+            /// <summary>
+            /// Gets or sets the hardware-related information of the modem.
+            /// </summary>
+            public HardwareReport Hardware { get; set; }
+            /// <summary>
+            /// Gets or sets the SIM card information.
+            /// </summary>
+            public SIMReport SIM { get; set; }
+            /// <summary>
+            /// Gets or sets the mobile network information.
+            /// </summary>
+            public NetworkReport Network { get; set; }
+            /// <summary>
+            /// Gets or sets the inbox information.
+            /// </summary>
+            public InboxReport Inbox { get; set; }
+
+            /// <summary>
+            /// Contains hardware and modem identification properties.
+            /// </summary>
+            public class HardwareReport
+            {
+                /// <summary>
+                /// Gets or sets the International Mobile Equipment Identity (IMEI).
+                /// Returns null if the IMEI is unavailable or invalid.
+                /// </summary>
+                public string IMEI { get; set; }
+                /// <summary>
+                /// Gets or sets the modem software version.
+                /// Returns null if the software version is unavailable or invalid.
+                /// </summary>
+                public string SoftwareVersion { get; set; }
+                /// <summary>
+                /// Gets or sets the modem hardware model.
+                /// Returns null if the hardware model is unavailable or invalid.
+                /// </summary>
+                public string HardwareModel { get; set; }
+                /// <summary>
+                /// Gets or sets the current GSM power state.
+                /// Returns null if the power state is unavailable or unknown.
+                /// </summary>
+    //public CommonDefinitions.GSM_POWER_STATUS? GsmPower { get; set; }
+                /// <summary>
+                /// Gets or sets the result of the GSM connection test.
+                /// Returns null if the connection test result is unavailable or unknown.
+                /// </summary>
+    //public CommonDefinitions.GSM_CONNECTION_STATUS? GsmConnectionTest { get; set; }
+                /// <summary>
+                /// Gets or sets the date and time reported by the GSM modem.
+                /// Returns null if the date and time are unavailable or invalid.
+                /// </summary>
+                public string GsmDateTime { get; set; }
+            }
+            /// <summary>
+            /// Contains information obtained from the SIM card.
+            /// </summary>
+            public class SIMReport
+            {
+                /// <summary>
+                /// Gets or sets the current SIM card status.
+                /// Returns null if the SIM status is unavailable or unknown.
+                /// </summary>
+    //public CommonDefinitions.SIM_STATUS? SIMStatus { get; set; }
+                /// <summary>
+                /// Gets or sets the SIM card identifier.
+                /// Returns null if the SIM identifier is unavailable or invalid.
+                /// </summary>
+                public string SIMID { get; set; }
+                /// <summary>
+                /// Gets or sets the National Mobile Identification Number.
+                /// Returns null if the value is unavailable or invalid.
+                /// </summary>
+                public string NationalMobileID { get; set; }
+                /// <summary>
+                /// Gets or sets the mobile phone number associated with the SIM card.
+                /// Returns null if the phone number is unavailable or invalid.
+                /// </summary>
+                public string MobileNumber { get; set; }
+                /// <summary>
+                /// Gets or sets the remaining SIM card balance.
+                /// Returns null if the balance is unavailable or invalid.
+                /// </summary>
+                public decimal? RemainBalance { get; set; }
+            }
+            /// <summary>
+            /// Contains mobile network properties obtained from the modem.
+            /// </summary>
+            public class NetworkReport
+            {
+                /// <summary>
+                /// Gets or sets the current modem signal strength.
+                /// Returns null if the signal value is unavailable or invalid.
+                /// </summary>
+                public int? ModemSignal { get; set; }
+                /// <summary>
+                /// Gets or sets the name of the connected mobile network.
+                /// Returns null if the network name is unavailable or invalid.
+                /// </summary>
+                public string NetworkName { get; set; }
+                /// <summary>
+                /// Gets or sets the SMS service center number.
+                /// Returns null if the SMS center number is unavailable or invalid.
+                /// </summary>
+                public string SMSCenter { get; set; }
+            }
+            /// <summary>
+            /// Contains information about the modem inbox.
+            /// </summary>
+            public class InboxReport
+            {
+                /// <summary>
+                /// Gets or sets the total available inbox storage capacity.
+                /// Returns null if the storage capacity is unavailable or invalid.
+                /// </summary>
+                public int? TotalSpace { get; set; }
+                /// <summary>
+                /// Gets or sets the current number of SMS messages in the inbox.
+                /// Returns null if the message count is unavailable or invalid.
+                /// </summary>
+                public int? SMSNumber { get; set; }
+            }
         }
+
         public class DeviceExecutionReportModel : DeviceReportModel
         {
             public long? SmsSendSuccessCount { get; set; }

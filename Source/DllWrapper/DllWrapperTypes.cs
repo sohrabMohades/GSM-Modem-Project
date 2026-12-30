@@ -8,12 +8,12 @@ using System.Threading.Tasks;
 namespace GSM.Core.Source.DllWrapper
 {
     //Enum
-    public enum STATUS
+    internal enum STATUS
     {
         INVALID = 0,            //DLL & DLL Functions must load (DLL level)
         READY = 1               //Ready to send and recive (Working level)
     }
-    public enum ERROR_CODE
+    internal enum ERROR_CODE
     {
         NO_ERROR = 0,
         CONSTRUCTOR_FAIL = 1,   //Class construct fail
@@ -64,7 +64,7 @@ namespace GSM.Core.Source.DllWrapper
     */
     //End : Internal DLL struct & variable definition
 
-    public partial class ManshoorGsmDllWrapper : IDisposable
+    internal partial class ManshoorGsmDllWrapper : IDisposable
     {
 
         //Dll Wrapper class -> helper

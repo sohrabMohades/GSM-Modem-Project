@@ -1,13 +1,10 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace GSM.Core.Source.DllWrapper
 {
-    public partial class ManshoorGsmDllWrapper : IDisposable
+    internal partial class ManshoorGsmDllWrapper : IDisposable
     {
         //Windows API function definition
         [DllImport("kernel32.dll", SetLastError = true)]
@@ -19,12 +16,12 @@ namespace GSM.Core.Source.DllWrapper
         //End : Windows API function definition
 
         //Constructor
-        public ManshoorGsmDllWrapper(string DllName)
+        internal ManshoorGsmDllWrapper(string DllName)
         {
             if (this.LoadDll(DllName)) this._status = STATUS.READY;
             else { this._status = STATUS.INVALID; Dispose(false); }
         }
-        public ManshoorGsmDllWrapper()
+        internal ManshoorGsmDllWrapper()
         {
             if (this.LoadDll(_dllName)) this._status = STATUS.READY;
             else { this._status = STATUS.INVALID; Dispose(false); }
