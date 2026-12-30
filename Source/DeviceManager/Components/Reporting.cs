@@ -127,6 +127,116 @@ namespace GSM.Core.Source.DeviceManager
                 }
             }
 
+            internal void DeviceReportDeviceIndexGet(int DeviceIndex)
+            {
+                RuntimeProperties properties;
+                DeviceReportModel report;
+                // Clear the previous report.
+                this._deviceReport.Clear();
+                // Generate reports for operational devices.
+                foreach (GsmDevice device in this._devices.Where(d => d.DeviceIndex == DeviceIndex))
+                {
+                    properties = device.PropertiesGet();
+                    report = new DeviceReportModel();
+                    report.DeviceIndex = device.DeviceIndex >= 0 ? device.DeviceIndex : (int?)null;
+                    report.DeviceNumber = device.DeviceNumber >= 0 ? device.DeviceNumber : (int?)null;
+                    report.IMEI = string.IsNullOrWhiteSpace(properties.Hardware.IMEI) ? null : properties.Hardware.IMEI;
+                    report.Source = DeviceReportSource.DEVICE_LIST;
+                    switch (device.Status)
+                    {
+                        case GsmDevice.STATUS.INVALID: report.Status = DeviceReportStatus.INVALID; break;
+                        case GsmDevice.STATUS.BASIC_LEVEL: report.Status = DeviceReportStatus.BASIC_LEVEL; break;
+                        case GsmDevice.STATUS.DISCONNECTED: report.Status = DeviceReportStatus.DISCONNECTED; break;
+                        case GsmDevice.STATUS.DEVICE_SELECTED: report.Status = DeviceReportStatus.DEVICE_SELECTED; break;
+                        case GsmDevice.STATUS.READY: report.Status = DeviceReportStatus.READY; break;
+                        case GsmDevice.STATUS.SMS_BLOCKED: report.Status = DeviceReportStatus.SMS_BLOCKED; break;
+                    }
+                    this._deviceReport.Add(report);
+                }
+                // Generate reports for discovered devices that were not added.
+                foreach (DeviceDiscoveryItem item in this._discoveryItems.Where(i => i.DeviceIndex == DeviceIndex))
+                {
+                    // Duplicate devices are reported separately.
+                    if (item.Status == DEVICE_DETECTION_STATUS.DUPLICATE)
+                    {
+                        this._deviceReport.Add(new DeviceReportModel
+                        {
+                            DeviceIndex = item.DeviceIndex >= 0 ? item.DeviceIndex : (int?)null,
+                            DeviceNumber = item.DeviceNumber >= 0 ? item.DeviceNumber : (int?)null,
+                            IMEI = string.IsNullOrWhiteSpace(item.IMEI) ? null : item.IMEI,
+                            Source = DeviceReportSource.DISCOVERY_DUPLICATE,
+                            Status = null
+                        });
+                        continue;
+                    }
+                    // Skip devices that already exist in the operational device list.
+                    if (this._devices.Any(device => device.DeviceIndex == item.DeviceIndex)) continue;
+                    // Add devices that were discovered but not added to the operational list.
+                    this._deviceReport.Add(new DeviceReportModel
+                    {
+                        DeviceIndex = item.DeviceIndex >= 0 ? item.DeviceIndex : (int?)null,
+                        DeviceNumber = item.DeviceNumber >= 0 ? item.DeviceNumber : (int?)null,
+                        IMEI = string.IsNullOrWhiteSpace(item.IMEI) ? null : item.IMEI,
+                        Source = DeviceReportSource.DISCOVERED_NOT_ADDED,
+                        Status = null
+                    });
+                }
+            }
+            internal void DeviceReportDeviceNumberGet(int DeviceNumber)
+            {
+                RuntimeProperties properties;
+                DeviceReportModel report;
+                // Clear the previous report.
+                this._deviceReport.Clear();
+                // Generate reports for operational devices.
+                foreach (GsmDevice device in this._devices.Where(d => d.DeviceNumber == DeviceNumber))
+                {
+                    properties = device.PropertiesGet();
+                    report = new DeviceReportModel();
+                    report.DeviceIndex = device.DeviceIndex >= 0 ? device.DeviceIndex : (int?)null;
+                    report.DeviceNumber = device.DeviceNumber >= 0 ? device.DeviceNumber : (int?)null;
+                    report.IMEI = string.IsNullOrWhiteSpace(properties.Hardware.IMEI) ? null : properties.Hardware.IMEI;
+                    report.Source = DeviceReportSource.DEVICE_LIST;
+                    switch (device.Status)
+                    {
+                        case GsmDevice.STATUS.INVALID: report.Status = DeviceReportStatus.INVALID; break;
+                        case GsmDevice.STATUS.BASIC_LEVEL: report.Status = DeviceReportStatus.BASIC_LEVEL; break;
+                        case GsmDevice.STATUS.DISCONNECTED: report.Status = DeviceReportStatus.DISCONNECTED; break;
+                        case GsmDevice.STATUS.DEVICE_SELECTED: report.Status = DeviceReportStatus.DEVICE_SELECTED; break;
+                        case GsmDevice.STATUS.READY: report.Status = DeviceReportStatus.READY; break;
+                        case GsmDevice.STATUS.SMS_BLOCKED: report.Status = DeviceReportStatus.SMS_BLOCKED; break;
+                    }
+                    this._deviceReport.Add(report);
+                }
+                // Generate reports for discovered devices that were not added.
+                foreach (DeviceDiscoveryItem item in this._discoveryItems.Where(i => i.DeviceNumber == DeviceNumber))
+                {
+                    // Duplicate devices are reported separately.
+                    if (item.Status == DEVICE_DETECTION_STATUS.DUPLICATE)
+                    {
+                        this._deviceReport.Add(new DeviceReportModel
+                        {
+                            DeviceIndex = item.DeviceIndex >= 0 ? item.DeviceIndex : (int?)null,
+                            DeviceNumber = item.DeviceNumber >= 0 ? item.DeviceNumber : (int?)null,
+                            IMEI = string.IsNullOrWhiteSpace(item.IMEI) ? null : item.IMEI,
+                            Source = DeviceReportSource.DISCOVERY_DUPLICATE,
+                            Status = null
+                        });
+                        continue;
+                    }
+                    // Skip devices that already exist in the operational device list.
+                    if (this._devices.Any(device => device.DeviceIndex == item.DeviceIndex)) continue;
+                    // Add devices that were discovered but not added to the operational list.
+                    this._deviceReport.Add(new DeviceReportModel
+                    {
+                        DeviceIndex = item.DeviceIndex >= 0 ? item.DeviceIndex : (int?)null,
+                        DeviceNumber = item.DeviceNumber >= 0 ? item.DeviceNumber : (int?)null,
+                        IMEI = string.IsNullOrWhiteSpace(item.IMEI) ? null : item.IMEI,
+                        Source = DeviceReportSource.DISCOVERED_NOT_ADDED,
+                        Status = null
+                    });
+                }
+            }
         }
     }
 }
