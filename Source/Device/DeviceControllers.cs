@@ -266,7 +266,7 @@ namespace GSM.Core.Source.Device
                 this._logger.FuncStart(nameof(this.SmsSendRetry), FUNC_TYPE.UNCLASSIFIED);
                 if (!this._stateManager.StatusCheck(nameof(this.SmsSendRetry))) { result = FUNC_RESULT.FAIL; return Task.FromResult(false); }
                 tryTime = this._configuration.SMS.SendTryTimes;
-                while (tryTime-- > 0 && result != FUNC_RESULT.SUCCESS && this._runtime.State.Error.ErrorCode != ERROR_CODE.INVALID_INPUT)
+                while (tryTime-- > 0 && result != FUNC_RESULT.SUCCESS && result != FUNC_RESULT.MAJOR_ERROR)
                 {
                     result = this._smsSend.Send(PhoneNumber, SmsText, ref SMSReference);
                     if (result != FUNC_RESULT.SUCCESS && tryTime > 0) Task.Delay((int)OPERATION_DELAY_MS.LONG).Wait();
