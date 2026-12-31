@@ -256,6 +256,30 @@ namespace GSM.Core.Source.Device
             }
             return Task.FromResult(this.DeviceIsOperational);
         }
+        internal Task<bool> SmsSendRetry(string PhoneNumber, string SmsText, ref List<string> SMSReference)
+        {
+            if (!this._execution.TrySetBusy()) return Task.FromResult(false);
+            int tryTime = 0;
+            FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
+            try
+            {
+                this._logger.FuncStart(nameof(this.SmsSendRetry), FUNC_TYPE.UNCLASSIFIED);
+                if (!this._stateManager.StatusCheck(nameof(this.SmsSendRetry))) { result = FUNC_RESULT.FAIL; return Task.FromResult(false); }
+                tryTime = this._configuration.SMS.SendTryTimes;
+                while (tryTime-- > 0 && result != FUNC_RESULT.SUCCESS && this._runtime.State.Error.ErrorCode != ERROR_CODE.INVALID_INPUT)
+                {
+                    result = this._smsSend.Send(PhoneNumber, SmsText, ref SMSReference);
+                    if (result != FUNC_RESULT.SUCCESS && tryTime > 0) Task.Delay((int)OPERATION_DELAY_MS.LONG).Wait();
+                }
+                return Task.FromResult(Helper.FuncResult(result));
+            }
+            finally
+            {
+                this._stateManager.StatusUpdate();
+                this._logger.FuncEnd(result);
+                this._execution.BusyDeactivate();
+            }
+        }
 
         //Device Count
         internal bool DeviceCountGet() { int deviceCount = CommonDefinitions.NUMBER_INVALID; return this.DeviceCountGet(ref deviceCount); }

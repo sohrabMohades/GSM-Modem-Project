@@ -180,6 +180,7 @@ namespace GSM.Core.Source.Device
                             result = (status == STATUS.DEVICE_SELECTED || status == STATUS.READY || status == STATUS.SMS_BLOCKED); break;
 
                         case nameof(Device.SmsSend):
+                        case nameof(Device.SmsSendRetry):
                             result = (status == STATUS.READY); break;
 
                         default:

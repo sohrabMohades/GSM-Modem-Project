@@ -375,6 +375,7 @@ namespace GSM.Core.Source.Device
         private const CommonDefinitions.SMS_VALIDITY SMS_SEND_VALIDITY_DEFAULT = CommonDefinitions.SMS_VALIDITY.MAX;
         private const int SMS_SEND_REFERENCE_DEFAULT = 0;
         private const string SMS_SEND_COUNTRY_CODE_DEFAULT = "+98";
+        private const int SMS_SEND_TRY_TIMES_DEFAULT = 3;
         //End : Initial Values
         //Constants
 
