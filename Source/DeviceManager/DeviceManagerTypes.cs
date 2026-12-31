@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using GsmDevice = GSM.Core.Source.Device.Device;
 using GsmFileManager = GSM.Core.Source.FileManager.FileManager;
 

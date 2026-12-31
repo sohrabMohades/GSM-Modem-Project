@@ -13,11 +13,21 @@ namespace GSM.Core.Source.DeviceManager
     {
         internal class Operations
         {
+            private class DeviceTask
+            {
+                internal CancellationTokenSource CancellationTokenSource { get; }
+                internal Task Task { get; set; }
+                internal DeviceTask() => this.CancellationTokenSource = new CancellationTokenSource();
+            }
+            
+            private readonly object _syncLock = new object();
+            private readonly Dictionary<GsmDevice, DeviceTask> _deviceTasks;
             private readonly List<GsmDevice> _devices;                                  // Collection of managed Device instances.
-            private CancellationTokenSource _cancellationTokenSource;                   // Cancellation source for device operation tasks.
-            private readonly Dictionary<GsmDevice, Task> _deviceTasks;                  // Per-device operation tasks.
 
-            internal bool IsRunning => this._cancellationTokenSource != null || this._deviceTasks.Count > 0;
+            internal bool IsRunning { get { lock (this._syncLock) return this._deviceTasks.Count > 0; } }
+
+            //private CancellationTokenSource _cancellationTokenSource;                   // Cancellation source for device operation tasks.
+            //private readonly Dictionary<GsmDevice, Task> _deviceTasks;                  // Per-device operation tasks.
 
             public Operations(List<GsmDevice> devices) { this._devices = devices; this._deviceTasks = new Dictionary<GsmDevice, Task>(); }
 
