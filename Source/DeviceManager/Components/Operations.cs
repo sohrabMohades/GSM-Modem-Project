@@ -36,7 +36,7 @@ namespace GSM.Core.Source.DeviceManager
                     {
                         while (!cancellationToken.IsCancellationRequested)
                         {
-                            await device.DeviceOperationAsync(DeviceOperationTypes.DEVICE_OPERATION.BASIC_OPERATIONS);
+                            await device.DeviceOperationAsync();
                             try { await Task.Delay(DEVICE_TASK_WAIT, cancellationToken); } catch (OperationCanceledException) { break; }
                         }
                     }); this._deviceTasks.Add(device, task);

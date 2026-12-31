@@ -227,20 +227,25 @@ namespace GSM.Core.Source.Device
         */
 
         //Device Operation
-        internal Task<bool> DeviceOperationAsync(DeviceOperationTypes.DEVICE_OPERATION Operation)
+        internal Task<bool> DeviceOperationAsync()
         {
             bool result = false;
-            if (Operation != DeviceOperationTypes.DEVICE_OPERATION.BASIC_OPERATIONS) return Task.FromResult(false);
             switch (this.Status)
             {
-                case STATUS.READY: result = true; break;
-
-                case STATUS.DISCONNECTED: this.DeviceSelect(); break;
-
-                case STATUS.DEVICE_SELECTED: result = this.DeviceRefresh(); break;
+                case STATUS.SMS_BLOCKED:
+                case STATUS.READY: 
+                    result = true; break;
+                case STATUS.DISCONNECTED: 
+                    this.DeviceSelect(); result = false; break;
+                case STATUS.DEVICE_SELECTED: 
+                    result = this.DeviceRefresh(); break;
+                case STATUS.BASIC_LEVEL:
+                case STATUS.INVALID:
+                default:
+                    result = false; break;
             }
 
-            return Task.FromResult(result && this.Status == STATUS.READY);
+            return Task.FromResult(result);
         }
 
         //Device Count
