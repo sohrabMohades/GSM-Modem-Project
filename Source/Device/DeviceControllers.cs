@@ -227,14 +227,14 @@ namespace GSM.Core.Source.Device
         */
 
         //Device Operation
-        internal Task<bool> DeviceOperationAsync()
+        internal Task<bool> OperationAsync()
         {
             if (!this._execution.TrySetBusy()) return Task.FromResult(false);
             FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
             try
             {
-                this._logger.FuncStart(nameof(this.DeviceOperationAsync), FUNC_TYPE.UNCLASSIFIED);
-                if (!this._stateManager.StatusCheck(nameof(this.DeviceOperationAsync))) { result = FUNC_RESULT.FAIL; return Task.FromResult(false); }
+                this._logger.FuncStart(nameof(this.OperationAsync), FUNC_TYPE.UNCLASSIFIED);
+                if (!this._stateManager.StatusCheck(nameof(this.OperationAsync))) { result = FUNC_RESULT.FAIL; return Task.FromResult(false); }
                 switch (this.Status)
                 {
                     case STATUS.SMS_BLOCKED:
