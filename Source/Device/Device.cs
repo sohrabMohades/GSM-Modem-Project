@@ -10,6 +10,7 @@ namespace GSM.Core.Source.Device
         internal string ErrorMessage => this._runtime.State.Error.ErrorMessage;
         internal STATUS Status => this._runtime.State.Device.Status;
         internal bool SmsSendIsAllowed => this._runtime.State.Device.Busy == 0 && this._stateManager.StatusCheck(nameof(Device.SmsSend), false);
+        internal bool DeviceIsOperational => this._runtime.State.Device.Busy == 0 && (this._runtime.State.Device.Status == STATUS.READY || this._runtime.State.Device.Status == STATUS.SMS_BLOCKED);
 
         internal int DeviceCount => this._runtime.Properties.USBInterface.DeviceCount;
         internal int DeviceIndex => this._runtime.Properties.USBInterface.DeviceIndex;

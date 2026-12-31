@@ -229,23 +229,32 @@ namespace GSM.Core.Source.Device
         //Device Operation
         internal Task<bool> DeviceOperationAsync()
         {
-            bool result = false;
-            switch (this.Status)
+            if (!this._execution.TrySetBusy()) return Task.FromResult(false);
+            FUNC_RESULT result = FUNC_RESULT.UNKNOWN;
+            try
             {
-                case STATUS.SMS_BLOCKED:
-                case STATUS.READY: 
-                    result = true; break;
-                case STATUS.DISCONNECTED: 
-                    this.DeviceSelect(); result = false; break;
-                case STATUS.DEVICE_SELECTED: 
-                    result = this.DeviceRefresh(); break;
-                case STATUS.BASIC_LEVEL:
-                case STATUS.INVALID:
-                default:
-                    result = false; break;
+                this._logger.FuncStart(nameof(this.DeviceOperationAsync), FUNC_TYPE.UNCLASSIFIED);
+                if (!this._stateManager.StatusCheck(nameof(this.DeviceOperationAsync))) { result = FUNC_RESULT.FAIL; return Task.FromResult(false); }
+                switch (this.Status)
+                {
+                    case STATUS.SMS_BLOCKED:
+                    case STATUS.READY:
+                        result = FUNC_RESULT.SUCCESS; break;
+                    case STATUS.DISCONNECTED:
+                        result = this._usbInterface.SelectByDeviceNumber(this._runtime.Properties.USBInterface.DeviceNumber); break;
+                    case STATUS.DEVICE_SELECTED:
+                        result = this._maintenance.DeviceRefresh(PowerOnAllow: true); break;
+                    default:
+                        result = FUNC_RESULT.FAIL; break;
+                }
             }
-
-            return Task.FromResult(result);
+            finally
+            {
+                this._stateManager.StatusUpdate();
+                this._logger.FuncEnd(result);
+                this._execution.BusyDeactivate();
+            }
+            return Task.FromResult(this.DeviceIsOperational);
         }
 
         //Device Count
