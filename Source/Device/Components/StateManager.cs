@@ -154,7 +154,7 @@ namespace GSM.Core.Source.Device
             /// This method does not modify the Device status.
             /// An INTERNAL_STATUS error is recorded when the specified API is rejected.
             /// </remarks>
-            internal bool StatusCheck(string FuncName)
+            internal bool StatusCheck(string FuncName, bool ErrorSet = true)
             {
                 bool result = false;
                 STATUS status = this._runtimeStateDevice.Status;
@@ -182,7 +182,7 @@ namespace GSM.Core.Source.Device
                         default:
                             result = false; break;
                     }
-                if (!result) this._errorManager.ErrorSet(ERROR_CODE.INTERNAL_STATUS, FuncName);
+                if (!result && ErrorSet) this._errorManager.ErrorSet(ERROR_CODE.INTERNAL_STATUS, FuncName);
                 return result;
             }
             #endregion

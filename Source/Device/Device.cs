@@ -6,19 +6,15 @@ namespace GSM.Core.Source.Device
 {
     internal partial class Device : IDisposable
     {
-        internal ERROR_CODE ErrorCode { get => this._runtime.State.Error.ErrorCode; }
-        internal string ErrorMessage
-        {
-            get => this._runtime.State.Error.ErrorMessage;
-        }
-        internal STATUS Status { get => this._runtime.State.Device.Status; }
-        internal string DllFileName
-        {
-            get => this._deviceLifecycle._dllFileName;
-        }
-        internal int DeviceCount { get => this._runtime.Properties.USBInterface.DeviceCount; }
-        internal int DeviceIndex { get => this._runtime.Properties.USBInterface.DeviceIndex; }
-        internal int DeviceNumber { get => this._runtime.Properties.USBInterface.DeviceNumber; }
+        internal ERROR_CODE ErrorCode => this._runtime.State.Error.ErrorCode;
+        internal string ErrorMessage => this._runtime.State.Error.ErrorMessage;
+        internal STATUS Status => this._runtime.State.Device.Status;
+        internal bool SmsSendIsAllowed => this._runtime.State.Device.Busy == 0 && this._stateManager.StatusCheck(nameof(Device.SmsSend), false);
+
+        internal int DeviceCount => this._runtime.Properties.USBInterface.DeviceCount;
+        internal int DeviceIndex => this._runtime.Properties.USBInterface.DeviceIndex;
+        internal int DeviceNumber => this._runtime.Properties.USBInterface.DeviceNumber;
+        
         internal RuntimeProperties PropertiesGet()
         {
             RuntimeProperties properties = new RuntimeProperties();
